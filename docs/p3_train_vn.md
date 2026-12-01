@@ -123,6 +123,30 @@ bash scripts/06_eval.sh --only parseq_ft_vn,parseq_mix
 | `parseq_ft_vn` | ⟨⟩ | ⟨⟩ | ⟨⟩ | US tụt bao nhiêu? |
 | `parseq_mix` | ⟨⟩ | ⟨⟩ | ⟨⟩ | |
 
+### 8. E2 trên CRNN baseline (đối chứng trực tiếp với E1)
+
+E1 là CRNN train từ đầu trên US (nhánh 18). E2 giữ **nguyên kiến trúc CRNN**, chỉ đổi dữ liệu train sang `lmdb_vn/train/mix` (US + VN), cùng số epoch — nhờ vậy tách được ảnh hưởng của **dữ liệu VN** khỏi kiến trúc.
+
+```bash
+# sau khi đã dựng lmdb_vn (bước 3–4) và có ít nhất vài nghìn mẫu VN
+bash scripts/11_train_crnn_mix.sh --data-root data --epochs 50 --batch-size 64 --num-workers 2
+```
+
+- Script dùng `scripts/05_train.sh crnn` với `data.root_dir=data/lmdb_vn` và `data.train_dir=mix`; checkpoint nằm ở `runs/crnn_mix/<giờ>/`.
+- **Không** trộn 1.000 mẫu từ `test_vn` vào train: nhánh này crawl pool VN riêng để test VN 2.000 mẫu vẫn sạch (khác bản đề xuất ban đầu trong báo cáo).
+- Chấm trên đúng bộ test cũ (dữ liệu test nằm ở `data/lmdb`, không phải `lmdb_vn`):
+
+```bash
+CK=$(ls -dt "$DATA_ROOT/runs/crnn_mix"/*/checkpoints/last.ckpt | head -1)
+for s in test_us test_vn; do
+  .venv/bin/python -m trademark_ocr.evaluate --ckpt "$CK" --subset "$s" \
+    --out "reports/crnn_mix_${s#test_}.csv" \
+    --data-root "$DATA_ROOT/lmdb" --device cpu --batch-size 16 --num-workers 0
+done
+```
+
+- So sánh với E1 ở **cùng số epoch**: cả accuracy cấp nhãn và cấp ký tự. E2 kỳ vọng tăng mạnh VN nhưng có thể giảm US; báo cả hai cột, không chỉ cột cao hơn.
+
 ## Giả định và rủi ro
 
 | Mục | Nội dung | Cách kiểm |
