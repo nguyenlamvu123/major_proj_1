@@ -54,6 +54,15 @@ while [ $# -gt 0 ]; do
     --lr)                   overrides+=("model.lr=$2");                     shift 2 ;;
     --num-workers)          overrides+=("data.num_workers=$2");             shift 2 ;;
     -*)                     echo "flag lạ: $1" >&2; exit 1 ;;
+    data.root_dir=*|+data.root_dir=*|++data.root_dir=*|hydra.run.dir=*|+hydra.run.dir=*|++hydra.run.dir=*)
+        # Hydra tách override theo khoảng trắng; đường dẫn kiểu "GenAI 2025" phải bọc nháy.
+        # 09_full_pipeline_cpu.sh đã bọc sẵn — không bọc thêm lần hai.
+        key="${1%%=*}"; val="${1#*=}"
+        case "$val" in
+          \"*\"|\'*\') ;;
+          *) val="\"$val\"" ;;
+        esac
+        overrides+=("$key=$val"); shift ;;
     *)                      overrides+=("$1");                              shift ;;
   esac
 done
