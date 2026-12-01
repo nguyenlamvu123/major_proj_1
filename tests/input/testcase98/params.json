@@ -1,0 +1,17 @@
+{
+  "kind": "plan",
+  "desc": "Lệnh train baseline crnn từ đầu (8 epoch, batch 64) lên kế hoạch đúng",
+  "args": [
+    "--accelerator",
+    "cpu",
+    "--only",
+    "train",
+    "--models",
+    "crnn",
+    "--max-epochs",
+    "8",
+    "--batch-size",
+    "64"
+  ],
+  "state": {}
+}
