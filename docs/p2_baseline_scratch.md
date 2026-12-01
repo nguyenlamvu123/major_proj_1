@@ -106,6 +106,7 @@ DATA_ROOT="$ROOT" bash scripts/10_train_scratch_50ep.sh \
 ```
 
 - **Auto-resume:** nếu crash, lần sau tự nạp `checkpoints/last.ckpt` (khôi phục optimizer/scheduler/epoch), tối đa 5 lần.
+- **Thời gian (máy 4 nhân/8 luồng, CPU):** đo thực tế epoch 0 mất ~28 phút (801 batch + val 2.846 ảnh), nên 50 epoch ước khoảng **22–24 giờ**. Checkpoint top-3 + `last` ~130 MB mỗi file.
 - **Snapshot 3 giờ/lần:** `$RUN/status.log` ghi process còn sống, checkpoint gần nhất, RAM/CPU, dung lượng đĩa và 8 dòng log cuối.
 - **Khi xong:** ghi `DONE`; tự chấm `test_us` + `test_vn` ra `$RUN/eval_*.csv` (không đụng `reports/`).
 - **Ổ ngoài vfat không tạo được symlink**, nên `--lmdb` phải trỏ tới thư mục thật (hoặc symlink nằm trên ext4, ví dụ `/tmp/opencode/tm_lmdb`).
