@@ -1,0 +1,14 @@
+testcase113 — Có file thật ở chỗ cần đặt link: dừng, không ghi đè
+=================================================================
+
+MỤC ĐÍCH
+    Không bao giờ xoá một LMDB thật (vd ai đó chép tay dữ liệu vào lmdb_vn/train/mix/us).
+
+ĐẦU VÀO
+    Đủ nguồn + file thật lmdb_vn/train/mix/us/data.mdb.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo chứa "không ghi đè".
+
+VÌ SAO QUAN TRỌNG
+    Ghi đè nhầm một LMDB là mất dữ liệu build mất hàng giờ.

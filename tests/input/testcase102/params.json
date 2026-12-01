@@ -1,0 +1,13 @@
+{
+  "kind": "vn_write",
+  "desc": "CLI fetch_vn nhận --pool và --max-pages",
+  "rows": [],
+  "pool": true,
+  "cli": [
+    "--limit",
+    "12000",
+    "--pool",
+    "--max-pages",
+    "300"
+  ]
+}

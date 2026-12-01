@@ -1,0 +1,5 @@
+{
+  "limit": 12000,
+  "pool": true,
+  "max_pages": 300
+}

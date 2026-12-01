@@ -1,0 +1,13 @@
+{
+  "kind": "vn_layout",
+  "desc": "Thiếu LMDB VN train: dừng, chỉ lệnh build_lmdb",
+  "files": [
+    "lmdb/train/trademark/data.mdb",
+    "lmdb/val/data.mdb",
+    "lmdb_vn/val/vn/data.mdb"
+  ],
+  "args": [
+    "--repeat",
+    "2"
+  ]
+}

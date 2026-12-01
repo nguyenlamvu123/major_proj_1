@@ -1,0 +1,14 @@
+testcase109 — Thiếu raw/vn_pool.csv: dừng và chỉ lệnh crawl
+===========================================================
+
+MỤC ĐÍCH
+    Chạy split trước khi crawl pool phải nói rõ cần làm gì.
+
+ĐẦU VÀO
+    Không có raw/vn_pool.csv.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo chứa "không thấy <DATA_ROOT>/raw/vn_pool.csv" (kèm gợi ý fetch_vn --pool).
+
+VÌ SAO QUAN TRỌNG
+    Người chạy trên máy khác không cần đọc code để biết thiếu bước nào.

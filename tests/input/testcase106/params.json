@@ -1,0 +1,33 @@
+{
+  "kind": "vn_split",
+  "desc": "Trùng nhãn trong pool: giữ mẫu đầu tiên",
+  "args": [
+    "--val-size",
+    "1",
+    "--seed",
+    "1111",
+    "--no-check-image"
+  ],
+  "pool": [
+    {
+      "serial_number": "C1",
+      "word_mark": "Sun Group",
+      "image_path": "raw/images_vn/C1.jpg"
+    },
+    {
+      "serial_number": "C2",
+      "word_mark": "SUNGROUP",
+      "image_path": "raw/images_vn/C2.jpg"
+    },
+    {
+      "serial_number": "C3",
+      "word_mark": "Moon",
+      "image_path": "raw/images_vn/C3.jpg"
+    },
+    {
+      "serial_number": "C4",
+      "word_mark": "Star",
+      "image_path": "raw/images_vn/C4.jpg"
+    }
+  ]
+}

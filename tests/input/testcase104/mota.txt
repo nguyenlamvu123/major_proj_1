@@ -1,0 +1,14 @@
+testcase104 — Lọc nhãn VN như tập US: rỗng, quá ngắn, quá dài, ký tự ngoài bảng; chuẩn hoá khoảng trắng
+=======================================================================================================
+
+MỤC ĐÍCH
+    Nhãn train VN qua cùng bộ lọc với nhánh 04 (clean.normalize_label + ngưỡng độ dài + charset).
+
+ĐẦU VÀO
+    Pool: "", "X", 26 chữ HOA, "茶 TEA", "  Bánh   Mì  ", "OK"; --val-size 1 --seed 1111.
+
+KỲ VỌNG
+    Bỏ no_text, too_short, too_long, unsupported_char mỗi lý do 1; "Bánh Mì" đã gộp khoảng trắng; val = OK.
+
+VÌ SAO QUAN TRỌNG
+    parseq tự bỏ nhãn dài/ký tự lạ lúc train; lọc trước để báo cáo đếm đúng số mẫu train thật.

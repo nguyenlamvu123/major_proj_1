@@ -1,0 +1,12 @@
+[
+  "[plan] setup            | skip   | không chọn",
+  "[plan] us_meta          | skip   | không chọn",
+  "[plan] us_images        | skip   | không chọn",
+  "[plan] clean            | skip   | không chọn",
+  "[plan] split            | skip   | không chọn",
+  "[plan] lmdb             | skip   | không chọn",
+  "[plan] vn               | skip   | không chọn",
+  "[plan] vn_lmdb          | skip   | không chọn",
+  "[plan] train:parseq_mix | skip   | thiếu lmdb_vn/train/mix hoặc lmdb_vn/val — chuẩn bị dữ liệu VN trước (docs/p3_train_vn.md)",
+  "[plan] eval             | skip   | không chọn"
+]

@@ -1,0 +1,26 @@
+{
+  "data.root_dir": [
+    "${oc.env:DATA_ROOT,data}/lmdb",
+    "${oc.env:DATA_ROOT,data}/lmdb_vn"
+  ],
+  "data.train_dir": [
+    "trademark",
+    "vn"
+  ],
+  "model.init_from": [
+    "parseq",
+    "???"
+  ],
+  "model.lr": [
+    "7e-4",
+    0.00014
+  ],
+  "model.name": [
+    "parseq_ft",
+    "parseq_ft_vn"
+  ],
+  "trainer.max_epochs": [
+    20,
+    10
+  ]
+}

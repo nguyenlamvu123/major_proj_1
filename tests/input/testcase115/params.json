@@ -1,0 +1,6 @@
+{
+  "kind": "config_diff",
+  "desc": "tm_parseq_mix chỉ khác tm_parseq_ft ở tên, thư mục dữ liệu (lmdb_vn) và train_dir mix",
+  "a": "tm_parseq_ft",
+  "b": "tm_parseq_mix"
+}

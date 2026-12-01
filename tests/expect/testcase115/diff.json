@@ -1,0 +1,14 @@
+{
+  "data.root_dir": [
+    "${oc.env:DATA_ROOT,data}/lmdb",
+    "${oc.env:DATA_ROOT,data}/lmdb_vn"
+  ],
+  "data.train_dir": [
+    "trademark",
+    "mix"
+  ],
+  "model.name": [
+    "parseq_ft",
+    "parseq_mix"
+  ]
+}

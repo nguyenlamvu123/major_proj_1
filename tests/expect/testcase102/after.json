@@ -1,0 +1,4 @@
+{
+  "raw/vn_pool.csv": "serial_number,word_mark,n_chars,application_no,filing_date,publication_date,registration_no,applicant,nice_class,status,image_url,image_path\n",
+  "raw/vn_pool_report.json": "{\n  \"n\": 0,\n  \"pool_csv\": \"<DATA_ROOT>/raw/vn_pool.csv\"\n}\n"
+}

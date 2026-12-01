@@ -1,0 +1,14 @@
+testcase115 — tm_parseq_mix chỉ khác tm_parseq_ft ở tên, thư mục dữ liệu (lmdb_vn) và train_dir mix
+===================================================================================================
+
+MỤC ĐÍCH
+    Thí nghiệm trộn US+VN phải giữ nguyên mọi siêu tham số của parseq_ft để so sánh được.
+
+ĐẦU VÀO
+    configs/hydra/tm_parseq_ft.yaml và tm_parseq_mix.yaml.
+
+KỲ VỌNG
+    Khác đúng 3 khoá: data.root_dir (lmdb -> lmdb_vn), data.train_dir (trademark -> mix), model.name.
+
+VÌ SAO QUAN TRỌNG
+    Lệch một siêu tham số (lr, epoch, max_label_length) là không còn so được với parseq_ft.

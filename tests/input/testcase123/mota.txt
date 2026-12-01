@@ -1,0 +1,14 @@
+testcase123 — 06_eval (không --only) chấm cả hai model VN trên đúng bộ test US/VN cũ
+====================================================================================
+
+MỤC ĐÍCH
+    Kết quả parseq_mix / parseq_ft_vn phải nằm cùng bảng với 4 model cũ, chấm trên cùng test_us/test_vn.
+
+ĐẦU VÀO
+    Run parseq_mix và parseq_ft_vn; có LMDB test_us, test_vn; chạy 06_eval.sh KHÔNG có --only.
+
+KỲ VỌNG
+    evaluate 4 lần theo thứ tự MODELS (parseq_ft_vn rồi parseq_mix, mỗi model test_us + test_vn) rồi domain_shift, error_analysis, report, train_curves.
+
+VÌ SAO QUAN TRỌNG
+    Không có --only, 06_eval.sh chỉ chấm model trong danh sách MODELS: thiếu tên là model VN bị bỏ qua không báo.
