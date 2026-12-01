@@ -93,6 +93,30 @@ done
 
 **Lưu ý về CRNN:** CRNN của parseq **không có dropout**. Báo cáo hiện ghi "có dropout" ở bảng mục 2.5; nhánh `17-bao-cao-gop-y` đã sửa câu này.
 
+## C. Chạy 50 epoch tự động (qua đêm, có resume + snapshot)
+
+Cặp so sánh chính vẫn là **8 epoch** (cùng ngân sách với `crnn_ft`). Nếu có thời gian chạy dài hơn, dùng script dưới để chạy **50 epoch** — đây là baseline mạnh hơn, không thay đổi kết luận của cặp 8 epoch.
+
+```bash
+ROOT=/media/zaibachkhoa/AC84-F995/trademark_scratch   # checkpoint/log (ổ ngoài)
+LMDB=/tmp/opencode/tm_lmdb                            # symlink tới <repo>/data/lmdb
+DATA_ROOT="$ROOT" bash scripts/10_train_scratch_50ep.sh \
+  --data-root "$ROOT" --lmdb "$LMDB" \
+  --epochs 50 --batch-size 64 --num-workers 2
+```
+
+- **Auto-resume:** nếu crash, lần sau tự nạp `checkpoints/last.ckpt` (khôi phục optimizer/scheduler/epoch), tối đa 5 lần.
+- **Snapshot 3 giờ/lần:** `$RUN/status.log` ghi process còn sống, checkpoint gần nhất, RAM/CPU, dung lượng đĩa và 8 dòng log cuối.
+- **Khi xong:** ghi `DONE`; tự chấm `test_us` + `test_vn` ra `$RUN/eval_*.csv` (không đụng `reports/`).
+- **Ổ ngoài vfat không tạo được symlink**, nên `--lmdb` phải trỏ tới thư mục thật (hoặc symlink nằm trên ext4, ví dụ `/tmp/opencode/tm_lmdb`).
+- Chạy nền, sống sau khi đóng terminal:
+  ```bash
+  setsid nohup env DATA_ROOT="$ROOT" bash scripts/10_train_scratch_50ep.sh \
+    --data-root "$ROOT" --lmdb "$LMDB" --epochs 50 --batch-size 64 --num-workers 2 \
+    >> "$ROOT/logs/nohup_scratch50.log" 2>&1 < /dev/null &
+  ```
+- **Dừng:** `kill <pid>` (pid in trong log), hoặc `pkill -f 10_train_scratch_50ep`.
+
 ## Bước tiếp theo
 
 | Việc | Người làm | Khi nào |
