@@ -27,7 +27,7 @@ DATA_ROOT="${DATA_ROOT:-$REPO_ROOT/data}"
 export DATA_ROOT
 export PYTHONPATH="$REPO_ROOT/src:$REPO_ROOT/third_party/parseq:${PYTHONPATH:-}"
 
-MODELS=(crnn trba parseq svtrctc crnn_ft trba_ft parseq_ft)
+MODELS=(crnn trba parseq svtrctc crnn_ft trba_ft parseq_ft parseq_ft_vn parseq_mix)
 LIMIT=0; DEVICE=cpu; BATCH=8; WORKERS=0; ONLY=""
 
 while [[ $# -gt 0 ]]; do

@@ -29,6 +29,8 @@ CLI
 ---
     python3 -m trademark_ocr.fetch_vn --limit 50
     python3 -m trademark_ocr.fetch_vn --verify
+    # dữ liệu để train (nhánh 19): ghi raw/vn_pool.csv, không đụng tập test VN
+    python3 -m trademark_ocr.fetch_vn --pool --limit 12000 --max-pages 300
 
 Lưu ý: server dùng chứng chỉ tự ký → phải ``verify=False`` (tương tự ``curl -k``).
 """
@@ -291,14 +293,19 @@ def verify_images(images_dir: "Path") -> dict[str, object]:
             "ratio": (ok / total) if total else 0.0}
 
 
-def write_outputs(rows: list[dict[str, str]], *, data_root: "Path",
+def write_outputs(rows: list[dict[str, str]], *, data_root: "Path", pool: bool = False,
                   log=lambda *_: None) -> dict[str, object]:
-    """Ghi CSV thô, CSV split, txt nhãn, JSON báo cáo."""
+    """Ghi CSV thô, CSV split, txt nhãn, JSON báo cáo.
+
+    ``pool=True`` (crawl thêm dữ liệu để TRAIN, nhánh 19): chỉ ghi ``raw/vn_pool.csv`` +
+    ``raw/vn_pool_report.json``; tập test đang dùng (``vn_marks.csv``, ``split_test_vn.csv``,
+    ``test_vn.txt``, ``vn_report.json``) giữ nguyên. Chia pool thành train/val bằng
+    ``python -m trademark_ocr.vn_train split``.
+    """
     root = Path(data_root)
     (root / "raw").mkdir(parents=True, exist_ok=True)
-    (root / "processed").mkdir(parents=True, exist_ok=True)
 
-    marks = root / "raw" / "vn_marks.csv"
+    marks = root / "raw" / ("vn_pool.csv" if pool else "vn_marks.csv")
     # Tên cột = khoá của parse_rows (_FIELDS); DictWriter bỏ qua khoá lạ nên lệch tên là
     # mất dữ liệu im lặng (bản cũ ghi "reg_no" → số đăng ký luôn rỗng).
     cols = ["serial_number", "word_mark", "n_chars", *(k for k in _FIELDS if k != "word_mark"),
@@ -308,6 +315,14 @@ def write_outputs(rows: list[dict[str, str]], *, data_root: "Path",
         w.writeheader()
         for r in rows:
             w.writerow(r)
+    if pool:
+        report = {"n": len(rows), "pool_csv": str(marks)}
+        (root / "raw" / "vn_pool_report.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        log(f"[vn] pool: ghi {len(rows)} nhãn -> {marks} (tập test VN giữ nguyên)")
+        return report
+
+    (root / "processed").mkdir(parents=True, exist_ok=True)
 
     split = root / "processed" / "split_test_vn.csv"
     with split.open("w", encoding="utf-8", newline="") as fh:
@@ -334,7 +349,7 @@ def write_outputs(rows: list[dict[str, str]], *, data_root: "Path",
 def run(*, limit: int = 300, query: str = "*:*", data_root: "Path | str" = None,
         out_dir: "Path | str | None" = None, device: str = "cpu",
         verify_only: bool = False, registered_only: bool = False, dedupe: bool = True,
-        log=print) -> dict[str, object]:
+        pool: bool = False, max_pages: int = 200, log=print) -> dict[str, object]:
     root = Path(data_root) if data_root else Path(DEFAULT_DATA_ROOT)
     images = Path(out_dir) if out_dir else root / "raw" / "images_vn"
 
@@ -348,8 +363,8 @@ def run(*, limit: int = 300, query: str = "*:*", data_root: "Path | str" = None,
 
     client = VnClient(sleep=0.15)
     rows: list[dict[str, str]] = []
-    for row in client.iter_rows(limit, query=query, registered_only=registered_only,
-                                dedupe=dedupe, log=log):
+    for row in client.iter_rows(limit, query=query, max_pages=max_pages,
+                                registered_only=registered_only, dedupe=dedupe, log=log):
         dest = images / f"{row['serial_number']}.jpg"
         try:
             client.download(row["image_url"], dest)
@@ -359,11 +374,11 @@ def run(*, limit: int = 300, query: str = "*:*", data_root: "Path | str" = None,
         row["image_path"] = str(dest.relative_to(root)) \
             if str(dest).startswith(str(root)) else str(dest)
         rows.append(row)
-    report = write_outputs(rows, data_root=root, log=log)
+    report = write_outputs(rows, data_root=root, pool=pool, log=log)
     report["skipped"] = dict(client.skipped)
     report["registered_only"] = registered_only
     report["n_registered"] = sum(bool(r.get("registration_no")) for r in rows)
-    (root / "raw" / "vn_report.json").write_text(
+    (root / "raw" / ("vn_pool_report.json" if pool else "vn_report.json")).write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report.update(verify_images(images))
     log(f"[vn] verify: {report['ok']}/{report['total']} ảnh mở được "
@@ -384,6 +399,10 @@ def build_parser() -> argparse.ArgumentParser:
                     help="chỉ nhận nhãn hiệu ĐÃ cấp văn bằng (có số đăng ký), bỏ đơn đang xét")
     ap.add_argument("--no-dedupe", dest="dedupe", action="store_false",
                     help="giữ cả nhãn trùng chữ (mặc định bỏ, so bằng dedupe_key)")
+    ap.add_argument("--pool", action="store_true",
+                    help="crawl dữ liệu để TRAIN: ghi raw/vn_pool.csv, giữ nguyên tập test VN")
+    ap.add_argument("--max-pages", type=int, default=200,
+                    help="trần số trang (50 hàng/trang); --limit > 10000 cần tăng trần này")
     return ap
 
 
@@ -391,7 +410,8 @@ def main(argv: "list[str] | None" = None) -> int:
     a = build_parser().parse_args(argv)
     res = run(limit=a.limit, query=a.query, data_root=a.data_root,
               out_dir=a.out_dir, verify_only=a.verify,
-              registered_only=a.registered_only, dedupe=a.dedupe)
+              registered_only=a.registered_only, dedupe=a.dedupe,
+              pool=a.pool, max_pages=a.max_pages)
     if a.verify and res.get("total") and res["ratio"] < 0.95:
         return 1
     return 0
