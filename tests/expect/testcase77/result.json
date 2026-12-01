@@ -1,0 +1,22 @@
+{
+  "max_len": 25,
+  "missing": [],
+  "subsets": {
+    "test_vn": {
+      "source": "Cục SHTT Việt Nam (WIPO Publish)",
+      "n": 5,
+      "no_lowercase": 3,
+      "has_lowercase": 2,
+      "has_diacritics": 3,
+      "ascii_only": 1,
+      "len_min": 5,
+      "len_mean": 14.4,
+      "len_max": 42,
+      "too_long": 1,
+      "out_of_charset": 1,
+      "date_min": null,
+      "date_max": null,
+      "drawing_kind": {}
+    }
+  }
+}

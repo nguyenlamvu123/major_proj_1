@@ -1,0 +1,47 @@
+{
+  "max_len": 25,
+  "reports": [
+    "svtrctc_vn.csv"
+  ],
+  "rows": [
+    {
+      "model": "svtrctc",
+      "domain": "VN",
+      "n": 2,
+      "causes": {
+        "correct": 0,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 1,
+        "other": 1
+      },
+      "char_recall": {
+        "upper": {
+          "n": 1,
+          "hit": 1
+        },
+        "lower": {
+          "n": 1,
+          "hit": 1
+        },
+        "diacritic": {
+          "n": 1,
+          "hit": 0
+        },
+        "digit": {
+          "n": 5,
+          "hit": 4
+        },
+        "space": {
+          "n": 1,
+          "hit": 1
+        },
+        "other": {
+          "n": 0,
+          "hit": 0
+        }
+      }
+    }
+  ]
+}

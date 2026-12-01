@@ -1,0 +1,25 @@
+{
+  "max_len": 25,
+  "missing": [],
+  "subsets": {
+    "train": {
+      "source": "USPTO (Hoa Kỳ)",
+      "n": 4,
+      "no_lowercase": 4,
+      "has_lowercase": 0,
+      "has_diacritics": 1,
+      "ascii_only": 3,
+      "len_min": 2,
+      "len_mean": 7.75,
+      "len_max": 15,
+      "too_long": 0,
+      "out_of_charset": 0,
+      "date_min": "2026-10-20",
+      "date_max": "2026-11-03",
+      "drawing_kind": {
+        "design_with_words": 1,
+        "standard_character": 3
+      }
+    }
+  }
+}

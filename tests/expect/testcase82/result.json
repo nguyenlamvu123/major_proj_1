@@ -1,0 +1,47 @@
+{
+  "max_len": 25,
+  "reports": [
+    "crnn_ft_vn.csv"
+  ],
+  "rows": [
+    {
+      "model": "crnn_ft",
+      "domain": "VN",
+      "n": 3,
+      "causes": {
+        "correct": 0,
+        "too_long": 1,
+        "out_of_charset": 1,
+        "case_only": 1,
+        "diacritics_only": 0,
+        "other": 0
+      },
+      "char_recall": {
+        "upper": {
+          "n": 27,
+          "hit": 1
+        },
+        "lower": {
+          "n": 5,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 0,
+          "hit": 0
+        },
+        "digit": {
+          "n": 0,
+          "hit": 0
+        },
+        "space": {
+          "n": 1,
+          "hit": 1
+        },
+        "other": {
+          "n": 1,
+          "hit": 1
+        }
+      }
+    }
+  ]
+}

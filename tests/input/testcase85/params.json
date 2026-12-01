@@ -1,0 +1,22 @@
+{
+  "kind": "err_summary",
+  "desc": "--domains us chỉ lấy báo cáo tập US",
+  "reports": {
+    "parseq_ft_us.csv": [
+      [
+        "ACME",
+        "ACME"
+      ]
+    ],
+    "parseq_ft_vn.csv": [
+      [
+        "x",
+        "y"
+      ]
+    ]
+  },
+  "args": [
+    "--domains",
+    "us"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "label_stats",
+  "desc": "Tập VN: chữ thường, đ/có dấu, nhãn quá 25 ký tự, ký tự ngoài bảng (chữ Hán)",
+  "splits": {
+    "test_vn": [
+      {
+        "serial_number": "VN1",
+        "word_mark": "Phở Hà Nội"
+      },
+      {
+        "serial_number": "VN2",
+        "word_mark": "ĐÔNG Á"
+      },
+      {
+        "serial_number": "VN3",
+        "word_mark": "MIET FOOD"
+      },
+      {
+        "serial_number": "VN4",
+        "word_mark": "Cà phê Trung Nguyên Legend 1996 chính hiệu"
+      },
+      {
+        "serial_number": "VN5",
+        "word_mark": "茶 TEA"
+      }
+    ]
+  },
+  "args": [
+    "--subsets",
+    "test_vn"
+  ]
+}

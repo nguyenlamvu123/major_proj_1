@@ -1,0 +1,16 @@
+{
+  "kind": "err_summary",
+  "desc": "Bộ lọc không khớp báo cáo nào: không lỗi, markdown ghi rõ",
+  "reports": {
+    "parseq_ft_us.csv": [
+      [
+        "A",
+        "A"
+      ]
+    ]
+  },
+  "args": [
+    "--models",
+    "trba_ft"
+  ]
+}

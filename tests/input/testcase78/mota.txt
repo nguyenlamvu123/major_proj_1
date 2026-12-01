@@ -1,0 +1,16 @@
+testcase78 — Thiếu file split: liệt kê tập thiếu, vẫn thống kê tập có
+=====================================================================
+
+MỤC ĐÍCH
+    Chạy trên máy chỉ có một phần dữ liệu (vd máy chỉ có tập test) không được dừng.
+
+ĐẦU VÀO
+    Chỉ có split_train.csv (ACME standard_character, BETA không có loại); --subsets mặc định
+    (train,val,test_us,test_vn).
+
+KỲ VỌNG
+    missing = [val, test_us, test_vn]; dòng ghi chú "Không thấy file"; train n 2; bảng loại
+    chỉ đếm dòng có drawing_kind.
+
+VÌ SAO QUAN TRỌNG
+    Báo cáo phải nói rõ tập nào không có số liệu thay vì im lặng bỏ qua.
