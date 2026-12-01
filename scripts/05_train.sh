@@ -87,6 +87,7 @@ run_dir="$DATA_ROOT/runs/${CONFIG#tm_}/<timestamp>"
 for o in ${overrides[@]+"${overrides[@]}"}; do
   case "$o" in
     data.root_dir=*|+data.root_dir=*|++data.root_dir=*) lmdb_root="$(unquote "${o#*data.root_dir=}")" ;;
+    data.train_dir=*|+data.train_dir=*|++data.train_dir=*) train_sub="train/$(unquote "${o#*data.train_dir=}")" ;;
     hydra.run.dir=*) run_dir="$(unquote "${o#hydra.run.dir=}")" ;;
   esac
 done

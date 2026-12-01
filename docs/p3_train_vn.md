@@ -37,7 +37,7 @@ Nhãn test VN vẫn chưa được duyệt tay (`docs/nhat_ky_chay.md`, mục "V
 ### 1. Crawl pool VN để train
 
 ```bash
-.venv/bin/python -m trademark_ocr.fetch_vn --pool --limit 12000 --max-pages 300
+python3 -m trademark_ocr.fetch_vn --pool --limit 12000 --max-pages 300
 ```
 
 - **Đầu ra:** `raw/vn_pool.csv` và `raw/vn_pool_report.json`. Ảnh được ghi vào `raw/images_vn/`; ảnh của tập test bị ghi đè bằng đúng ảnh đó.
@@ -48,7 +48,7 @@ Nhãn test VN vẫn chưa được duyệt tay (`docs/nhat_ky_chay.md`, mục "V
 ### 2. Chia train/val VN
 
 ```bash
-.venv/bin/python -m trademark_ocr.vn_train split --val-size 500 --seed 1111
+python3 -m trademark_ocr.vn_train split --val-size 500 --seed 1111
 ```
 
 - **Đầu ra:** `processed/split_train_vn.csv`, `processed/split_val_vn.csv` và `processed/vn_train_split_report.json`.
@@ -60,8 +60,8 @@ Nhãn test VN vẫn chưa được duyệt tay (`docs/nhat_ky_chay.md`, mục "V
 ### 3. Build LMDB VN
 
 ```bash
-.venv/bin/python -m trademark_ocr.build_lmdb --subset train --split-csv data/processed/split_train_vn.csv --out data/lmdb_vn/train/vn
-.venv/bin/python -m trademark_ocr.build_lmdb --subset val   --split-csv data/processed/split_val_vn.csv   --out data/lmdb_vn/val/vn
+python3 -m trademark_ocr.build_lmdb --subset train --split-csv data/processed/split_train_vn.csv --out data/lmdb_vn/train/vn
+python3 -m trademark_ocr.build_lmdb --subset val   --split-csv data/processed/split_val_vn.csv   --out data/lmdb_vn/val/vn
 ```
 
 ### 4. Dựng `lmdb_vn`
@@ -69,7 +69,7 @@ Nhãn test VN vẫn chưa được duyệt tay (`docs/nhat_ky_chay.md`, mục "V
 Lệnh này tạo `train/mix` (US + VN) và `val` (US + VN).
 
 ```bash
-.venv/bin/python -m trademark_ocr.vn_train layout --repeat 2      # trên Google Drive: thêm --copy
+python3 -m trademark_ocr.vn_train layout --repeat 2      # trên Google Drive: thêm --copy
 ```
 
 **Chọn `--repeat`:** mục tiêu là VN chiếm khoảng 15–25% số mẫu trộn. Công thức ước lượng:
@@ -83,7 +83,7 @@ Ví dụ: 8.000 mẫu VN thì repeat ≈ 1,6, làm tròn thành 2. Đây là **g
 Bước này cần nhánh `17-bao-cao-gop-y` đã merge, vì module `label_stats` nằm ở nhánh đó.
 
 ```bash
-.venv/bin/python -m trademark_ocr.label_stats --subsets train,train_vn,val_vn,test_vn --out reports/label_stats_vn.md
+python3 -m trademark_ocr.label_stats --subsets train,train_vn,val_vn,test_vn --out reports/label_stats_vn.md
 ```
 
 ### 6. Train
@@ -111,7 +111,7 @@ bash scripts/09_full_pipeline_cpu.sh --accelerator cpu --only train --models par
 
 ```bash
 bash scripts/06_eval.sh --only parseq_ft_vn,parseq_mix
-.venv/bin/python -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figures \
+python3 -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figures \
     --models parseq_ft,parseq_ft_vn,parseq_mix --no-plot      # cần nhánh 17
 ```
 
@@ -139,7 +139,7 @@ bash scripts/11_train_crnn_mix.sh --data-root data --epochs 50 --batch-size 64 -
 ```bash
 CK=$(ls -dt "$DATA_ROOT/runs/crnn_mix"/*/checkpoints/last.ckpt | head -1)
 for s in test_us test_vn; do
-  .venv/bin/python -m trademark_ocr.evaluate --ckpt "$CK" --subset "$s" \
+  python3 -m trademark_ocr.evaluate --ckpt "$CK" --subset "$s" \
     --out "reports/crnn_mix_${s#test_}.csv" \
     --data-root "$DATA_ROOT/lmdb" --device cpu --batch-size 16 --num-workers 0
 done
