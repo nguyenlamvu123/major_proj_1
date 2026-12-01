@@ -67,11 +67,13 @@ STATUS="$RUN/status.log"
 : > "$STATUS"
 
 snapshot() {
+  local pid="${MAIN_PID:-}"
+  [[ -n "$pid" ]] || pid="$(cat "$RUN/main.pid" 2>/dev/null || true)"
   {
     echo "===== $(date '+%Y-%m-%d %H:%M:%S %Z') ====="
-    if [[ -n "${MAIN_PID:-}" ]] && kill -0 "$MAIN_PID" 2>/dev/null; then
-      echo "process: alive (pid $MAIN_PID, $(ps -o etime= -p "$MAIN_PID" | tr -d ' ') elapsed)"
-      ps -o pid,etime,%cpu,rss,cmd -p "$MAIN_PID" | tail -1
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+      echo "process: alive (pid $pid, $(ps -o etime= -p "$pid" | tr -d ' ') elapsed)"
+      ps -o pid,etime,%cpu,rss,cmd -p "$pid" | tail -1
     else
       echo "process: not running"
     fi
@@ -120,6 +122,7 @@ for ((attempt=1; attempt<=ATTEMPTS; attempt++)); do
   set +e
   "${cmd[@]}" >> "$LOG" 2>&1 &
   MAIN_PID=$!
+  echo "$MAIN_PID" > "$RUN/main.pid"
   set -e
   echo "[10] pid=$MAIN_PID"
   wait "$MAIN_PID"; rc=$?
