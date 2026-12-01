@@ -1,0 +1,4 @@
+{
+  "subset": "train_sample",
+  "lmdb_dir": "<DATA_ROOT>/lmdb/test/train_sample"
+}

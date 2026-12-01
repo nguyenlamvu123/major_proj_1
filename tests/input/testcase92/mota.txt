@@ -1,0 +1,14 @@
+testcase92 — Seed khác cho tập con khác (seed 7)
+================================================
+
+MỤC ĐÍCH
+    Seed thật sự được dùng, không bị cố định ngầm.
+
+ĐẦU VÀO
+    Nguồn 10 mẫu, --n 3 --seed 7.
+
+KỲ VỌNG
+    Chỉ số random.Random(7).sample(range(1, 11), 3) xếp tăng = [3, 6, 7].
+
+VÌ SAO QUAN TRỌNG
+    Nếu seed bị bỏ qua, mọi lần lấy mẫu trùng nhau mà không ai biết.

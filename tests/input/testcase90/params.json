@@ -1,0 +1,86 @@
+{
+  "kind": "lmdb_sample",
+  "desc": "Lấy 3/10 mẫu train, seed 1111: đúng chỉ số, chép nguyên nhãn + ảnh + meta",
+  "src": [
+    {
+      "label": "MARK 1",
+      "meta": {
+        "serial_number": "90000001",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 2",
+      "meta": {
+        "serial_number": "90000002",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 3",
+      "meta": {
+        "serial_number": "90000003",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 4",
+      "meta": {
+        "serial_number": "90000004",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 5",
+      "meta": {
+        "serial_number": "90000005",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 6",
+      "meta": {
+        "serial_number": "90000006",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 7",
+      "meta": {
+        "serial_number": "90000007",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 8",
+      "meta": {
+        "serial_number": "90000008",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 9",
+      "meta": {
+        "serial_number": "90000009",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 10",
+      "meta": {
+        "serial_number": "90000010",
+        "drawing_kind": "standard_character"
+      }
+    }
+  ],
+  "args": [
+    "--subset",
+    "train_sample",
+    "--sample-from",
+    "<WORK>/data/lmdb/train/trademark",
+    "--n",
+    "3",
+    "--seed",
+    "1111"
+  ]
+}
