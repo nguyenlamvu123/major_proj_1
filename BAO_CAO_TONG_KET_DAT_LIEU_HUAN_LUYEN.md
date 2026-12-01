@@ -21,7 +21,7 @@ Mọi số liệu train/test ở mục 2 đều dùng bộ dữ liệu dưới �
   - Chia 90/5/5 theo nhóm nhãn, seed 1111. Không có nhãn hay số đơn nào trùng giữa các tập (`processed/split_report.json`).
 - **"Thị trường đăng ký"** là nơi nhãn hiệu được bảo hộ (Hoa Kỳ hoặc Việt Nam), không phải quốc tịch chủ sở hữu. Nhãn hiệu trong USPTO có thể thuộc doanh nghiệp nước ngoài, và ngược lại.
 
-**Cách viết nhãn.** Bảng đầy đủ sinh bằng `python -m trademark_ocr.label_stats` → `reports/label_stats.md`.
+**Cách viết nhãn.** Sinh bằng `python -m trademark_ocr.label_stats` → `reports/label_stats.md`. Bảng dưới đã đối chiếu lại trực tiếp từ **LMDB đầy đủ** (51.230 / 2.846 / 2.847 / 2.000 mẫu) ngày 02/12/2026; bản `label_stats` trên máy chỉ đọc được CSV split mẫu 5.000 dòng nên không dùng để lấy số.
 
 | Tập | Không có chữ thường | Có chữ thường | Có dấu | Chỉ ký tự ASCII |
 |---|---|---|---|---|
@@ -434,10 +434,43 @@ Bản trước gộp mọi model và mọi tập vào chung một hình. Hai b�
 
 ```bash
 python -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figures --no-plot
-# -> reports/figures/err_summary.md: dán hai bảng vào đây
+# -> reports/figures/err_summary.md (bảng dưới lấy từ lần chạy trên archive 2026-11-15_23-20-58)
 ```
 
-> ⟨**Chưa chạy.** Lệnh chỉ đọc các `reports/*.csv` đã có, không phải chấm lại model.⟩
+**Bảng 1 — Nguyên nhân sai (mỗi mẫu thuộc đúng một nhóm):**
+
+| model | tập | n | đúng | quá dài (> 25 ký tự) | ngoài bảng ký tự | chỉ sai hoa/thường | chỉ sai dấu | sai khác |
+|---|---|---|---|---|---|---|---|---|
+| crnn_ft | US | 2847 | 2132 (74,9%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 4 (0,1%) | 711 (25,0%) |
+| crnn_ft | VN | 2000 | 388 (19,4%) | 425 (21,2%) | 19 (0,9%) | 183 (9,2%) | 36 (1,8%) | 949 (47,5%) |
+| parseq_ft | US | 2847 | 2525 (88,7%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 6 (0,2%) | 316 (11,1%) |
+| parseq_ft | VN | 2000 | 552 (27,6%) | 425 (21,2%) | 19 (0,9%) | 269 (13,4%) | 95 (4,8%) | 640 (32,0%) |
+| svtrctc | US | 2847 | 1975 (69,4%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 4 (0,1%) | 868 (30,5%) |
+| svtrctc | VN | 2000 | 228 (11,4%) | 425 (21,2%) | 19 (0,9%) | 100 (5,0%) | 15 (0,8%) | 1213 (60,6%) |
+| trba_ft | US | 2847 | 2398 (84,2%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 9 (0,3%) | 440 (15,5%) |
+| trba_ft | VN | 2000 | 477 (23,9%) | 425 (21,2%) | 19 (0,9%) | 244 (12,2%) | 75 (3,8%) | 760 (38,0%) |
+
+**Bảng 2 — Recall theo loại ký tự** (tỉ lệ ký tự của nhãn thật được đọc đúng y hệt; số trong ngoặc là số ký tự của loại đó):
+
+| model | tập | HOA | thường | có dấu | số | khoảng trắng | khác |
+|---|---|---|---|---|---|---|---|
+| crnn_ft | US | 87,5% (28.105) | – | 10,0% (10) | 61,7% (141) | 76,7% (1.963) | 51,2% (289) |
+| crnn_ft | VN | 33,5% (19.722) | 0,0% (8.094) | 0,0% (3.004) | 5,9% (387) | 10,6% (5.170) | 6,8% (809) |
+| parseq_ft | US | 95,7% (28.105) | – | 20,0% (10) | 78,7% (141) | 91,2% (1.963) | 77,5% (289) |
+| parseq_ft | VN | 56,7% (19.722) | 0,0% (8.094) | 0,1% (3.004) | 18,6% (387) | 34,6% (5.170) | 11,4% (809) |
+| svtrctc | US | 83,6% (28.105) | – | 0,0% (10) | 41,1% (141) | 75,5% (1.963) | 43,3% (289) |
+| svtrctc | VN | 22,9% (19.722) | 0,0% (8.094) | 0,0% (3.004) | 2,1% (387) | 6,2% (5.170) | 4,6% (809) |
+| trba_ft | US | 93,3% (28.105) | – | 0,0% (10) | 70,9% (141) | 90,1% (1.963) | 67,1% (289) |
+| trba_ft | VN | 50,9% (19.722) | 0,0% (8.094) | 0,0% (3.004) | 16,3% (387) | 33,0% (5.170) | 9,9% (809) |
+
+**Nhận xét:**
+
+1. **Trên US, gần như toàn bộ lỗi là lỗi nhận dạng hình ảnh** ("sai khác" 11,1–30,5%); sai hoa/thường bằng 0 vì nhãn USPTO luôn viết hoa. Vì vậy bảng này xác nhận kết luận ở mục 2.4: khoảng cách giữa các model trên US đến từ khả năng đọc ảnh, không phải quy ước nhãn.
+2. **Trên VN, 22,1% mẫu không thể đọc đúng do giới hạn của model** (21,2% quá dài + 0,9% ngoài bảng ký tự) — phần này không phản ánh chất lượng nhận dạng. Trong 1.556 mẫu còn lại, lỗi "sai khác" vẫn là 41,1% với `parseq_ft`, 48,8% `trba_ft`, 61,0% `crnn_ft`, 78,0% `svtrctc`.
+3. **Hai nhóm lỗi do quy ước/thiếu dữ liệu cũng đáng kể trên VN**: chỉ sai hoa/thường 5,0–13,4%, chỉ sai dấu 0,8–4,8%. Nếu bỏ qua hai nhóm này (mức "bỏ hoa/thường" ở mục 2.4), `parseq_ft` tăng từ 27,6% lên 41,1%.
+4. **Recall chữ thường và chữ có dấu trên VN gần bằng 0** (thường: 0,0% ở cả 4 model; có dấu: 0–0,1%). Đây là bằng chứng trực tiếp cho nguyên nhân "dữ liệu train gần như không có chữ thường/dấu" ở mục 1.0: model không chỉ yếu, mà gần như **chưa từng học** hai loại ký tự này.
+5. **Recall chữ HOA trên VN vẫn giảm mạnh so với US** (56,7% so với 95,7% ở `parseq_ft`), dù chữ HOA là loại duy nhất model được học. Phần sụt này mới là khác biệt **hình ảnh/domain** (font, bố cục, chất lượng ảnh) — lớn hơn nhiều so với chênh lệch giữa các model trên US.
+6. **Recall chữ số và khoảng trắng trên VN cũng thấp** (số 2,1–18,6%, khoảng trắng 6,2–34,6%). Một phần do căn nhãn trên chuỗi dài bị đọc thiếu/đọc thừa, nên nên đọc con số này cùng bảng nguyên nhân sai, không tách riêng.
 
 ### 2.5 Đường cong huấn luyện và kiểm tra overfit
 
@@ -916,10 +949,10 @@ Phần **chưa chạy** là code và hướng dẫn đã chuẩn bị trên nhá
 | # | Góp ý | Đã sửa trong báo cáo | Đã chuẩn bị, chưa chạy |
 |---|---|---|---|
 | 1 | Trộn US + VN để train thay vì chỉ dùng VN để đánh giá, hoặc fine-tune trên VN | Mục 1.0 nói rõ VN hiện chỉ dùng để chấm | Nhánh `19-train-vn`, hướng dẫn `docs/p3_train_vn.md`: crawl thêm VN (`fetch_vn --pool`, không đụng tập test); chia train/val không rò rỉ sang test (`vn_train split`); hai model `parseq_ft_vn` (fine-tune tiếp `parseq_ft` trên VN) và `parseq_mix` (trộn US + VN); chấm trên đúng bộ test cũ |
-| 2 | EDA dữ liệu + phân tích lỗi | Mục 1.0 (thành phần nhãn bộ thật); mục 2.4 phần "Phân tích lỗi theo từng model" | `label_stats`, `error_analysis --no-plot` (nguyên nhân sai, recall theo loại ký tự), nhánh `17-bao-cao-gop-y` |
+| 2 | EDA dữ liệu + phân tích lỗi | Mục 1.0 (thành phần nhãn bộ thật); mục 2.4 phần "Phân tích lỗi theo từng model" | **Đã chạy** `label_stats`, `error_analysis --no-plot` (nguyên nhân sai, recall theo loại ký tự), nhánh `17-bao-cao-gop-y` |
 | 3 | Thử một kiến trúc train từ đầu làm baseline | Viết lại nhận xét 2 ở mục 2.4; bảng 2.3 ghi rõ `svtrctc` là train từ đầu | Nhánh `18-baseline-scratch`, hướng dẫn `docs/p2_baseline_scratch.md`: `crnn` từ đầu 8 epoch, batch 64, so cặp với `crnn_ft` 8 epoch |
 | 4 | LMDB bản đầy đủ gồm những gì? Thị trường đăng ký? Ngôn ngữ nhãn? | Mục 1.0 (mới); sửa câu gây hiểu nhầm ở mục 1.3 | Gán nhãn ngôn ngữ cho một mẫu tay (khoảng 200 nhãn VN), làm cùng đợt duyệt tay |
-| 5 | Accuracy theo nhãn hoặc theo chữ | Bảng 1 mục 2.4: cột cấp nhãn và cấp ký tự (1−CER); định nghĩa ba cách đo | Recall theo loại ký tự (mục 2.4, chờ chạy lệnh) |
+| 5 | Accuracy theo nhãn hoặc theo chữ | Bảng 1 mục 2.4: cột cấp nhãn và cấp ký tự (1−CER); định nghĩa ba cách đo | **Đã chạy** recall theo loại ký tự (mục 2.4) |
 | 6 | CRNN: val tốt hơn train? SWA? | Mục 2.5: giải thích loss train > val_loss và SWA; bỏ câu "có dropout" với CRNN | Chấm checkpoint trên 2.846 ảnh train (`build_lmdb --subset train_sample`, nhánh `18-baseline-scratch`) |
 | 7 | "cần bổ sung" (góp ý bị cắt) | — | Cần hỏi lại người góp ý |
 
@@ -927,7 +960,7 @@ Phần **chưa chạy** là code và hướng dẫn đã chuẩn bị trên nhá
 
 | Việc | Người làm | Thời điểm |
 |---|---|---|
-| Chạy `label_stats` và `error_analysis --no-plot`, dán bảng vào mục 1.0 và 2.4 (vài phút) | người viết báo cáo | trước checkpoint 2 |
+| ~~Chạy `label_stats` và `error_analysis --no-plot`, dán bảng vào mục 1.0 và 2.4 (vài phút)~~ **đã xong 02/12/2026** | người viết báo cáo | — |
 | Chạy nhánh 18: baseline `crnn` (một đêm CPU) và kiểm tra trên tập train | người chạy thí nghiệm | trước checkpoint 2 |
 | Chạy nhánh 19: duyệt tay test VN, crawl, chia tập, train 2 model (1–2 đêm CPU hoặc Colab) | người chạy thí nghiệm | trước checkpoint 2 |
 
