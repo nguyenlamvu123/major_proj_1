@@ -1,0 +1,38 @@
+{
+  "kind": "lmdb_sample",
+  "desc": "evaluate nhận --subset train_sample và đọc đúng thư mục build_lmdb ghi",
+  "src": [
+    {
+      "label": "MARK 1",
+      "meta": {
+        "serial_number": "90000001",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 2",
+      "meta": {
+        "serial_number": "90000002",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 3",
+      "meta": {
+        "serial_number": "90000003",
+        "drawing_kind": "standard_character"
+      }
+    }
+  ],
+  "args": [
+    "--subset",
+    "train_sample",
+    "--sample-from",
+    "<WORK>/data/lmdb/train/trademark",
+    "--n",
+    "2",
+    "--seed",
+    "1111"
+  ],
+  "check_eval_cli": true
+}

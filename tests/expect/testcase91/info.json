@@ -1,0 +1,13 @@
+{
+  "source": "<DATA_ROOT>/lmdb/train/trademark",
+  "seed": 1111,
+  "requested": 50,
+  "source_samples": 4,
+  "num_samples": 4,
+  "indices": [
+    1,
+    2,
+    3,
+    4
+  ]
+}

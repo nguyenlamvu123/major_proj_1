@@ -1,0 +1,14 @@
+testcase93 — LMDB nguồn build trước nhánh 16 (không có meta-*): vẫn chép được, meta rỗng
+========================================================================================
+
+MỤC ĐÍCH
+    LMDB cũ không có khoá meta-*; công cụ không được đòi khoá đó.
+
+ĐẦU VÀO
+    Nguồn 5 mẫu không meta, --n 2 --seed 1111.
+
+KỲ VỌNG
+    Chỉ số [2, 5]; meta đọc lại là {} ở mọi mẫu, không ghi khoá meta rỗng.
+
+VÌ SAO QUAN TRỌNG
+    LMDB train trên Colab có thể là bản cũ.

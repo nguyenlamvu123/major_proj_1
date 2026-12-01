@@ -1,0 +1,14 @@
+testcase94 — Không có LMDB nguồn: dừng với thông báo rõ
+=======================================================
+
+MỤC ĐÍCH
+    Đường dẫn --sample-from sai không được tạo ra một LMDB rỗng.
+
+ĐẦU VÀO
+    Không tạo nguồn; --sample-from trỏ tới <DATA_ROOT>/lmdb/train/trademark.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo chứa "không thấy LMDB nguồn".
+
+VÌ SAO QUAN TRỌNG
+    LMDB rỗng sẽ cho accuracy 0 trông như kết quả thật.

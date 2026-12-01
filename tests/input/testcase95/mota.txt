@@ -1,0 +1,14 @@
+testcase95 — --sample-from với --subset val bị từ chối (không ghi đè LMDB val)
+==============================================================================
+
+MỤC ĐÍCH
+    Ngăn gõ nhầm subset làm ghi đè tập val/test thật bằng tập con của train.
+
+ĐẦU VÀO
+    Nguồn 10 mẫu; --subset val --sample-from ... --n 3.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo chứa "--sample-from chỉ dùng với --subset train_sample".
+
+VÌ SAO QUAN TRỌNG
+    Ghi đè lmdb/val làm hỏng mọi lần train sau mà không ai nhận ra.

@@ -1,0 +1,15 @@
+testcase98 — Lệnh train baseline crnn từ đầu (8 epoch, batch 64) lên kế hoạch đúng
+==================================================================================
+
+MỤC ĐÍCH
+    Khoá lại lệnh trong docs/p2_baseline_scratch.md: crnn train từ đầu cùng cấu hình với
+    crnn_ft bản 8 epoch (batch 64) để so cặp từ đầu / fine-tune.
+
+ĐẦU VÀO
+    --accelerator cpu --only train --models crnn --max-epochs 8 --batch-size 64, chưa có run nào.
+
+KỲ VỌNG
+    Chỉ train:crnn chạy "từ đầu, 8 epoch, batch 64, cpu"; các bước khác và eval bị bỏ qua.
+
+VÌ SAO QUAN TRỌNG
+    Lệch epoch hoặc batch là so sánh không công bằng — đúng điều người góp ý phê bình.

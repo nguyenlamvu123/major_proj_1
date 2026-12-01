@@ -28,6 +28,12 @@ kind = "train_sh" scripts/05_train.sh với PYTHON giả ghi lại lệnh, DATA_
                   "[05_train]", python giả thay bằng <PYTHON>), error.json nếu thoát khác 0
 kind = "verdict"  trademark_ocr.train_utils.train_verdict trên một run dir có các checkpoint
                   tên params["ckpts"] (file rỗng); params["kwargs"] -> result.json
+kind = "lmdb_sample" build_lmdb CLI (--data-root <WORK>/data + params["args"]) trên LMDB nguồn
+                  <WORK>/data/lmdb/train/trademark dựng từ params["src"] ([{"label", "meta"?}],
+                  ảnh = b"img:<label>"; null = không tạo nguồn); params["dst_exists"] -> tạo sẵn
+                  data.mdb ở đích. -> result.json (nhãn/ảnh/meta đọc lại từ thư mục mà
+                  evaluate.lmdb_dir(.., "train_sample") trỏ tới), info.json (sample_info.json),
+                  eval_cli.json nếu params["check_eval_cli"], error.json nếu CLI dừng
 kind = "metrics"  trademark_ocr.metrics.evaluate_metrics(params["preds"], params["gts"]),
                   làm tròn 6 chữ số -> result.json
 kind = "curves"   trademark_ocr.train_curves.build trên <WORK>/runs dựng từ params["runs"]:
@@ -228,6 +234,48 @@ def run_case(name: str) -> Path:
             (run_dir / "checkpoints" / ck).write_bytes(b"")
         dump(out / "result.json", train_verdict(run_dir, **params.get("kwargs", {})))
 
+    elif kind == "lmdb_sample":
+        from trademark_ocr.build_lmdb import main as lmdb_main
+        from trademark_ocr.build_lmdb import read_meta
+        from trademark_ocr.evaluate import build_parser as eval_parser
+        from trademark_ocr.evaluate import lmdb_dir
+        work = out / "work"
+        data_root = work / "data"
+        if params.get("src") is not None:
+            write_src_lmdb(data_root / "lmdb" / "train" / "trademark", params["src"])
+        dst = lmdb_dir(data_root, "train_sample")
+        if params.get("dst_exists"):
+            touch_age(dst / "data.mdb", 0, "cũ")
+        mapping = {str(data_root): "<DATA_ROOT>", str(work): "<WORK>"}
+        try:
+            lmdb_main(["--data-root", str(data_root),
+                       *[a.replace("<WORK>", str(work)) for a in params["args"]]])
+        except SystemExit as e:
+            # SystemExit("thông báo") -> mã 1; argparse -> mã 2
+            code = e.code if isinstance(e.code, int) else 1
+            dump(out / "error.json", {"code": code, "stderr": normalize(str(e.code), mapping)})
+            return out
+        import lmdb
+        # Một env duy nhất: mở cùng LMDB hai lần trong một tiến trình là lỗi của LMDB.
+        rows = []
+        env = lmdb.open(str(dst), readonly=True, lock=False)
+        with env.begin() as txn:
+            for i in range(1, int(txn.get(b"num-samples")) + 1):
+                rows.append({"idx": i,
+                             "label": txn.get(f"label-{i:09d}".encode()).decode("utf-8"),
+                             "image": txn.get(f"image-{i:09d}".encode()).decode("utf-8"),
+                             "meta": read_meta(txn, i)})
+        env.close()
+        dump(out / "result.json", rows)
+        info = json.loads((dst / "sample_info.json").read_text(encoding="utf-8"))
+        info["source"] = normalize(info["source"], mapping)
+        dump(out / "info.json", info)
+        if params.get("check_eval_cli"):
+            a = eval_parser().parse_args(["--ckpt", "x.ckpt", "--subset", "train_sample"])
+            dump(out / "eval_cli.json", {"subset": a.subset,
+                                         "lmdb_dir": normalize(str(lmdb_dir(data_root, a.subset)),
+                                                               mapping)})
+
     elif kind == "metrics":
         from trademark_ocr.metrics import evaluate_metrics
         res = evaluate_metrics(params["preds"], params["gts"])
@@ -260,6 +308,22 @@ def run_case(name: str) -> Path:
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
     return out
+
+
+def write_src_lmdb(path: Path, samples: list[dict]) -> None:
+    """LMDB nguồn giả, ghi thẳng bằng lmdb (không qua build_lmdb đang được kiểm): ảnh là
+    b"img:<nhãn>" để so lại từng byte; ``meta`` có thì ghi khoá meta-* như nhánh 16."""
+    import lmdb
+    path.mkdir(parents=True, exist_ok=True)
+    env = lmdb.open(str(path), map_size=1 << 24)
+    with env.begin(write=True) as txn:
+        for i, s in enumerate(samples, 1):
+            txn.put(f"image-{i:09d}".encode(), f"img:{s['label']}".encode("utf-8"))
+            txn.put(f"label-{i:09d}".encode(), s["label"].encode("utf-8"))
+            if s.get("meta"):
+                txn.put(f"meta-{i:09d}".encode(), json.dumps(s["meta"]).encode("utf-8"))
+        txn.put(b"num-samples", str(len(samples)).encode())
+    env.close()
 
 
 def write_events(run_dir: Path, ev: dict) -> None:

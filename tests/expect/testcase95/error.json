@@ -1,0 +1,4 @@
+{
+  "code": 1,
+  "stderr_contains": "--sample-from chỉ dùng với --subset train_sample"
+}

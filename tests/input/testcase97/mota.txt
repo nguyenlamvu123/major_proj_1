@@ -1,0 +1,15 @@
+testcase97 — evaluate nhận --subset train_sample và đọc đúng thư mục build_lmdb ghi
+===================================================================================
+
+MỤC ĐÍCH
+    Hai module phải thống nhất đường dẫn: build_lmdb ghi lmdb/test/train_sample, evaluate đọc
+    cùng chỗ đó.
+
+ĐẦU VÀO
+    Nguồn 3 mẫu, --n 2 --seed 1111; kiểm thêm evaluate --subset train_sample.
+
+KỲ VỌNG
+    Chỉ số [1, 3]; evaluate chấp nhận subset, lmdb_dir = <DATA_ROOT>/lmdb/test/train_sample.
+
+VÌ SAO QUAN TRỌNG
+    evaluate trước đây chỉ nhận test_us/test_vn/val nên lệnh trong hướng dẫn sẽ lỗi argparse.

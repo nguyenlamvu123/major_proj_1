@@ -1,0 +1,14 @@
+testcase96 — Thư mục đích đã có LMDB: dừng, không trộn với dữ liệu cũ
+=====================================================================
+
+MỤC ĐÍCH
+    Ghi chồng LMDB cũ để lại khoá thừa và sample_info lệch với dữ liệu.
+
+ĐẦU VÀO
+    Nguồn 10 mẫu; đã có <DATA_ROOT>/lmdb/test/train_sample/data.mdb.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo chứa "đã có LMDB".
+
+VÌ SAO QUAN TRỌNG
+    Muốn lấy lại tập con thì xoá thư mục rồi chạy lại — rõ ràng hơn ghi đè ngầm.

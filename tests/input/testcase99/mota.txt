@@ -1,0 +1,15 @@
+testcase99 — 06_eval --only crnn chấm run crnn (từ đầu), không lẫn sang crnn_ft
+===============================================================================
+
+MỤC ĐÍCH
+    Thư mục runs/crnn và runs/crnn_ft cùng tiền tố; --only crnn phải chọn đúng runs/crnn.
+
+ĐẦU VÀO
+    Run crnn (mới) và crnn_ft; có LMDB test_us + test_vn; --only crnn.
+
+KỲ VỌNG
+    evaluate gọi 2 lần trên checkpoint crnn (test_us, test_vn) -> crnn_us.csv, crnn_vn.csv;
+    rồi domain_shift, error_analysis, report, train_curves như thường.
+
+VÌ SAO QUAN TRỌNG
+    Chấm nhầm crnn_ft sẽ cho baseline "từ đầu" trùng hệt fine-tune.

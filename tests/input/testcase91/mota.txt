@@ -1,0 +1,14 @@
+testcase91 — n lớn hơn số mẫu nguồn: lấy hết, giữ thứ tự
+========================================================
+
+MỤC ĐÍCH
+    Nguồn nhỏ hơn --n (vd chạy thử trên LMDB rút gọn) không được lỗi hay lặp mẫu.
+
+ĐẦU VÀO
+    Nguồn 4 mẫu, --n 50 --seed 1111.
+
+KỲ VỌNG
+    Đích có đủ 4 mẫu theo thứ tự gốc; info: requested 50, num_samples 4, indices [1, 2, 3, 4].
+
+VÌ SAO QUAN TRỌNG
+    random.sample ném lỗi khi n > số phần tử; phải xử lý trước.

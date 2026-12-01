@@ -1,0 +1,15 @@
+{
+  "kind": "lmdb_sample",
+  "desc": "Không có LMDB nguồn: dừng với thông báo rõ",
+  "src": null,
+  "args": [
+    "--subset",
+    "train_sample",
+    "--sample-from",
+    "<WORK>/data/lmdb/train/trademark",
+    "--n",
+    "3",
+    "--seed",
+    "1111"
+  ]
+}

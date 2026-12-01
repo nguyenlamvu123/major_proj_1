@@ -1,0 +1,44 @@
+{
+  "kind": "lmdb_sample",
+  "desc": "n lớn hơn số mẫu nguồn: lấy hết, giữ thứ tự",
+  "src": [
+    {
+      "label": "MARK 1",
+      "meta": {
+        "serial_number": "90000001",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 2",
+      "meta": {
+        "serial_number": "90000002",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 3",
+      "meta": {
+        "serial_number": "90000003",
+        "drawing_kind": "standard_character"
+      }
+    },
+    {
+      "label": "MARK 4",
+      "meta": {
+        "serial_number": "90000004",
+        "drawing_kind": "standard_character"
+      }
+    }
+  ],
+  "args": [
+    "--subset",
+    "train_sample",
+    "--sample-from",
+    "<WORK>/data/lmdb/train/trademark",
+    "--n",
+    "50",
+    "--seed",
+    "1111"
+  ]
+}

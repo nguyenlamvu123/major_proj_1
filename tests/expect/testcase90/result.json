@@ -1,0 +1,29 @@
+[
+  {
+    "idx": 1,
+    "label": "MARK 4",
+    "image": "img:MARK 4",
+    "meta": {
+      "serial_number": "90000004",
+      "drawing_kind": "standard_character"
+    }
+  },
+  {
+    "idx": 2,
+    "label": "MARK 6",
+    "image": "img:MARK 6",
+    "meta": {
+      "serial_number": "90000006",
+      "drawing_kind": "standard_character"
+    }
+  },
+  {
+    "idx": 3,
+    "label": "MARK 10",
+    "image": "img:MARK 10",
+    "meta": {
+      "serial_number": "90000010",
+      "drawing_kind": "standard_character"
+    }
+  }
+]

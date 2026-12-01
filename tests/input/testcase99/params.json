@@ -1,0 +1,26 @@
+{
+  "kind": "eval_sh",
+  "desc": "06_eval --only crnn chấm run crnn (từ đầu), không lẫn sang crnn_ft",
+  "args": [
+    "--only",
+    "crnn"
+  ],
+  "state": {
+    "runs": [
+      {
+        "model": "crnn",
+        "ts": "2026-12-02_01-00-00",
+        "ckpt_age": 10
+      },
+      {
+        "model": "crnn_ft",
+        "ts": "2026-11-07_20-44-52",
+        "ckpt_age": 5
+      }
+    ],
+    "files": {
+      "lmdb/test/test_us/data.mdb": 10,
+      "lmdb/test/test_vn/data.mdb": 10
+    }
+  }
+}
