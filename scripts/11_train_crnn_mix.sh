@@ -52,5 +52,5 @@ STAMP="$(date +%Y-%m-%d_%H-%M-%S)"
 exec bash "$REPO_ROOT/scripts/05_train.sh" crnn \
   --accelerator cpu --devices 1 \
   --max-epochs "$EPOCHS" --batch-size "$BATCH" --num-workers "$WORKERS" \
-  data.root_dir="$LMDB_VN" data.train_dir=mix \
+  data.root_dir="\"$LMDB_VN\"" data.train_dir=mix \
   hydra.run.dir="$RUNS/crnn_mix/$STAMP"
