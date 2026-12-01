@@ -252,7 +252,7 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--subset", default="test_us",
-                    choices=["test_us", "test_vn", "val"])
+                    choices=["test_us", "test_vn", "val", "train_sample"])
     ap.add_argument("--out", default="reports/eval.csv")
     ap.add_argument("--data-root", default=str(DEFAULT_DATA_ROOT))
     ap.add_argument("--batch-size", type=int, default=128)
