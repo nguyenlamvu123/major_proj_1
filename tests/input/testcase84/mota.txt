@@ -1,0 +1,14 @@
+testcase84 — --models chỉ phân tích model được chọn
+===================================================
+
+MỤC ĐÍCH
+    Bản cũ gộp mọi model và mọi tập vào một hình; phân tích lỗi phải tách theo model.
+
+ĐẦU VÀO
+    parseq_ft_vn.csv ("A" đúng) và crnn_ft_vn.csv ("C"→"B"); --models parseq_ft.
+
+KỲ VỌNG
+    Chỉ một dòng parseq_ft; reports = [parseq_ft_vn.csv].
+
+VÌ SAO QUAN TRỌNG
+    Báo cáo trình bày lỗi của model chính (parseq_ft), không trộn với model yếu hơn.

@@ -1,0 +1,16 @@
+{
+  "kind": "err_summary",
+  "desc": "Chỉ sai dấu (đ→d) và lỗi số: recall có dấu và số",
+  "reports": {
+    "svtrctc_vn.csv": [
+      [
+        "Ab 1d",
+        "Ab 1đ"
+      ],
+      [
+        "2O26",
+        "2026"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+testcase82 — Thứ tự ưu tiên: quá dài / ngoài bảng ký tự thắng 'chỉ sai hoa/thường'
+==================================================================================
+
+MỤC ĐÍCH
+    Một mẫu có thể vừa quá dài vừa chỉ sai hoa/thường; phải tính vào nhóm "quá dài" (model
+    không thể đúng) để không thổi phồng nhóm quy ước ghi nhãn.
+
+ĐẦU VÀO
+    crnn_ft_vn.csv: nhãn HOA 26 ký tự đọc thành chữ thường; "Tea"→"TEA"; "茶 tea"→"茶 TEA".
+
+KỲ VỌNG
+    too_long 1, case_only 1, out_of_charset 1; recall HOA 1/27, thường 0/5, khoảng trắng 1/1,
+    khác 1/1.
+
+VÌ SAO QUAN TRỌNG
+    Thứ tự xét quyết định con số trong báo cáo; đổi thứ tự là đổi kết luận.

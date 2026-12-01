@@ -1,0 +1,32 @@
+{
+  "kind": "label_stats",
+  "desc": "Tập US: đếm nhãn không có chữ thường, có dấu, ASCII, độ dài, khoảng ngày, loại nhãn hiệu",
+  "splits": {
+    "train": [
+      {
+        "word_mark": "ACME",
+        "publication_date": "2026-10-20",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "word_mark": "CAFÉ ROYAL",
+        "publication_date": "2026-10-27",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "word_mark": "Z9",
+        "publication_date": "2026-11-03",
+        "drawing_kind": "design_with_words"
+      },
+      {
+        "word_mark": "BLUE OCEAN 2026",
+        "publication_date": "2026-10-27",
+        "drawing_kind": "standard_character"
+      }
+    ]
+  },
+  "args": [
+    "--subsets",
+    "train"
+  ]
+}

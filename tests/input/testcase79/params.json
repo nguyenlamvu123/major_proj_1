@@ -1,0 +1,11 @@
+{
+  "kind": "label_stats",
+  "desc": "File split rỗng (chỉ có header): n = 0, không chia cho 0",
+  "splits": {
+    "train": []
+  },
+  "args": [
+    "--subsets",
+    "train"
+  ]
+}

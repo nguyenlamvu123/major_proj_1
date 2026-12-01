@@ -1,0 +1,19 @@
+[
+  "# Phân tích lỗi theo model",
+  "",
+  "## Nguyên nhân sai",
+  "",
+  "| model | tập | n | đúng | quá dài (> 25 ký tự) | ngoài bảng ký tự | chỉ sai hoa/thường | chỉ sai dấu | sai khác |",
+  "|---|---|---|---|---|---|---|---|---|",
+  "| parseq_ft | VN | 6 | 1 (16,7%) | 1 (16,7%) | 1 (16,7%) | 1 (16,7%) | 1 (16,7%) | 1 (16,7%) |",
+  "",
+  "_Mỗi mẫu thuộc đúng một nhóm, xét lần lượt từ trái sang phải: quá dài và ngoài bảng ký tự là mẫu model không thể đọc đúng; \"chỉ sai hoa/thường\" và \"chỉ sai dấu\" là đọc đúng mặt chữ nhưng sai quy ước ghi nhãn hoặc thiếu dấu; \"sai khác\" là lỗi đọc hình ảnh thật sự._",
+  "",
+  "## Recall theo loại ký tự",
+  "",
+  "| model | tập | HOA | thường | có dấu | số | khoảng trắng | khác |",
+  "|---|---|---|---|---|---|---|---|",
+  "| parseq_ft | VN | 40,8% (49) | 0,0% (5) | 0,0% (3) | – | 60,0% (5) | 0,0% (1) |",
+  "",
+  "_Recall = tỉ lệ ký tự của nhãn thật được đọc ra đúng y hệt (phân biệt hoa/thường và dấu), sau khi căn nhãn thật với dự đoán bằng difflib; số trong ngoặc là số ký tự của loại đó. \"có dấu\" gồm mọi chữ mang dấu, kể cả đ/Đ._"
+]

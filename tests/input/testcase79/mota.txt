@@ -1,0 +1,14 @@
+testcase79 — File split rỗng (chỉ có header): n = 0, không chia cho 0
+=====================================================================
+
+MỤC ĐÍCH
+    Tập rỗng (vd crawl VN lỗi) không được làm module ném ZeroDivisionError.
+
+ĐẦU VÀO
+    split_train.csv chỉ có dòng tiêu đề; --subsets train.
+
+KỲ VỌNG
+    n 0, các tỉ lệ và độ dài là null/"–".
+
+VÌ SAO QUAN TRỌNG
+    Pipeline gọi module này sau mỗi lần build dữ liệu; một tập rỗng không được chặn cả pipeline.

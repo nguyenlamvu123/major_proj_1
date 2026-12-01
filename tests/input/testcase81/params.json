@@ -1,0 +1,32 @@
+{
+  "kind": "err_summary",
+  "desc": "Mỗi mẫu sai rơi đúng một nhóm nguyên nhân; recall theo loại ký tự; bảng markdown",
+  "reports": {
+    "parseq_ft_vn.csv": [
+      [
+        "MIET FOOD",
+        "MIET FOOD"
+      ],
+      [
+        "",
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      ],
+      [
+        "TEA",
+        "茶 TEA"
+      ],
+      [
+        "MAI LINH",
+        "Mai Linh"
+      ],
+      [
+        "DONG A",
+        "ĐÔNG Á"
+      ],
+      [
+        "SUNNY",
+        "SUNNY DAY"
+      ]
+    ]
+  }
+}

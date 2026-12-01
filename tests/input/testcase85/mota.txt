@@ -1,0 +1,14 @@
+testcase85 — --domains us chỉ lấy báo cáo tập US
+================================================
+
+MỤC ĐÍCH
+    Lọc theo tập (us/vn) độc lập với lọc model.
+
+ĐẦU VÀO
+    parseq_ft_us.csv ("ACME" đúng), parseq_ft_vn.csv ("y"→"x"); --domains us.
+
+KỲ VỌNG
+    Một dòng parseq_ft / US, n 1, đúng 1, HOA 4/4.
+
+VÌ SAO QUAN TRỌNG
+    Cho phép so nguyên nhân sai US và VN bằng hai lần chạy riêng.

@@ -1,0 +1,14 @@
+testcase83 — Chỉ sai dấu (đ→d) và lỗi số: recall có dấu và số
+=============================================================
+
+MỤC ĐÍCH
+    Đếm riêng chữ có dấu (kể cả đ) và chữ số trong recall theo loại ký tự.
+
+ĐẦU VÀO
+    svtrctc_vn.csv: "Ab 1đ"→"Ab 1d" (chỉ sai dấu), "2026"→"2O26" (sai khác).
+
+KỲ VỌNG
+    diacritics_only 1, other 1; recall HOA 1/1, thường 1/1, có dấu 0/1, số 4/5, khoảng trắng 1/1.
+
+VÌ SAO QUAN TRỌNG
+    "đ" không phân rã NFD; nếu xếp nhầm vào "thường" thì bảng che mất lỗi thiếu dấu.

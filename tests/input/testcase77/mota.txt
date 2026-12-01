@@ -1,0 +1,17 @@
+testcase77 — Tập VN: chữ thường, đ/có dấu, nhãn quá 25 ký tự, ký tự ngoài bảng (chữ Hán)
+========================================================================================
+
+MỤC ĐÍCH
+    Đủ các trường hợp làm tập VN khác tập US: chữ thường, chữ có dấu (kể cả Đ), nhãn dài,
+    ký tự ngoài bảng 217 ký tự.
+
+ĐẦU VÀO
+    split_test_vn.csv: "Phở Hà Nội", "ĐÔNG Á", "MIET FOOD", "Cà phê Trung Nguyên Legend 1996 chính hiệu", "茶 TEA";
+    không có publication_date/drawing_kind; --subsets test_vn.
+
+KỲ VỌNG
+    Nguồn = Cục SHTT Việt Nam; không có chữ thường 3 (ĐÔNG Á, MIET FOOD, 茶 TEA); có chữ thường 2;
+    có dấu 3; chỉ ASCII 1; quá 25 ký tự 1; ngoài bảng ký tự 1; ngày "–"; không có bảng loại.
+
+VÌ SAO QUAN TRỌNG
+    "ĐÔNG Á" viết hoa nhưng có dấu: phải tính vào "có dấu" và "không có chữ thường" cùng lúc.

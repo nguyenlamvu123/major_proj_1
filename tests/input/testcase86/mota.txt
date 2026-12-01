@@ -1,0 +1,14 @@
+testcase86 — Bộ lọc không khớp báo cáo nào: không lỗi, markdown ghi rõ
+======================================================================
+
+MỤC ĐÍCH
+    Gõ sai tên model không được làm module ném lỗi hay sinh bảng rỗng không lời giải thích.
+
+ĐẦU VÀO
+    parseq_ft_us.csv; --models trba_ft.
+
+KỲ VỌNG
+    rows [], reports []; markdown chỉ có tiêu đề và câu "Không có báo cáo nào khớp bộ lọc".
+
+VÌ SAO QUAN TRỌNG
+    06_eval.sh gọi error_analysis sau mỗi lần chấm; module không được chặn pipeline.

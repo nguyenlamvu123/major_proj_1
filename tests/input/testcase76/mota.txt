@@ -1,0 +1,17 @@
+testcase76 — Tập US: đếm nhãn không có chữ thường, có dấu, ASCII, độ dài, khoảng ngày, loại nhãn hiệu
+=====================================================================================================
+
+MỤC ĐÍCH
+    label_stats trả lời câu hỏi "thị trường đăng ký? ngôn ngữ nhãn?" bằng số liệu của chính
+    bộ dữ liệu train/test (góp ý checkpoint 1, #4).
+
+ĐẦU VÀO
+    split_train.csv 4 nhãn USPTO: ACME, CAFÉ ROYAL, Z9, BLUE OCEAN 2026 (ngày 20/10–03/11/2026,
+    3 standard_character + 1 design_with_words); --subsets train.
+
+KỲ VỌNG
+    n 4; không có chữ thường 4; có dấu 1 (CAFÉ); chỉ ASCII 3; độ dài 2–15, TB 7,75; ngày
+    20/10/2026 – 03/11/2026; bảng drawing_kind; số kiểu Việt Nam (dấu phẩy thập phân).
+
+VÌ SAO QUAN TRỌNG
+    Đây là bảng đầu tiên của mục EDA trong báo cáo; sai một cột là sai kết luận về domain shift.
