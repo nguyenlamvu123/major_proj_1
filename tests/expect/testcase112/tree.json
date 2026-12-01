@@ -1,0 +1,8 @@
+{
+  "layout.json": "file",
+  "train/vn/data.mdb": "file",
+  "val/vn/data.mdb": "file",
+  "train/mix/us/data.mdb": "-> ../../../../lmdb/train/trademark/data.mdb",
+  "train/mix/vn_1/data.mdb": "-> ../../vn/data.mdb",
+  "val/us/data.mdb": "-> ../../../lmdb/val/data.mdb"
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "train_sh",
+  "desc": "05_train.sh parseq_mix: kiểm LMDB ở lmdb_vn/train/mix và lmdb_vn/val",
+  "args": [
+    "parseq_mix",
+    "--max-epochs",
+    "7"
+  ],
+  "state": {
+    "files": {
+      "lmdb_vn/train/mix/us/data.mdb": 10,
+      "lmdb_vn/val/us/data.mdb": 10
+    }
+  }
+}

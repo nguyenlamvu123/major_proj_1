@@ -1,0 +1,14 @@
+testcase117 — 05_train.sh parseq_mix: kiểm LMDB ở lmdb_vn/train/mix và lmdb_vn/val
+==================================================================================
+
+MỤC ĐÍCH
+    Config VN đọc DATA_ROOT/lmdb_vn; 05_train.sh phải kiểm đúng thư mục đó.
+
+ĐẦU VÀO
+    parseq_mix --max-epochs 7; có lmdb_vn/train/mix/us và lmdb_vn/val/us.
+
+KỲ VỌNG
+    Thoát 0; gọi train.py --config-name tm_parseq_mix trainer.max_epochs=7; log LMDB=<DATA_ROOT>/lmdb_vn.
+
+VÌ SAO QUAN TRỌNG
+    Kiểm nhầm lmdb/ (luôn có) sẽ để lọt lần chạy chưa dựng lmdb_vn, lỗi muộn sau khi nạp model.

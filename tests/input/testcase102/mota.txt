@@ -1,0 +1,14 @@
+testcase102 — CLI fetch_vn nhận --pool và --max-pages
+=====================================================
+
+MỤC ĐÍCH
+    Crawl hơn 10.000 nhãn cần quá 200 trang (50 hàng/trang) — trần cũ cố định trong code.
+
+ĐẦU VÀO
+    --limit 12000 --pool --max-pages 300; ghi 0 hàng ở chế độ pool.
+
+KỲ VỌNG
+    cli.json {limit 12000, pool true, max_pages 300}; vn_pool.csv chỉ có dòng tiêu đề, n = 0.
+
+VÌ SAO QUAN TRỌNG
+    Thiếu --max-pages thì crawl dừng ở 10.000 hàng dù --limit lớn hơn, không báo gì.

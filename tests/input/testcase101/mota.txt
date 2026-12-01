@@ -1,0 +1,14 @@
+testcase101 — fetch_vn không --pool: giữ hành vi cũ (ghi tập test VN)
+=====================================================================
+
+MỤC ĐÍCH
+    Chế độ mặc định không đổi: lệnh 03_get_vn.sh / pipeline bước vn vẫn tạo tập test như trước.
+
+ĐẦU VÀO
+    Thư mục trống; ghi 1 hàng, pool=False.
+
+KỲ VỌNG
+    Có raw/vn_marks.csv, processed/split_test_vn.csv (4 cột split), processed/test_vn.txt, raw/vn_report.json; không có vn_pool.csv.
+
+VÌ SAO QUAN TRỌNG
+    Thêm chế độ pool không được làm hỏng đường tạo tập test đã dùng cho mọi kết quả.

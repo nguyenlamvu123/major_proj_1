@@ -1,0 +1,36 @@
+{
+  "kind": "vn_split",
+  "desc": "Kiểm ảnh mặc định: bỏ mẫu không có file ảnh",
+  "args": [
+    "--val-size",
+    "1",
+    "--seed",
+    "1111"
+  ],
+  "images": [
+    "raw/images_vn/B1.jpg",
+    "raw/images_vn/B4.jpg"
+  ],
+  "pool": [
+    {
+      "serial_number": "B1",
+      "word_mark": "ALPHA",
+      "image_path": "raw/images_vn/B1.jpg"
+    },
+    {
+      "serial_number": "B2",
+      "word_mark": "GAMMA",
+      "image_path": "raw/images_vn/B2.jpg"
+    },
+    {
+      "serial_number": "B3",
+      "word_mark": "DELTA",
+      "image_path": ""
+    },
+    {
+      "serial_number": "B4",
+      "word_mark": "BETA",
+      "image_path": "raw/images_vn/B4.jpg"
+    }
+  ]
+}

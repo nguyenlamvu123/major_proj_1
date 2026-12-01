@@ -8,6 +8,7 @@
 #
 # Mô hình: crnn | trba | parseq | svtr (= svtrctc)  (train từ đầu)
 #          crnn_ft | trba_ft | parseq_ft  (fine-tune từ trọng số pretrained của parseq, DESIGN 16.6)
+#          parseq_ft_vn | parseq_mix  (dữ liệu VN, đọc $DATA_ROOT/lmdb_vn — docs/p3_train_vn.md)
 # Checkpoint: $DATA_ROOT/runs/<model>/<timestamp>/*.ckpt   (hoặc hydra.run.dir=<thư mục>)
 # LMDB: $DATA_ROOT/lmdb/{train,val}, hoặc data.root_dir=<thư mục chứa train/ và val/> — vd Colab
 #   giải nén LMDB ra đĩa máy ảo, còn DATA_ROOT (checkpoint) vẫn trên Drive:
@@ -24,10 +25,10 @@ case "$MODEL" in
   crnn)      CONFIG="tm_crnn" ;;
   trba)      CONFIG="tm_trba" ;;
   parseq)    CONFIG="tm_parseq" ;;
-  crnn_ft|trba_ft|parseq_ft) CONFIG="tm_$MODEL" ;;
+  crnn_ft|trba_ft|parseq_ft|parseq_ft_vn|parseq_mix) CONFIG="tm_$MODEL" ;;
   svtr|svtrctc) CONFIG="tm_svtrctc" ;;
   tm_*)      CONFIG="$MODEL" ;;
-  *) echo "unknown model '$MODEL' (mô hình: crnn | trba | parseq | svtr | crnn_ft | trba_ft | parseq_ft)" >&2; exit 1 ;;
+  *) echo "unknown model '$MODEL' (mô hình: crnn | trba | parseq | svtr | crnn_ft | trba_ft | parseq_ft | parseq_ft_vn | parseq_mix)" >&2; exit 1 ;;
 esac
 
 DATA_ROOT="${DATA_ROOT:-$REPO_ROOT/data}"
@@ -65,17 +66,25 @@ done
 # Giá trị override có thể bọc "…" hoặc '…' (bắt buộc với Hydra khi đường dẫn có dấu cách, vd
 # 09_full_pipeline_cpu.sh luôn bọc): Hydra tự bỏ lớp ngoặc, còn bash phải bỏ trước khi kiểm thư mục.
 unquote() { local v="$1"; v="${v%\"}"; v="${v#\"}"; v="${v%\'}"; v="${v#\'}"; printf '%s' "$v"; }
-lmdb_root="$DATA_ROOT/lmdb"
+# Mặc định = data.root_dir + train_dir trong config. Config VN đọc DATA_ROOT riêng lmdb_vn
+# (python -m trademark_ocr.vn_train), nên phải kiểm đúng thư mục con train/vn hoặc train/mix.
+lmdb_root="$DATA_ROOT/lmdb"; train_sub=train; hint="build LMDB trước (python -m trademark_ocr.build_lmdb)"
+case "$CONFIG" in
+  tm_parseq_ft_vn) lmdb_root="$DATA_ROOT/lmdb_vn"; train_sub=train/vn ;;
+  tm_parseq_mix)   lmdb_root="$DATA_ROOT/lmdb_vn"; train_sub=train/mix ;;
+esac
+[[ "$lmdb_root" == */lmdb_vn ]] && hint="dựng dữ liệu VN trước (docs/p3_train_vn.md)"
 run_dir="$DATA_ROOT/runs/${CONFIG#tm_}/<timestamp>"
 for o in ${overrides[@]+"${overrides[@]}"}; do
   case "$o" in
     data.root_dir=*|+data.root_dir=*|++data.root_dir=*) lmdb_root="$(unquote "${o#*data.root_dir=}")" ;;
+    data.train_dir=*|+data.train_dir=*|++data.train_dir=*) train_sub="train/$(unquote "${o#*data.train_dir=}")" ;;
     hydra.run.dir=*) run_dir="$(unquote "${o#hydra.run.dir=}")" ;;
   esac
 done
-for sub in train val; do
+for sub in "$train_sub" val; do
   if [ ! -d "$lmdb_root/$sub" ]; then
-    echo "thiếu LMDB ở $lmdb_root/$sub — build LMDB trước (python -m trademark_ocr.build_lmdb)," \
+    echo "thiếu LMDB ở $lmdb_root/$sub — $hint," \
          "hoặc trỏ data.root_dir= tới thư mục chứa train/ và val/" >&2
     exit 1
   fi

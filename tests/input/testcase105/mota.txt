@@ -1,0 +1,14 @@
+testcase105 — Kiểm ảnh mặc định: bỏ mẫu không có file ảnh
+=========================================================
+
+MỤC ĐÍCH
+    build_lmdb im lặng bỏ mẫu thiếu ảnh; kiểm trước để số train/val trong báo cáo khớp LMDB.
+
+ĐẦU VÀO
+    B1, B4 có ảnh; B2 có đường dẫn nhưng thiếu file; B3 không có đường dẫn; --val-size 1 --seed 1111.
+
+KỲ VỌNG
+    missing_image 2; val = BETA (B4), train = ALPHA (B1); check_image true.
+
+VÌ SAO QUAN TRỌNG
+    Ảnh crawl lỗi giữa chừng là chuyện thường với WIPO Publish.

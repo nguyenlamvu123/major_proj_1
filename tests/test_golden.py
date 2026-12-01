@@ -38,6 +38,18 @@ kind = "curves"   trademark_ocr.train_curves.build trên <WORK>/runs dựng từ
                   bước của loss thứ i trong epoch e = e·N + i; val ghi ở bước e·N + N − 1 (như
                   Lightning: validate ở bước cuối epoch). params["models"], params["plot"].
                   -> result.json, files.json (file trong out-dir), md.json (các dòng train_curves.md)
+kind = "vn_write" fetch_vn.write_outputs(params["rows"], pool=params["pool"]) trên <WORK>/data có
+                  sẵn params["existing"] ({đường dẫn: nội dung}) -> after.json (mọi file dưới
+                  <WORK>/data và nội dung, đường dẫn tuyệt đối thay bằng <DATA_ROOT>);
+                  params["cli"] -> cli.json (limit, pool, max_pages sau khi parse)
+kind = "vn_split" vn_train split trên <WORK>/data/raw/vn_pool.csv (params["pool"]) và
+                  processed/split_test_vn.csv (params["test"]); params["images"] = ảnh tạo sẵn;
+                  params["args"] -> train.json, val.json ([serial, nhãn]), report.json, error.json
+kind = "vn_layout" vn_train layout trên <WORK>/data có sẵn params["files"] (file thật) và
+                  params["links"] ({đường dẫn: đích symlink}); params["args"] -> tree.json (mỗi
+                  file dưới lmdb_vn: "file" hoặc "-> đích"), error.json
+kind = "config_diff" các khoá khác nhau giữa configs/hydra/<params["a"]>.yaml và <params["b"]>.yaml
+                  (khoá phẳng a.b.c) -> diff.json {khoá: [giá trị a, giá trị b]}
 
 MỌI lệnh bash chạy với REPORTS_DIR=<WORK>/reports: 06_eval.sh chuyển báo cáo cũ vào archive,
 để mặc định thì test sẽ dọn reports/ THẬT của repo (đã xảy ra một lần khi viết tính năng này).
@@ -257,6 +269,77 @@ def run_case(name: str) -> Path:
         dump(out / "files.json", sorted(p.name for p in out_dir.iterdir()))
         dump(out / "md.json", (out_dir / "train_curves.md").read_text(encoding="utf-8").splitlines())
 
+    elif kind == "vn_write":
+        from trademark_ocr.fetch_vn import build_parser as vn_parser
+        from trademark_ocr.fetch_vn import write_outputs
+        data_root = out / "work" / "data"
+        for rel, content in params.get("existing", {}).items():
+            touch_age(data_root / rel, 0, content)
+        data_root.mkdir(parents=True, exist_ok=True)
+        write_outputs(params["rows"], data_root=data_root, pool=params["pool"])
+        dump(out / "after.json", tree_text(data_root, {str(data_root): "<DATA_ROOT>"}))
+        if "cli" in params:
+            a = vn_parser().parse_args(params["cli"])
+            dump(out / "cli.json", {"limit": a.limit, "pool": a.pool, "max_pages": a.max_pages})
+
+    elif kind in ("vn_split", "vn_layout"):
+        import csv
+        from trademark_ocr.vn_train import main as vn_main
+        work = out / "work"
+        data_root = work / "data"
+        data_root.mkdir(parents=True)
+        if kind == "vn_split":
+            if params.get("pool") is not None:
+                write_csv(data_root / "raw" / "vn_pool.csv", params["pool"])
+            write_csv(data_root / "processed" / "split_test_vn.csv", params.get("test", []))
+            for rel in params.get("images", []):
+                touch_age(data_root / rel, 0, "jpg")
+        for rel in params.get("files", []):
+            touch_age(data_root / rel, 0, "x")
+        for rel, target in params.get("links", {}).items():
+            (data_root / rel).parent.mkdir(parents=True, exist_ok=True)
+            os.symlink(target, data_root / rel)
+        mapping = {str(data_root): "<DATA_ROOT>", str(work): "<WORK>"}
+        try:
+            vn_main([kind.split("_")[1], "--data-root", str(data_root), *params.get("args", [])])
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else 1
+            dump(out / "error.json", {"code": code, "stderr": normalize(str(e.code), mapping)})
+            return out
+        if kind == "vn_split":
+            for name in ("train", "val"):
+                with (data_root / "processed" / f"split_{name}_vn.csv").open(encoding="utf-8") as fh:
+                    reader = csv.DictReader(fh)
+                    dump(out / f"{name}.json", [[r["serial_number"], r["word_mark"]] for r in reader])
+                    dump(out / "columns.json", reader.fieldnames)
+            dump(out / "report.json", json.loads(
+                (data_root / "processed" / "vn_train_split_report.json").read_text(encoding="utf-8")))
+        else:
+            tree = {}
+            root = data_root / "lmdb_vn"
+            for dirpath, dirnames, filenames in os.walk(root):
+                for name in dirnames + filenames:
+                    p = Path(dirpath) / name
+                    if p.is_symlink():
+                        tree[str(p.relative_to(root))] = "-> " + os.readlink(p)
+                    elif p.is_file():
+                        tree[str(p.relative_to(root))] = "file"
+            dump(out / "tree.json", dict(sorted(tree.items())))
+
+    elif kind == "config_diff":
+        import yaml
+
+        def flat(d, prefix=""):
+            items = {}
+            for k, v in d.items():
+                key = f"{prefix}{k}"
+                items.update(flat(v, key + ".") if isinstance(v, dict) else {key: v})
+            return items
+        a, b = (flat(yaml.safe_load((REPO / "configs" / "hydra" / f"{params[x]}.yaml")
+                                    .read_text(encoding="utf-8"))) for x in ("a", "b"))
+        dump(out / "diff.json", {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b))
+                                 if a.get(k) != b.get(k)})
+
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
     return out
@@ -284,6 +367,23 @@ def write_events(run_dir: Path, ev: dict) -> None:
         w.close()
         (written,) = Path(tmp).glob("events.out.tfevents.*")
         written.rename(run_dir / ev["name"])
+
+
+def write_csv(path: Path, rows: list[dict]) -> None:
+    import csv
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cols = list(dict.fromkeys(k for r in rows for k in r)) or ["serial_number", "word_mark"]
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+
+
+def tree_text(root: Path, mapping: dict[str, str]) -> dict[str, str]:
+    """{đường dẫn tương đối: nội dung} của mọi file dưới ``root`` (đường dẫn tuyệt đối thay
+    bằng placeholder để expect không phụ thuộc máy)."""
+    return {str(p.relative_to(root)): normalize(p.read_text(encoding="utf-8"), mapping)
+            for p in sorted(root.rglob("*")) if p.is_file()}
 
 
 def compare(tc: unittest.TestCase, name: str, exp: Path, act: Path) -> None:

@@ -1,0 +1,13 @@
+{
+  "kind": "train_sh",
+  "desc": "05_train.sh parseq_ft_vn khi chưa có lmdb_vn: dừng trước khi gọi python",
+  "args": [
+    "parseq_ft_vn"
+  ],
+  "state": {
+    "files": {
+      "lmdb/train/trademark/data.mdb": 10,
+      "lmdb/val/data.mdb": 10
+    }
+  }
+}

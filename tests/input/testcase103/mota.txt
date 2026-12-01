@@ -1,0 +1,14 @@
+testcase103 — Chia train/val VN: loại mẫu trùng số đơn hoặc trùng nhãn với tập test
+===================================================================================
+
+MỤC ĐÍCH
+    Dữ liệu train VN không được rò rỉ sang tập test VN (cùng số đơn, hoặc cùng nhãn khác khoảng trắng/hoa thường).
+
+ĐẦU VÀO
+    Test: VN1 "MIET FOOD". Pool: VN1 (trùng số đơn), VN2 "Miet  Food" (trùng nhãn), VN3, VN4, VN5; --val-size 1 --seed 1111 --no-check-image.
+
+KỲ VỌNG
+    Bỏ 1 in_test_serial + 1 in_test_label; còn 3; val = DGECO (thứ tự shuffle seed 1111 của khoá đã sắp: DGECO, PHỞHÀNỘI, CÀPHÊSÁNG); overlap 0.
+
+VÌ SAO QUAN TRỌNG
+    Rò rỉ nhãn test vào train làm số test VN cao giả, đúng điều góp ý #1 muốn tránh khi trộn dữ liệu.

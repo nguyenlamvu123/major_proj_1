@@ -1,0 +1,14 @@
+testcase122 — parseq_ft_vn khi chưa có run parseq_ft nào DONE: bỏ qua, nói rõ lý do
+===================================================================================
+
+MỤC ĐÍCH
+    Không có điểm xuất phát hợp lệ thì không train.
+
+ĐẦU VÀO
+    Có lmdb_vn; run parseq_ft có checkpoint nhưng không có DONE.
+
+KỲ VỌNG
+    train:parseq_ft_vn | skip | cần một run parseq_ft đã xong (có file DONE) để fine-tune tiếp trên VN.
+
+VÌ SAO QUAN TRỌNG
+    Tránh fine-tune từ checkpoint dở dang mà kết quả vẫn được ghi là "parseq_ft + VN".

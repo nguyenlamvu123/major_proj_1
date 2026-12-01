@@ -1,0 +1,46 @@
+{
+  "kind": "vn_split",
+  "desc": "Chia train/val VN: loại mẫu trùng số đơn hoặc trùng nhãn với tập test",
+  "test": [
+    {
+      "serial_number": "VN1",
+      "image_path": "raw/images_vn/VN1.jpg",
+      "word_mark": "MIET FOOD",
+      "n_chars": "9"
+    }
+  ],
+  "args": [
+    "--val-size",
+    "1",
+    "--seed",
+    "1111",
+    "--no-check-image"
+  ],
+  "pool": [
+    {
+      "serial_number": "VN1",
+      "word_mark": "MIET FOOD",
+      "image_path": "raw/images_vn/VN1.jpg"
+    },
+    {
+      "serial_number": "VN2",
+      "word_mark": "Miet  Food",
+      "image_path": "raw/images_vn/VN2.jpg"
+    },
+    {
+      "serial_number": "VN3",
+      "word_mark": "PHỞ HÀ NỘI",
+      "image_path": "raw/images_vn/VN3.jpg"
+    },
+    {
+      "serial_number": "VN4",
+      "word_mark": "Cà Phê Sáng",
+      "image_path": "raw/images_vn/VN4.jpg"
+    },
+    {
+      "serial_number": "VN5",
+      "word_mark": "DGECO",
+      "image_path": "raw/images_vn/VN5.jpg"
+    }
+  ]
+}

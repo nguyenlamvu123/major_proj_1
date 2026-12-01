@@ -1,0 +1,13 @@
+[
+  "[plan] setup            | skip   | không chọn",
+  "[plan] us_meta          | skip   | không chọn",
+  "[plan] us_images        | skip   | không chọn",
+  "[plan] clean            | skip   | không chọn",
+  "[plan] split            | skip   | không chọn",
+  "[plan] lmdb             | skip   | không chọn",
+  "[plan] vn               | skip   | không chọn",
+  "[plan] vn_lmdb          | skip   | không chọn",
+  "[plan] train:parseq_ft_vn | run    | từ đầu, 10 epoch, batch 64, cpu",
+  "[plan] train:parseq_ft_vn | init   | nạp trọng số runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt",
+  "[plan] eval             | skip   | không chọn"
+]

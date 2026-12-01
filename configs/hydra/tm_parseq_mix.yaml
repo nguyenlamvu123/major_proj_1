@@ -1,0 +1,76 @@
+# PARSeq fine-tune từ pretrained parseq trên US + VN TRỘN (nhánh 19, góp ý checkpoint 1 #1).
+# Giống hệt tm_parseq_ft, chỉ khác dữ liệu: root_dir lmdb_vn, train_dir mix (= LMDB US + LMDB VN lặp
+# --repeat lần, dựng bằng `python -m trademark_ocr.vn_train layout`), val = US + VN.
+# So với parseq_ft (chỉ US) trên CÙNG test_us/test_vn để thấy được/mất khi thêm dữ liệu VN.
+# Chạy:  bash scripts/09_full_pipeline_cpu.sh --only train --models parseq_mix --max-epochs 7
+# Hướng dẫn đủ bước: docs/p3_train_vn.md
+defaults:
+  - _self_
+  - charset: charset_vi   # # @package _global_ -> nạp charset_train/charset_test (tiếng Việt NFC)
+
+model:
+  _convert_: all
+  name: parseq_mix
+  _target_: trademark_ocr.pretrained.finetune
+  target: strhub.models.parseq.system.PARSeq
+  init_from: parseq             # tên bản phát hành parseq hoặc đường dẫn .pt/.ckpt; null = từ đầu
+  img_size: [32, 128]          # [H, W]
+  max_label_length: 25
+  batch_size: 64
+  weight_decay: 0.0
+  warmup_pct: 0.075
+  # architecture (strhub.models.parseq) — perm_num phai chan khi perm_mirrored
+  patch_size: [4, 8]
+  embed_dim: 384
+  enc_num_heads: 6
+  enc_mlp_ratio: 4
+  enc_depth: 12
+  dec_num_heads: 12
+  dec_mlp_ratio: 4
+  dec_depth: 1
+  perm_num: 6
+  perm_forward: true
+  perm_mirrored: true
+  dropout: 0.1
+  decode_ar: true
+  refine_iters: 1
+  lr: 7e-4
+
+data:
+  _target_: strhub.data.module.SceneTextDataModule
+  root_dir: ${oc.env:DATA_ROOT,data}/lmdb_vn   # DATA_ROOT riêng: không đổi dữ liệu của config cũ
+  train_dir: mix                 # == lmdb_vn/train/mix: us/ + vn_1..vn_k/
+  batch_size: ${model.batch_size}
+  img_size: ${model.img_size}
+  charset_train: ${model.charset_train}
+  charset_test: ${model.charset_test}
+  max_label_length: ${model.max_label_length}
+  remove_whitespace: false       # charset có space
+  normalize_unicode: false       # BẮT BUỘC: nếu true sẽ NFKD->ASCII mất dấu tiếng Việt
+  min_image_dim: 0
+  augment: true
+  num_workers: 4
+
+trainer:
+  _target_: pytorch_lightning.Trainer
+  _convert_: all
+  max_epochs: 20
+  val_check_interval: 1.0   # dữ liệu nhỏ: validate mỗi epoch (~68 step/epoch @bs=64)
+  gradient_clip_val: 20
+  limit_train_batches: 1.0    # ghi đè: --limit-train-batches 2  (khi smoke test)
+  limit_val_batches: 1.0
+  max_steps: -1
+  log_every_n_steps: 1    # in loss mỗi step (smoke test 2 batch vẫn thấy loss)
+  accelerator: gpu
+  devices: 1
+
+ckpt_path: null
+pretrained: null
+
+hydra:
+  output_subdir: config
+  run:
+    dir: ${oc.env:DATA_ROOT,data}/runs/${model.name}/${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: ${oc.env:DATA_ROOT,data}/runs/${model.name}/multirun/${now:%Y-%m-%d_%H-%M-%S}
+    subdir: ${hydra.job.override_dirname}

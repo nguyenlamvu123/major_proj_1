@@ -1,0 +1,21 @@
+{
+  "kind": "vn_write",
+  "desc": "fetch_vn không --pool: giữ hành vi cũ (ghi tập test VN)",
+  "rows": [
+    {
+      "serial_number": "VN8",
+      "word_mark": "SAO MAI",
+      "n_chars": 7,
+      "application_no": "4-2026-1",
+      "filing_date": "01.10.2026",
+      "publication_date": "25.11.2026",
+      "registration_no": "",
+      "applicant": "Công ty TNHH A",
+      "nice_class": "30",
+      "status": "Đang giải quyết",
+      "image_url": "https://example.invalid/8",
+      "image_path": "raw/images_vn/VN8.jpg"
+    }
+  ],
+  "pool": false
+}

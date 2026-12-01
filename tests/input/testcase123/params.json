@@ -1,0 +1,23 @@
+{
+  "kind": "eval_sh",
+  "desc": "06_eval (không --only) chấm cả hai model VN trên đúng bộ test US/VN cũ",
+  "args": [],
+  "state": {
+    "runs": [
+      {
+        "model": "parseq_mix",
+        "ts": "2026-12-05_01-00-00",
+        "ckpt_age": 10
+      },
+      {
+        "model": "parseq_ft_vn",
+        "ts": "2026-12-06_01-00-00",
+        "ckpt_age": 5
+      }
+    ],
+    "files": {
+      "lmdb/test/test_us/data.mdb": 10,
+      "lmdb/test/test_vn/data.mdb": 10
+    }
+  }
+}

@@ -58,6 +58,7 @@ Cờ:
   --vn-limit N         số nhãn hiệu VN (2000)
   --image-workers N    luồng tải ảnh US (16)
   --models a,b         model cần train (crnn_ft,parseq_ft); tên như scripts/05_train.sh
+                       parseq_ft_vn / parseq_mix: dữ liệu VN ở DATA_ROOT/lmdb_vn (docs/p3_train_vn.md)
   --max-epochs N       (10)        --batch-size N (64)     --num-workers N (4)
   --max-hours H        trần thời gian mỗi model, vd 4 hoặc 2.5 (không giới hạn)
   --accelerator X      auto | cpu | gpu (auto)
@@ -107,7 +108,7 @@ done
 [[ -z "$FROM" || -z "$ONLY" ]] || die "--from và --only không dùng cùng nhau"
 [[ $CONTINUE -eq 0 || $RETRAIN -eq 0 ]] || die "--continue (train thêm từ run cũ) và --retrain (train lại từ đầu) không dùng cùng nhau"
 for m in ${MODELS//,/ }; do
-  in_list "$m" "crnn,trba,parseq,svtr,svtrctc,crnn_ft,trba_ft,parseq_ft" || die "model lạ: $m"
+  in_list "$m" "crnn,trba,parseq,svtr,svtrctc,crnn_ft,trba_ft,parseq_ft,parseq_ft_vn,parseq_mix" || die "model lạ: $m"
 done
 for v in US_ROWS VN_LIMIT IMAGE_WORKERS MAX_EPOCHS BATCH_SIZE NUM_WORKERS; do
   [[ "${!v}" =~ ^[0-9]+$ ]] || die "$v phải là số nguyên: ${!v}"
@@ -224,20 +225,46 @@ model_class() {
   case "$1" in
     crnn|crnn_ft)     echo strhub.models.crnn.system.CRNN ;;
     trba|trba_ft)     echo strhub.models.trba.system.TRBA ;;
-    parseq|parseq_ft) echo strhub.models.parseq.system.PARSeq ;;
+    parseq|parseq_ft|parseq_ft_vn|parseq_mix) echo strhub.models.parseq.system.PARSeq ;;
     svtr|svtrctc)     echo trademark_ocr.svtr_ctc.SVTRCTC ;;
   esac
 }
 latest_ckpt() { ls -dt "$DATA_ROOT/runs/$(model_dir "$1")"/*/checkpoints/last.ckpt 2>/dev/null | head -1 || true; }
+# last.ckpt của run MỚI NHẤT có DONE (bỏ run dở/UNDERTRAINED, vd parseq_ft 2 epoch lỗi 04/11).
+latest_done_ckpt() {
+  local c
+  while IFS= read -r c; do
+    [[ -f "${c%/checkpoints/last.ckpt}/DONE" ]] && { echo "$c"; return 0; }
+  done < <(ls -dt "$DATA_ROOT/runs/$(model_dir "$1")"/*/checkpoints/last.ckpt 2>/dev/null || true)
+  return 0
+}
+# Config dùng factory trademark_ocr.pretrained.finetune (đã có model.init_from): *_ft và hai model VN.
+uses_factory() { [[ "$1" == *_ft || "$1" == parseq_ft_vn || "$1" == parseq_mix ]]; }
 # Thiếu file (run cũ) phải trả rỗng: để sed lỗi thì pipefail + set -e giết script không một lời.
 env_val() { [[ -f "$1/pipeline_train.env" ]] || return 0; sed -n "s/^$2=//p" "$1/pipeline_train.env" | head -1; }
 # Epoch (0-based) của last.ckpt, đọc từ TÊN file (dry-run không được gọi python): Lightning chỉ
 # ghi last.ckpt cùng lúc với một checkpoint top-k "epoch=E-step=…ckpt", nên last.ckpt là bản
 # top-k mới nhất = E lớn nhất còn trong checkpoints/ (bản top-k cũ hơn bị xoá khi rớt hạng).
 ckpt_epoch() { ls "$1/checkpoints" 2>/dev/null | sed -n 's/^epoch=\([0-9][0-9]*\)-.*\.ckpt$/\1/p' | sort -n | tail -1 || true; }
-declare -A TRAIN_MODE=() CONT_CK=() CONT_EPOCH=() CONT_TOTAL=()
+declare -A TRAIN_MODE=() CONT_CK=() CONT_EPOCH=() CONT_TOTAL=() INIT_FROM=()
 for m in ${MODELS//,/ }; do
   if ! selected train; then plan "train:$m" skip "không chọn"; continue; fi
+  # Model VN: dữ liệu ở DATA_ROOT/lmdb_vn do vn_train dựng — pipeline không tự dựng được.
+  if [[ "$m" == parseq_ft_vn || "$m" == parseq_mix ]]; then
+    sub=vn; [[ "$m" == parseq_mix ]] && sub=mix
+    if [[ ! -d "$DATA_ROOT/lmdb_vn/train/$sub" || ! -d "$DATA_ROOT/lmdb_vn/val" ]]; then
+      plan "train:$m" skip "thiếu lmdb_vn/train/$sub hoặc lmdb_vn/val — chuẩn bị dữ liệu VN trước (docs/p3_train_vn.md)"
+      continue
+    fi
+  fi
+  # parseq_ft_vn fine-tune TIẾP từ parseq_ft đã xong; config để init_from=??? nên phải điền ở đây.
+  if [[ "$m" == parseq_ft_vn ]]; then
+    INIT_FROM[$m]="$(latest_done_ckpt parseq_ft)"
+    if [[ -z "${INIT_FROM[$m]}" ]]; then
+      plan "train:$m" skip "cần một run parseq_ft đã xong (có file DONE) để fine-tune tiếp trên VN"
+      continue
+    fi
+  fi
   ck="$(latest_ckpt "$m")"
   run_dir="${ck%/checkpoints/last.ckpt}"
   # --continue chỉ đổi cách xử lý run ĐÃ XONG (DONE/UNDERTRAINED). Run mới nhất bị cắt giữa chừng
@@ -286,6 +313,10 @@ for m in ${MODELS//,/ }; do
     else
       plan "train:$m" run "từ đầu, $MAX_EPOCHS epoch, batch $BATCH_SIZE, $ACCELERATOR"
     fi
+  fi
+  # will() chưa định nghĩa ở pha lập kế hoạch: đọc thẳng WILL_RUN (do add() ghi).
+  if [[ -n "${INIT_FROM[$m]:-}" && -n "${WILL_RUN[train:$m]:-}" && "${TRAIN_MODE[$m]:-}" != continue ]]; then
+    plan "train:$m" init "nạp trọng số ${INIT_FROM[$m]#"$DATA_ROOT"/}"
   fi
 done
 if selected eval; then add eval; plan eval run "06_eval.sh --device $DEVICE (mọi model có checkpoint) + báo cáo"
@@ -399,9 +430,12 @@ for m in ${MODELS//,/ }; do
     [[ "$mode" == continue ]] && want=$(( MAX_EPOCHS - ${CONT_TOTAL[$m]} ))
     epochs="$want"; bs="$BATCH_SIZE"
     if [[ -n "$MAX_HOURS" ]]; then
+      init_o=()
+      [[ -n "${INIT_FROM[$m]:-}" && "$mode" != continue ]] && init_o=(-o "model.init_from=\"${INIT_FROM[$m]}\"")
       if "$PY" -m trademark_ocr.train_utils --config "$(model_config "$m")" --benchmark \
            --budget-hours "$MAX_HOURS" --max-epochs "$want" --json-out "$run/benchmark.json" \
-           -o model.batch_size="$bs" -o data.num_workers="$NUM_WORKERS" -o trainer.accelerator="$ACCELERATOR"; then
+           -o model.batch_size="$bs" -o data.num_workers="$NUM_WORKERS" -o trainer.accelerator="$ACCELERATOR" \
+           ${init_o[@]+"${init_o[@]}"}; then
         epochs="$(json_get "$run/benchmark.json" epochs)"
         echo "[PIPELINE] $m: $(json_get "$run/benchmark.json" epoch_minutes) phút/epoch -> train $epochs epoch (~$(json_get "$run/benchmark.json" estimated_hours)h)"
         if [[ "$(json_get "$run/benchmark.json" too_few_epochs)" == True ]]; then
@@ -423,7 +457,7 @@ for m in ${MODELS//,/ }; do
       # kích thước — cùng kiến trúc, cùng charset nên là toàn bộ). Config *_ft đã dùng factory, chỉ
       # đổi init_from; config train từ đầu thì chuyển _target_ sang factory, lớp thật vào model.target
       # (evaluate.py đọc model.target khi _target_ là factory).
-      if [[ "$m" == *_ft ]]; then
+      if uses_factory "$m"; then
         extra+=("model.init_from=\"$base_ck\"")
       else
         extra+=("model._target_=trademark_ocr.pretrained.finetune" "+model.target=$(model_class "$m")"
@@ -431,6 +465,11 @@ for m in ${MODELS//,/ }; do
       fi
       echo "[PIPELINE] $m: train tiếp từ $base_ck (đã train ${CONT_TOTAL[$m]} epoch) thêm $epochs epoch"
     fi
+  fi
+  # parseq_ft_vn: config để init_from=??? — mọi lần chạy (kể cả train tiếp run bị ngắt, khi Hydra
+  # vẫn dựng model trước khi nạp ckpt_path) phải truyền checkpoint parseq_ft; --continue tự đặt ở trên.
+  if [[ -n "${INIT_FROM[$m]:-}" && "$mode" != continue ]]; then
+    extra+=("model.init_from=\"${INIT_FROM[$m]}\"")
   fi
   # hydra.run.dir cố định = run đã chọn: train tiếp ghi vào ĐÚNG thư mục cũ, không đẻ run rỗng.
   # Đường dẫn có khoảng trắng (vd "GenAI 2025") làm vỡ Hydra override grammar → quote.

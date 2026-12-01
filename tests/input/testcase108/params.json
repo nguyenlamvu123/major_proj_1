@@ -1,0 +1,21 @@
+{
+  "kind": "vn_split",
+  "desc": "--val-size không nhỏ hơn số mẫu còn lại: dừng, không ghi train rỗng",
+  "args": [
+    "--val-size",
+    "2",
+    "--no-check-image"
+  ],
+  "pool": [
+    {
+      "serial_number": "E1",
+      "word_mark": "ONE",
+      "image_path": "raw/images_vn/E1.jpg"
+    },
+    {
+      "serial_number": "E2",
+      "word_mark": "TWO",
+      "image_path": "raw/images_vn/E2.jpg"
+    }
+  ]
+}

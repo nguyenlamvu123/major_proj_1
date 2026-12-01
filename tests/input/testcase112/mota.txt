@@ -1,0 +1,14 @@
+testcase112 — Chạy lại với --repeat nhỏ hơn: xoá vn_k thừa
+==========================================================
+
+MỤC ĐÍCH
+    Đổi tỉ trọng VN (repeat 3 -> 1) phải bỏ các bản lặp cũ, nếu không VN vẫn bị lặp 3 lần.
+
+ĐẦU VÀO
+    Đã có link mix/us, mix/vn_1..vn_3 từ lần trước; --repeat 1.
+
+KỲ VỌNG
+    Chỉ còn mix/us và mix/vn_1.
+
+VÌ SAO QUAN TRỌNG
+    Tỉ trọng VN thực tế phải đúng con số ghi trong báo cáo.

@@ -1,0 +1,14 @@
+testcase121 — parseq_ft_vn: nạp checkpoint của run parseq_ft mới nhất đã DONE
+=============================================================================
+
+MỤC ĐÍCH
+    Fine-tune tiếp trên VN phải bắt đầu từ parseq_ft đã train xong, và kế hoạch phải ghi rõ nạp file nào.
+
+ĐẦU VÀO
+    --only train --models parseq_ft_vn --max-epochs 10; có lmdb_vn/train/vn, lmdb_vn/val; run parseq_ft 2026-11-05_20-59-08 có DONE.
+
+KỲ VỌNG
+    Dòng run (10 epoch) và dòng init "nạp trọng số runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt".
+
+VÌ SAO QUAN TRỌNG
+    Nạp nhầm run parseq_ft chưa xong (vd run 2 epoch lỗi ngày 04/11) là sai thí nghiệm.

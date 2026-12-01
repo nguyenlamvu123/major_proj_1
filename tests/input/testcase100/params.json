@@ -1,0 +1,41 @@
+{
+  "kind": "vn_write",
+  "desc": "fetch_vn --pool: ghi raw/vn_pool.csv, KHÔNG đụng tập test VN đang dùng",
+  "rows": [
+    {
+      "serial_number": "VN9",
+      "word_mark": "Bánh Mì Hội An",
+      "n_chars": 14,
+      "application_no": "4-2026-1",
+      "filing_date": "01.10.2026",
+      "publication_date": "25.11.2026",
+      "registration_no": "",
+      "applicant": "Công ty TNHH A",
+      "nice_class": "30",
+      "status": "Đang giải quyết",
+      "image_url": "https://example.invalid/9",
+      "image_path": "raw/images_vn/VN9.jpg"
+    },
+    {
+      "serial_number": "VN8",
+      "word_mark": "SAO MAI",
+      "n_chars": 7,
+      "application_no": "4-2026-1",
+      "filing_date": "01.10.2026",
+      "publication_date": "25.11.2026",
+      "registration_no": "",
+      "applicant": "Công ty TNHH A",
+      "nice_class": "30",
+      "status": "Đang giải quyết",
+      "image_url": "https://example.invalid/8",
+      "image_path": "raw/images_vn/VN8.jpg"
+    }
+  ],
+  "pool": true,
+  "existing": {
+    "processed/split_test_vn.csv": "cũ-split",
+    "processed/test_vn.txt": "cũ-txt",
+    "raw/vn_marks.csv": "cũ-marks",
+    "raw/vn_report.json": "cũ-report"
+  }
+}

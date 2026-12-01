@@ -1,0 +1,14 @@
+testcase107 — Chia tất định theo seed: val-size 3, seed 7
+=========================================================
+
+MỤC ĐÍCH
+    Cùng pool + cùng seed phải ra cùng tập val, để chạy lại trên máy khác cho cùng kết quả.
+
+ĐẦU VÀO
+    8 nhãn MARK A..MARK H; --val-size 3 --seed 7.
+
+KỲ VỌNG
+    Khoá sắp xếp rồi random.Random(7).shuffle: G, H, C đứng đầu -> val = D3, D7, D8 (thứ tự pool); train 5 mẫu còn lại; cột CSV = cột split của build_lmdb.
+
+VÌ SAO QUAN TRỌNG
+    Tập val VN dùng để chọn checkpoint; đổi tập val giữa hai lần chạy là kết quả không so được.

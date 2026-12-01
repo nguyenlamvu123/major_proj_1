@@ -1,0 +1,14 @@
+testcase116 — tm_parseq_ft_vn: init_from bắt buộc (???), lr nhỏ hơn 5 lần, 10 epoch, train_dir vn
+=================================================================================================
+
+MỤC ĐÍCH
+    Fine-tune tiếp parseq_ft trên VN: phải nạp checkpoint parseq_ft (không được rơi về pretrained gốc hay khởi tạo ngẫu nhiên), learning rate nhỏ để không phá trọng số đã học.
+
+ĐẦU VÀO
+    configs/hydra/tm_parseq_ft.yaml và tm_parseq_ft_vn.yaml.
+
+KỲ VỌNG
+    Khác đúng các khoá: root_dir, train_dir vn, init_from "???" (Hydra báo thiếu nếu không truyền), lr 7e-4 -> 1.4e-4, max_epochs 20 -> 10, model.name.
+
+VÌ SAO QUAN TRỌNG
+    init_from mặc định "parseq" sẽ âm thầm fine-tune từ pretrained gốc, sai thí nghiệm.

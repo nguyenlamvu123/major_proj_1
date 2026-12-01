@@ -1,0 +1,15 @@
+{
+  "kind": "vn_layout",
+  "desc": "--copy: chép file thật thay cho symlink (Google Drive không giữ symlink)",
+  "files": [
+    "lmdb/train/trademark/data.mdb",
+    "lmdb/val/data.mdb",
+    "lmdb_vn/train/vn/data.mdb",
+    "lmdb_vn/val/vn/data.mdb"
+  ],
+  "args": [
+    "--repeat",
+    "1",
+    "--copy"
+  ]
+}

@@ -1,0 +1,14 @@
+testcase120 — Pipeline bỏ qua parseq_mix khi chưa dựng lmdb_vn, nói rõ cần làm gì
+=================================================================================
+
+MỤC ĐÍCH
+    Model VN cần dữ liệu riêng mà pipeline không tự dựng.
+
+ĐẦU VÀO
+    --only train --models parseq_mix; không có lmdb_vn.
+
+KỲ VỌNG
+    train:parseq_mix | skip | thiếu lmdb_vn/train/mix hoặc lmdb_vn/val — chuẩn bị dữ liệu VN trước (docs/p3_train_vn.md).
+
+VÌ SAO QUAN TRỌNG
+    Không chặn các model khác trong cùng lệnh, nhưng không im lặng.

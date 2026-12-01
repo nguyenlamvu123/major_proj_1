@@ -1,0 +1,33 @@
+{
+  "kind": "plan",
+  "desc": "parseq_ft_vn: nạp checkpoint của run parseq_ft mới nhất đã DONE",
+  "args": [
+    "--accelerator",
+    "cpu",
+    "--only",
+    "train",
+    "--models",
+    "parseq_ft_vn",
+    "--max-epochs",
+    "10"
+  ],
+  "state": {
+    "files": {
+      "lmdb_vn/train/vn/data.mdb": 10,
+      "lmdb_vn/val/vn/data.mdb": 10
+    },
+    "runs": [
+      {
+        "model": "parseq_ft",
+        "ts": "2026-11-05_20-59-08",
+        "ckpt_age": 100,
+        "done": true
+      },
+      {
+        "model": "parseq_ft",
+        "ts": "2026-11-05_00-27-27",
+        "ckpt_age": 50
+      }
+    ]
+  }
+}

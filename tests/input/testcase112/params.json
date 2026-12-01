@@ -1,0 +1,20 @@
+{
+  "kind": "vn_layout",
+  "desc": "Chạy lại với --repeat nhỏ hơn: xoá vn_k thừa",
+  "files": [
+    "lmdb/train/trademark/data.mdb",
+    "lmdb/val/data.mdb",
+    "lmdb_vn/train/vn/data.mdb",
+    "lmdb_vn/val/vn/data.mdb"
+  ],
+  "args": [
+    "--repeat",
+    "1"
+  ],
+  "links": {
+    "lmdb_vn/train/mix/us/data.mdb": "../../../../lmdb/train/trademark/data.mdb",
+    "lmdb_vn/train/mix/vn_1/data.mdb": "../../vn/data.mdb",
+    "lmdb_vn/train/mix/vn_2/data.mdb": "../../vn/data.mdb",
+    "lmdb_vn/train/mix/vn_3/data.mdb": "../../vn/data.mdb"
+  }
+}

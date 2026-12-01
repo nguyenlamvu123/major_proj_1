@@ -1,0 +1,14 @@
+testcase114 — --copy: chép file thật thay cho symlink (Google Drive không giữ symlink)
+======================================================================================
+
+MỤC ĐÍCH
+    Trên Colab, dữ liệu để trên Drive; Drive không hỗ trợ symlink nên phải chép.
+
+ĐẦU VÀO
+    Đủ nguồn; --repeat 1 --copy.
+
+KỲ VỌNG
+    mix/us, mix/vn_1, val/us là file thật.
+
+VÌ SAO QUAN TRỌNG
+    Không có tuỳ chọn này thì không train được bản trộn trên Colab.

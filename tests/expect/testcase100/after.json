@@ -1,0 +1,8 @@
+{
+  "processed/split_test_vn.csv": "cũ-split",
+  "processed/test_vn.txt": "cũ-txt",
+  "raw/vn_marks.csv": "cũ-marks",
+  "raw/vn_report.json": "cũ-report",
+  "raw/vn_pool.csv": "serial_number,word_mark,n_chars,application_no,filing_date,publication_date,registration_no,applicant,nice_class,status,image_url,image_path\nVN9,Bánh Mì Hội An,14,4-2026-1,01.10.2026,25.11.2026,,Công ty TNHH A,30,Đang giải quyết,https://example.invalid/9,raw/images_vn/VN9.jpg\nVN8,SAO MAI,7,4-2026-1,01.10.2026,25.11.2026,,Công ty TNHH A,30,Đang giải quyết,https://example.invalid/8,raw/images_vn/VN8.jpg\n",
+  "raw/vn_pool_report.json": "{\n  \"n\": 2,\n  \"pool_csv\": \"<DATA_ROOT>/raw/vn_pool.csv\"\n}\n"
+}

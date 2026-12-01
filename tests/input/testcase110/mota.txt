@@ -1,0 +1,14 @@
+testcase110 — Dựng lmdb_vn: train/mix = US + VN lặp 2 lần, val = US + VN, bằng symlink tương đối
+================================================================================================
+
+MỤC ĐÍCH
+    parseq gom mọi data.mdb dưới train/<train_dir> và val/; dựng một DATA_ROOT riêng (lmdb_vn) để trộn US+VN mà không đổi dữ liệu của các model cũ.
+
+ĐẦU VÀO
+    Đủ 4 LMDB nguồn; --repeat 2.
+
+KỲ VỌNG
+    mix/us -> lmdb/train/trademark, mix/vn_1, mix/vn_2 -> train/vn, val/us -> lmdb/val; link tương đối; layout.json ghi lại.
+
+VÌ SAO QUAN TRỌNG
+    Đặt VN thẳng vào lmdb/train/trademark sẽ làm mọi config cũ (crnn_ft, parseq_ft…) train lẫn dữ liệu VN.

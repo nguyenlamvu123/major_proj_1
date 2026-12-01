@@ -1,0 +1,8 @@
+{
+  "kind": "vn_split",
+  "desc": "Thiếu raw/vn_pool.csv: dừng và chỉ lệnh crawl",
+  "pool": null,
+  "args": [
+    "--no-check-image"
+  ]
+}

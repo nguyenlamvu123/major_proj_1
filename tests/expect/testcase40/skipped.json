@@ -4,5 +4,7 @@
   "[06_eval] bỏ qua parseq (chưa có checkpoint trong <DATA_ROOT>/runs/parseq/)",
   "[06_eval] bỏ qua svtrctc (chưa có checkpoint trong <DATA_ROOT>/runs/svtrctc/)",
   "[06_eval] bỏ qua crnn_ft (chưa có checkpoint trong <DATA_ROOT>/runs/crnn_ft/)",
-  "[06_eval] bỏ qua trba_ft (chưa có checkpoint trong <DATA_ROOT>/runs/trba_ft/)"
+  "[06_eval] bỏ qua trba_ft (chưa có checkpoint trong <DATA_ROOT>/runs/trba_ft/)",
+  "[06_eval] bỏ qua parseq_ft_vn (chưa có checkpoint trong <DATA_ROOT>/runs/parseq_ft_vn/)",
+  "[06_eval] bỏ qua parseq_mix (chưa có checkpoint trong <DATA_ROOT>/runs/parseq_mix/)"
 ]
