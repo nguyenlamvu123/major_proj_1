@@ -7,9 +7,14 @@ chính các tập đem train/test, thay vì bản thử nghiệm 5.000 ảnh ở
 ``drawing_kind`` nếu có). Đầu ra: ``label_stats.md`` (dán thẳng vào báo cáo, số kiểu Việt Nam)
 và ``label_stats.json`` cạnh nó.
 
+Có thể đọc thẳng LMDB (không cần split CSV đầy đủ) bằng ``--from-lmdb``; khi đó ``drawing_kind``
+lấy từ khoá ``meta-*`` do :mod:`trademark_ocr.build_lmdb` ghi, còn ``publication_date`` không có
+nên cột ngày để "–". Dùng cách này khi chỉ có LMDB đầy đủ trên máy chấm.
+
 CLI
 ---
     python3 -m trademark_ocr.label_stats --data-root data --out reports/label_stats.md
+    python3 -m trademark_ocr.label_stats --from-lmdb --lmdb-root data/lmdb --out reports/label_stats.md
     python3 -m trademark_ocr.label_stats --subsets train,val_vn,train_vn   # tập VN của nhánh 19
 """
 
@@ -79,6 +84,56 @@ def _count_pct(a: int, n: int) -> str:
     return f"{_int(a)} ({pct}%)"
 
 
+def lmdb_dir(lmdb_root: Path | str, subset: str) -> Path:
+    """Thư mục LMDB của một tập, theo quy ước :func:`trademark_ocr.build_lmdb.lmdb_path`.
+
+    ``train`` -> ``<root>/train/trademark``; ``val`` -> ``<root>/val``;
+    ``test_*`` -> ``<root>/test/<tập>``. Các tên của nhánh 19 (``train_vn``, ``val_vn``)
+    trỏ tới ``train/vn`` / ``val/vn``; ``mix`` trỏ tới ``train/mix``.
+    """
+    root = Path(lmdb_root)
+    aliases = {"train_vn": ("train", "vn"), "val_vn": ("val", "vn"), "mix": ("train", "mix")}
+    if subset in aliases:
+        return root.joinpath(*aliases[subset])
+    if subset == "train":
+        return root / "train" / "trademark"
+    if subset == "val":
+        return root / "val"
+    if subset.startswith("test"):
+        return root / "test" / subset
+    return root / "train" / subset
+
+
+def read_lmdb_rows(lmdb_root: Path | str, subset: str) -> list[dict[str, str]] | None:
+    """Đọc nhãn (và ``drawing_kind``) từ LMDB; ``None`` khi thư mục không tồn tại.
+
+    Không đọc ảnh. ``publication_date`` không được lưu trong LMDB nên không có trong rows.
+    """
+    path = lmdb_dir(lmdb_root, subset)
+    if not path.exists():
+        return None
+    import lmdb
+
+    rows: list[dict[str, str]] = []
+    env = lmdb.open(str(path), readonly=True, lock=False, readahead=False, meminit=False)
+    try:
+        with env.begin() as txn:
+            n = int(txn.get(b"num-samples") or 0)
+            for i in range(1, n + 1):
+                label = txn.get(f"label-{i:09d}".encode())
+                if label is None:       # LMDB dở dang: bỏ qua thay vì crash
+                    continue
+                row: dict[str, str] = {"word_mark": label.decode("utf-8")}
+                raw = txn.get(f"meta-{i:09d}".encode())
+                if raw:
+                    meta = json.loads(raw.decode("utf-8"))
+                    row.update({k: str(v) for k, v in meta.items() if v is not None})
+                rows.append(row)
+    finally:
+        env.close()
+    return rows
+
+
 def _date(iso: str) -> str:
     """"2026-10-20" -> "20/10/2026"; giá trị không đúng dạng ISO giữ nguyên."""
     parts = iso.split("-")
@@ -129,17 +184,28 @@ def render_markdown(stats: dict[str, Any]) -> str:
 
 
 def run(*, data_root: Path | str = DEFAULT_DATA_ROOT, subsets: Sequence[str] = DEFAULT_SUBSETS,
-        out: Path | str = "reports/label_stats.md", max_len: int = 25) -> dict[str, Any]:
-    """Thống kê các tập có file; tập thiếu file ghi vào ``missing`` (không dừng)."""
+        out: Path | str = "reports/label_stats.md", max_len: int = 25,
+        from_lmdb: bool = False, lmdb_root: Path | str | None = None) -> dict[str, Any]:
+    """Thống kê các tập có nguồn; tập thiếu ghi vào ``missing`` (không dừng).
+
+    ``from_lmdb=True`` đọc thẳng ``<lmdb_root>/<tập>`` thay vì ``processed/split_<tập>.csv``.
+    """
     proc = Path(data_root) / "processed"
+    root = Path(lmdb_root) if lmdb_root is not None else Path(data_root) / "lmdb"
     stats: dict[str, Any] = {"max_len": max_len, "missing": [], "subsets": {}}
     for subset in subsets:
-        path = proc / f"split_{subset}.csv"
-        if not path.exists():
-            stats["missing"].append(subset)
-            continue
-        with path.open(encoding="utf-8", newline="") as fh:
-            rows = list(csv.DictReader(fh))
+        if from_lmdb:
+            rows = read_lmdb_rows(root, subset)
+            if rows is None:
+                stats["missing"].append(subset)
+                continue
+        else:
+            path = proc / f"split_{subset}.csv"
+            if not path.exists():
+                stats["missing"].append(subset)
+                continue
+            with path.open(encoding="utf-8", newline="") as fh:
+                rows = list(csv.DictReader(fh))
         stats["subsets"][subset] = {"source": source_of(subset),
                                     **profile(rows, max_len=max_len)}
     out = Path(out)
@@ -159,13 +225,17 @@ def build_parser() -> argparse.ArgumentParser:
                     help="các tập, đọc processed/split_<tập>.csv")
     ap.add_argument("--out", default="reports/label_stats.md", help="file .md; .json ghi cạnh")
     ap.add_argument("--max-len", type=int, default=25, help="max_label_length của model")
+    ap.add_argument("--from-lmdb", action="store_true",
+                    help="đọc nhãn trực tiếp từ LMDB thay vì CSV split (không có ngày công bố)")
+    ap.add_argument("--lmdb-root", default=None,
+                    help="thư mục chứa train/, val/, test/ (mặc định <data-root>/lmdb)")
     return ap
 
 
 def main(argv: "list[str] | None" = None) -> int:
     a = build_parser().parse_args(argv)
     stats = run(data_root=a.data_root, subsets=[s for s in a.subsets.split(",") if s],
-                out=a.out, max_len=a.max_len)
+                out=a.out, max_len=a.max_len, from_lmdb=a.from_lmdb, lmdb_root=a.lmdb_root)
     print(f"[label_stats] {len(stats['subsets'])} tập -> {a.out}"
           + (f" (thiếu: {', '.join(stats['missing'])})" if stats["missing"] else ""))
     return 0

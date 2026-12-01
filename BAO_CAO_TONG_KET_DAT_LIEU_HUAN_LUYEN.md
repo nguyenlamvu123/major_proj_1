@@ -21,7 +21,7 @@ Mọi số liệu train/test ở mục 2 đều dùng bộ dữ liệu dưới �
   - Chia 90/5/5 theo nhóm nhãn, seed 1111. Không có nhãn hay số đơn nào trùng giữa các tập (`processed/split_report.json`).
 - **"Thị trường đăng ký"** là nơi nhãn hiệu được bảo hộ (Hoa Kỳ hoặc Việt Nam), không phải quốc tịch chủ sở hữu. Nhãn hiệu trong USPTO có thể thuộc doanh nghiệp nước ngoài, và ngược lại.
 
-**Cách viết nhãn.** Sinh bằng `python -m trademark_ocr.label_stats` → `reports/label_stats.md`. Bảng dưới đã đối chiếu lại trực tiếp từ **LMDB đầy đủ** (51.230 / 2.846 / 2.847 / 2.000 mẫu) ngày 02/12/2026; bản `label_stats` trên máy chỉ đọc được CSV split mẫu 5.000 dòng nên không dùng để lấy số.
+**Cách viết nhãn.** Sinh bằng `python -m trademark_ocr.label_stats` → `reports/label_stats.md`. Khi chỉ có LMDB đầy đủ (không có CSV split), dùng `--from-lmdb --lmdb-root data/lmdb` (đọc thẳng `label-*`/`meta-*`, không có cột ngày công bố). Bảng dưới đã đối chiếu lại trực tiếp từ **LMDB đầy đủ** (51.230 / 2.846 / 2.847 / 2.000 mẫu) ngày 02/12/2026.
 
 | Tập | Không có chữ thường | Có chữ thường | Có dấu | Chỉ ký tự ASCII |
 |---|---|---|---|---|
