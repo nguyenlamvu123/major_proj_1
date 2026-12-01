@@ -163,9 +163,11 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 - Trên VN, **coverage đạt 77,8%** (nhãn ≤ 25 ký tự và mọi ký tự thuộc charset); các mẫu ngoài phạm vi vẫn nằm trong `n = 2.000` và bị tính là sai, nên accuracy VN còn bị phạt bởi giới hạn của mô hình.
 - `scripts/06_eval.sh` chạy cả `--subset test_us` và `--subset test_vn`; bảng kết quả tổng hợp ở `reports/final_summary.md`.
 
-### 1.4 Đề xuất thí nghiệm: trộn 1.000 mẫu VN vào train, test trên 1.000 mẫu còn lại
+### 1.4 Đề xuất thí nghiệm: trộn dữ liệu VN vào train
 
-**Bản chất:** lấy 1.000 mẫu `test_vn` gộp vào tập train (51.230 mẫu US), chỉ đánh giá trên 1.000 mẫu VN còn lại. Cách này chuyển bài toán từ **zero-shot domain shift US→VN** sang **supervised in-domain VN**, nên kết quả mới **không so trực tiếp** với bảng US→VN hiện tại (mục 2.4–2.5) mà phải báo thành một bảng riêng.
+> **Trạng thái (02/12/2026).** Mục này giữ nguyên **đề xuất ban đầu**: lấy 1.000 mẫu từ `test_vn` gộp vào train và chấm trên 1.000 mẫu còn lại. Thiết kế đó **không được triển khai**, vì nó vừa làm bẩn bộ test chuẩn 2.000 mẫu, vừa khiến kết quả không so được với bảng zero-shot. Nhánh `19-train-vn` triển khai **biến thể không rò rỉ test**: crawl một pool ảnh VN riêng để train, giữ nguyên `test_vn` 2.000 mẫu, rồi chấm trên đúng bộ test cũ. Xem [docs/p3_train_vn.md](docs/p3_train_vn.md) và dòng E2 của Bảng 4. Các con số 1.000/1.000 dưới đây chỉ còn là bối cảnh của đề xuất.
+
+**Bản chất (đề xuất ban đầu):** lấy 1.000 mẫu `test_vn` gộp vào tập train (51.230 mẫu US), chỉ đánh giá trên 1.000 mẫu VN còn lại. Cách này chuyển bài toán từ **zero-shot domain shift US→VN** sang **supervised in-domain VN**, nên kết quả mới **không so trực tiếp** với bảng US→VN hiện tại (mục 2.4–2.5) mà phải báo thành một bảng riêng.
 
 **Vì sao hiệu quả:** 2.000 nhãn VN có **558 nhãn có dấu** (27,9%), **1.231 nhãn có khoảng trắng**, **1.228 nhãn viết hoa toàn bộ** — những tín hiệu gần như không có trong 51.230 mẫu US (USPTO hầu như viết HOA, ít dấu). 1.000 mẫu VN dạy trực tiếp chữ có dấu, hoa/thường và độ dài, nên accuracy VN in-domain được kỳ vọng tăng mạnh so với 27,60% của `parseq_ft`.
 
@@ -189,11 +191,12 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 | C | 51.230 US → fine-tune 1.000 VN | 500 VN (tách từ train) | 2.847 US + 1.000 VN | adaptation 2 giai đoạn có tốt hơn trộn không |
 
 - Chia 2.000 mẫu VN **stratified** theo có dấu / không dấu, dài ≤25 / >25, viết hoa toàn bộ / hỗn hợp để hai nửa cùng phân bố.
+- **Bản triển khai thực tế (nhánh 19)** tương ứng nhánh B nhưng thay 1.000 mẫu lấy từ test bằng **pool crawl VN riêng**, nên validation vẫn là US + val VN và test vẫn đủ 2.000 mẫu. Nhánh C (fine-tune 2 giai đoạn) chưa triển khai.
 - Cách tiết kiệm dữ liệu nhất là **2-fold chéo** trên 2.000 mẫu VN (train 1.000 → test 1.000, rồi đảo lại), lấy trung bình: vừa dùng hết dữ liệu vừa giữ test sạch.
 - **Chính sách độ dài:** hoặc nâng `max_label_length` lên 32 (trần thời gian CTC của đầu vào 32×128 là 32 bước) và áp dụng cùng chính sách cho train lẫn test; hoặc loại nhãn >25 khỏi cả hai và báo coverage — không để test phạt oan những mẫu train không học được.
 - Báo **hai bảng riêng**: “zero-shot US→VN” (bảng cũ) và “supervised in-domain VN” (thí nghiệm mới), kèm bootstrap CI — 1.000 mẫu test cho CI khoảng ±3 điểm %.
 
-> **Điều kiện dữ liệu:** bộ VN 2.000 đầy đủ **đã có trên máy** tại `data/lmdb/test/test_vn` (`num-samples = 2000`, ảnh JPEG nhúng trực tiếp trong `data.mdb`, ~13 MB; thư mục `data/` bị `.gitignore` nên không nằm trong git). Bản ở ổ ngoài `/media/zaibachkhoa/AC84-F995/trademark_data/lmdb/test/test_vn` chỉ có **50 mẫu**, không dùng để chấm/so sánh. Train/val đầy đủ nằm trong `/media/zaibachkhoa/AC84-F995/trademark_data/lmdb_backup` (51.230/2.846). Vì vậy thí nghiệm trộn 1.000 VN có thể chạy ngay về mặt dữ liệu; giới hạn còn lại là CPU/thời gian.
+> **Điều kiện dữ liệu:** bộ VN 2.000 đầy đủ **đã có trên máy** tại `data/lmdb/test/test_vn` (`num-samples = 2000`, ảnh JPEG nhúng trực tiếp trong `data.mdb`, ~13 MB; thư mục `data/` bị `.gitignore` nên không nằm trong git). Bản ở ổ ngoài `/media/zaibachkhoa/AC84-F995/trademark_data/lmdb/test/test_vn` chỉ có **50 mẫu**, không dùng để chấm/so sánh. Train/val đầy đủ nằm trong `/media/zaibachkhoa/AC84-F995/trademark_data/lmdb_backup` (51.230/2.846). Bản triển khai của nhánh 19 không lấy mẫu từ test, mà crawl pool VN riêng rồi dựng `lmdb_vn`; giới hạn còn lại là thời gian crawl + CPU.
 
 ## 2. Quá trình huấn luyện
 
@@ -403,10 +406,10 @@ Các cột `strict`, `bỏ hoa/thường`, `bỏ dấu` **không phải 3 bộ t
 | # | Thí nghiệm | Train / validation | Test US | Test VN | Trạng thái |
 |---|---|---|---|---|---|
 | E1 | **CRNN from-scratch, 50 epoch** (#1 baseline) | 51.230 US / 2.846 US; `val_accuracy` theo epoch | 2.847 ảnh | 2.000 ảnh (zero-shot) | **Chờ kết quả 50 epoch** |
-| E2 | **Trộn 1.000 VN vào train**, test 1.000 VN còn lại (mục 1.4) | 51.230 US + 1.000 VN / 2.846 US (hoặc tách val VN) | 2.847 ảnh | 1.000 ảnh (in-domain) | **Chờ kết quả** |
+| E2 | **Trộn US + pool VN** (nhánh 19; không lấy mẫu từ test), test giữ nguyên 2.000 VN | 51.230 US + VN crawl (lặp `--repeat`) / 2.846 US + val VN | 2.847 ảnh | 2.000 ảnh (zero-shot, sạch) | **Code xong, chờ dữ liệu + train** |
 
 - **E1** giữ nguyên bộ test US/VN như Bảng 1a–1b để so sánh trực tiếp; mục tiêu là baseline/đối chứng, **không kỳ vọng vượt** các model `*_ft`. Kết quả E1 sẽ báo **cả accuracy exact và char-accuracy**.
-- **E2** đề xuất chạy trên cùng CRNN baseline, cùng ngân sách epoch, để tách ảnh hưởng của dữ liệu VN khỏi kiến trúc. Kết quả E2 **không so trực tiếp** với cột VN zero-shot ở Bảng 1b; phải báo bảng riêng kèm CI, gồm **accuracy exact + char-accuracy** trên 1.000 mẫu in-domain.
+- **E2** chạy trên cùng CRNN baseline, cùng ngân sách epoch, để tách ảnh hưởng của dữ liệu VN khỏi kiến trúc. Vì bộ test VN vẫn là 2.000 mẫu sạch (không lấy mẫu vào train), kết quả E2 **so trực tiếp được** với cột VN zero-shot ở Bảng 1b; vẫn báo **accuracy exact + char-accuracy** và nêu rõ E2 có thêm dữ liệu VN còn `parseq_ft` thì không.
 - Số liệu E1/E2 chỉ điền sau khi chạy xong; **không suy diễn trước**.
 
 **Nhận xét:**
