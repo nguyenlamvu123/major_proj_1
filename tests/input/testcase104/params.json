@@ -1,0 +1,43 @@
+{
+  "kind": "vn_split",
+  "desc": "Lọc nhãn VN như tập US: rỗng, quá ngắn, quá dài, ký tự ngoài bảng; chuẩn hoá khoảng trắng",
+  "args": [
+    "--val-size",
+    "1",
+    "--seed",
+    "1111",
+    "--no-check-image"
+  ],
+  "pool": [
+    {
+      "serial_number": "A1",
+      "word_mark": "",
+      "image_path": "raw/images_vn/A1.jpg"
+    },
+    {
+      "serial_number": "A2",
+      "word_mark": "X",
+      "image_path": "raw/images_vn/A2.jpg"
+    },
+    {
+      "serial_number": "A3",
+      "word_mark": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "image_path": "raw/images_vn/A3.jpg"
+    },
+    {
+      "serial_number": "A4",
+      "word_mark": "茶 TEA",
+      "image_path": "raw/images_vn/A4.jpg"
+    },
+    {
+      "serial_number": "A5",
+      "word_mark": "  Bánh   Mì  ",
+      "image_path": "raw/images_vn/A5.jpg"
+    },
+    {
+      "serial_number": "A6",
+      "word_mark": "OK",
+      "image_path": "raw/images_vn/A6.jpg"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "kind": "vn_layout",
+  "desc": "Dựng lmdb_vn: train/mix = US + VN lặp 2 lần, val = US + VN, bằng symlink tương đối",
+  "files": [
+    "lmdb/train/trademark/data.mdb",
+    "lmdb/val/data.mdb",
+    "lmdb_vn/train/vn/data.mdb",
+    "lmdb_vn/val/vn/data.mdb"
+  ],
+  "args": [
+    "--repeat",
+    "2"
+  ]
+}

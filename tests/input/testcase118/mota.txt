@@ -1,0 +1,14 @@
+testcase118 — 05_train.sh parseq_ft_vn khi chưa có lmdb_vn: dừng trước khi gọi python
+=====================================================================================
+
+MỤC ĐÍCH
+    Có lmdb/ (dữ liệu US) không có nghĩa là có dữ liệu VN.
+
+ĐẦU VÀO
+    parseq_ft_vn; chỉ có lmdb/train/trademark và lmdb/val.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo chứa "thiếu LMDB ở <DATA_ROOT>/lmdb_vn/train/vn"; không gọi python.
+
+VÌ SAO QUAN TRỌNG
+    Báo sớm, chỉ đúng thư mục cần dựng.

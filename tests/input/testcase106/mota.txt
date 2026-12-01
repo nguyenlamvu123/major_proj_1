@@ -1,0 +1,14 @@
+testcase106 — Trùng nhãn trong pool: giữ mẫu đầu tiên
+=====================================================
+
+MỤC ĐÍCH
+    Mỗi nhãn chỉ một mẫu, như tập US (dedupe ở nhánh 04), để train và val không chung nhãn.
+
+ĐẦU VÀO
+    "Sun Group", "SUNGROUP" (trùng khoá), "Moon", "Star"; --val-size 1 --seed 1111.
+
+KỲ VỌNG
+    duplicate_label 1 (C2); val = STAR; train = Sun Group, Moon (thứ tự pool).
+
+VÌ SAO QUAN TRỌNG
+    Cùng nhãn ở cả train và val làm val_accuracy cao giả, chọn checkpoint sai.

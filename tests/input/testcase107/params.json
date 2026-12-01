@@ -1,0 +1,53 @@
+{
+  "kind": "vn_split",
+  "desc": "Chia tất định theo seed: val-size 3, seed 7",
+  "args": [
+    "--val-size",
+    "3",
+    "--seed",
+    "7",
+    "--no-check-image"
+  ],
+  "pool": [
+    {
+      "serial_number": "D1",
+      "word_mark": "MARK A",
+      "image_path": "raw/images_vn/D1.jpg"
+    },
+    {
+      "serial_number": "D2",
+      "word_mark": "MARK B",
+      "image_path": "raw/images_vn/D2.jpg"
+    },
+    {
+      "serial_number": "D3",
+      "word_mark": "MARK C",
+      "image_path": "raw/images_vn/D3.jpg"
+    },
+    {
+      "serial_number": "D4",
+      "word_mark": "MARK D",
+      "image_path": "raw/images_vn/D4.jpg"
+    },
+    {
+      "serial_number": "D5",
+      "word_mark": "MARK E",
+      "image_path": "raw/images_vn/D5.jpg"
+    },
+    {
+      "serial_number": "D6",
+      "word_mark": "MARK F",
+      "image_path": "raw/images_vn/D6.jpg"
+    },
+    {
+      "serial_number": "D7",
+      "word_mark": "MARK G",
+      "image_path": "raw/images_vn/D7.jpg"
+    },
+    {
+      "serial_number": "D8",
+      "word_mark": "MARK H",
+      "image_path": "raw/images_vn/D8.jpg"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "kind": "plan",
+  "desc": "Pipeline bỏ qua parseq_mix khi chưa dựng lmdb_vn, nói rõ cần làm gì",
+  "args": [
+    "--accelerator",
+    "cpu",
+    "--only",
+    "train",
+    "--models",
+    "parseq_mix"
+  ],
+  "state": {}
+}

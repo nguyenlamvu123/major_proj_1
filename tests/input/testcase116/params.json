@@ -1,0 +1,6 @@
+{
+  "kind": "config_diff",
+  "desc": "tm_parseq_ft_vn: init_from bắt buộc (???), lr nhỏ hơn 5 lần, 10 epoch, train_dir vn",
+  "a": "tm_parseq_ft",
+  "b": "tm_parseq_ft_vn"
+}

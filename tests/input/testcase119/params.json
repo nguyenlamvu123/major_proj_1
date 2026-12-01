@@ -1,0 +1,20 @@
+{
+  "kind": "plan",
+  "desc": "Pipeline lên kế hoạch train parseq_mix khi đã có lmdb_vn",
+  "args": [
+    "--accelerator",
+    "cpu",
+    "--only",
+    "train",
+    "--models",
+    "parseq_mix",
+    "--max-epochs",
+    "7"
+  ],
+  "state": {
+    "files": {
+      "lmdb_vn/train/mix/us/data.mdb": 10,
+      "lmdb_vn/val/us/data.mdb": 10
+    }
+  }
+}

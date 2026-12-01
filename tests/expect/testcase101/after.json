@@ -1,0 +1,6 @@
+{
+  "processed/split_test_vn.csv": "serial_number,image_path,word_mark,n_chars\nVN8,raw/images_vn/VN8.jpg,SAO MAI,7\n",
+  "processed/test_vn.txt": "SAO MAI\n",
+  "raw/vn_marks.csv": "serial_number,word_mark,n_chars,application_no,filing_date,publication_date,registration_no,applicant,nice_class,status,image_url,image_path\nVN8,SAO MAI,7,4-2026-1,01.10.2026,25.11.2026,,Công ty TNHH A,30,Đang giải quyết,https://example.invalid/8,raw/images_vn/VN8.jpg\n",
+  "raw/vn_report.json": "{\n  \"n\": 1,\n  \"marks_csv\": \"<DATA_ROOT>/raw/vn_marks.csv\",\n  \"split_csv\": \"<DATA_ROOT>/processed/split_test_vn.csv\",\n  \"labels_txt\": \"<DATA_ROOT>/processed/test_vn.txt\"\n}\n"
+}

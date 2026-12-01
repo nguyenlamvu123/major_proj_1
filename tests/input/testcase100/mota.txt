@@ -1,0 +1,14 @@
+testcase100 — fetch_vn --pool: ghi raw/vn_pool.csv, KHÔNG đụng tập test VN đang dùng
+====================================================================================
+
+MỤC ĐÍCH
+    Crawl thêm nhãn VN để train (góp ý #1) mà không ghi đè tập test 2.000 mẫu hiện tại.
+
+ĐẦU VÀO
+    Đã có split_test_vn.csv, test_vn.txt, vn_marks.csv, vn_report.json; ghi 2 hàng ở chế độ pool.
+
+KỲ VỌNG
+    Bốn file cũ giữ nguyên nội dung; thêm raw/vn_pool.csv (đủ cột như vn_marks.csv) và raw/vn_pool_report.json {n, pool_csv}.
+
+VÌ SAO QUAN TRỌNG
+    Bản cũ luôn ghi đè processed/split_test_vn.csv: crawl lại là mất tập test đã chấm 4 model.

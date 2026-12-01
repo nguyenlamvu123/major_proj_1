@@ -1,0 +1,14 @@
+testcase119 — Pipeline lên kế hoạch train parseq_mix khi đã có lmdb_vn
+======================================================================
+
+MỤC ĐÍCH
+    09_full_pipeline_cpu.sh nhận model mới parseq_mix (resume, ngân sách giờ, DONE như model khác).
+
+ĐẦU VÀO
+    --accelerator cpu --only train --models parseq_mix --max-epochs 7; có lmdb_vn/train/mix, lmdb_vn/val.
+
+KỲ VỌNG
+    train:parseq_mix | run | từ đầu, 7 epoch, batch 64, cpu.
+
+VÌ SAO QUAN TRỌNG
+    7 epoch = đúng số epoch của parseq_ft đem so.

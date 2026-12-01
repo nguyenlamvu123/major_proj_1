@@ -1,0 +1,14 @@
+testcase108 — --val-size không nhỏ hơn số mẫu còn lại: dừng, không ghi train rỗng
+=================================================================================
+
+MỤC ĐÍCH
+    Pool quá nhỏ so với --val-size phải báo lỗi rõ thay vì sinh train rỗng.
+
+ĐẦU VÀO
+    2 nhãn hợp lệ; --val-size 2.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo chứa "phải nhỏ hơn số mẫu còn lại".
+
+VÌ SAO QUAN TRỌNG
+    Train rỗng làm parseq lỗi muộn, sau khi đã nạp model.

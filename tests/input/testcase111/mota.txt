@@ -1,0 +1,14 @@
+testcase111 — Thiếu LMDB VN train: dừng, chỉ lệnh build_lmdb
+============================================================
+
+MỤC ĐÍCH
+    Dựng layout khi chưa build LMDB VN sẽ tạo link hỏng.
+
+ĐẦU VÀO
+    Có 3 nguồn, thiếu lmdb_vn/train/vn/data.mdb.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo chứa "thiếu <DATA_ROOT>/lmdb_vn/train/vn/data.mdb".
+
+VÌ SAO QUAN TRỌNG
+    Link hỏng chỉ lộ ra lúc parseq mở dataset, sau khi đã nạp model.
