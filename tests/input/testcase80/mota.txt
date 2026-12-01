@@ -1,0 +1,14 @@
+testcase80 — Số lớn có dấu chấm ngăn nghìn; --max-len đổi ngưỡng và tiêu đề cột
+===============================================================================
+
+MỤC ĐÍCH
+    Định dạng số Việt Nam (1.234) và tham số --max-len (khi đổi max_label_length của model).
+
+ĐẦU VÀO
+    1.234 dòng "ACME"; --subsets train --max-len 3.
+
+KỲ VỌNG
+    n "1.234"; quá 3 ký tự 1.234 (100,00%); cột tiêu đề "> 3 ký tự"; max_len 3 trong JSON.
+
+VÌ SAO QUAN TRỌNG
+    Bảng dán thẳng vào báo cáo; sai định dạng số là phải sửa tay mỗi lần.

@@ -1,0 +1,17 @@
+testcase81 — Mỗi mẫu sai rơi đúng một nhóm nguyên nhân; recall theo loại ký tự; bảng markdown
+=============================================================================================
+
+MỤC ĐÍCH
+    Phân tích lỗi theo từng model (góp ý #2): tách mẫu sai do giới hạn model (quá dài, ngoài
+    bảng ký tự), do quy ước ghi nhãn (hoa/thường), do thiếu dấu, và lỗi đọc hình ảnh thật.
+
+ĐẦU VÀO
+    parseq_ft_vn.csv 6 mẫu, mỗi mẫu một nhóm: đúng; nhãn 26 ký tự; "茶 TEA"; "Mai Linh"→"MAI LINH";
+    "ĐÔNG Á"→"DONG A"; "SUNNY DAY"→"SUNNY".
+
+KỲ VỌNG
+    Mỗi nhóm 1 mẫu (16,7%). Recall căn bằng difflib: HOA 20/49, thường 0/5, có dấu 0/3,
+    khoảng trắng 3/5, khác (茶) 0/1, không có số -> "–".
+
+VÌ SAO QUAN TRỌNG
+    Bảng này thay cho câu "VN thấp vì domain shift" bằng tỉ lệ cụ thể từng nguyên nhân.

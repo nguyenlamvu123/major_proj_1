@@ -1,0 +1,9 @@
+[
+  "# Thành phần nhãn theo tập dữ liệu",
+  "",
+  "| Tập | Nguồn | n | Không có chữ thường | Có chữ thường | Có dấu | Chỉ ASCII | Độ dài TB (min–max) | > 3 ký tự | Ngoài bảng ký tự | Ngày công bố |",
+  "|---|---|---|---|---|---|---|---|---|---|---|",
+  "| train | USPTO (Hoa Kỳ) | 1.234 | 1.234 (100,00%) | 0 (0,00%) | 0 (0,00%) | 1.234 (100,00%) | 4,00 (4–4) | 1.234 (100,00%) | 0 (0,00%) | – |",
+  "",
+  "_Có dấu: có ít nhất một ký tự mang dấu (kể cả đ/Đ và dấu không thuộc tiếng Việt như É, Ñ). Không có chữ thường: nhãn không chứa chữ cái thường nào, gồm cả nhãn chỉ có số. Ngày công bố lấy từ cột `publication_date` (USPTO Official Gazette); tập VN không có cột này nên để \"–\"._"
+]

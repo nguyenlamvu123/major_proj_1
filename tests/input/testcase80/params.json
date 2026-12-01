@@ -1,0 +1,20 @@
+{
+  "kind": "label_stats",
+  "desc": "Số lớn có dấu chấm ngăn nghìn; --max-len đổi ngưỡng và tiêu đề cột",
+  "splits": {
+    "train": {
+      "rows": [
+        {
+          "word_mark": "ACME"
+        }
+      ],
+      "repeat": 1234
+    }
+  },
+  "args": [
+    "--subsets",
+    "train",
+    "--max-len",
+    "3"
+  ]
+}

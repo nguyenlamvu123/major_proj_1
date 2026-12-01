@@ -1,0 +1,20 @@
+{
+  "kind": "err_summary",
+  "desc": "Thứ tự ưu tiên: quá dài / ngoài bảng ký tự thắng 'chỉ sai hoa/thường'",
+  "reports": {
+    "crnn_ft_vn.csv": [
+      [
+        "abcdefghijklmnopqrstuvwxyz",
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      ],
+      [
+        "TEA",
+        "Tea"
+      ],
+      [
+        "茶 TEA",
+        "茶 tea"
+      ]
+    ]
+  }
+}

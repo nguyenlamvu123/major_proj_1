@@ -1,0 +1,15 @@
+{
+  "kind": "label_stats",
+  "desc": "Thiếu file split: liệt kê tập thiếu, vẫn thống kê tập có",
+  "splits": {
+    "train": [
+      {
+        "word_mark": "ACME",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "word_mark": "BETA"
+      }
+    ]
+  }
+}

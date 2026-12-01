@@ -5,6 +5,12 @@
     tests/expect/testcaseN/*.json       kết quả kỳ vọng
     tests/actual/testcaseN/             sinh ra mỗi lần chạy rồi đem so với expect/ (gitignore)
 
+kind = "label_stats" trademark_ocr.label_stats.main trên <WORK>/data/processed/split_<tập>.csv
+                  dựng từ params["splits"] ({tập: [hàng]} hoặc {tập: {"rows", "repeat"}});
+                  params["args"] = cờ thêm -> result.json (label_stats.json), md.json (các dòng .md)
+kind = "err_summary" trademark_ocr.error_analysis.main --no-plot trên <WORK>/reports dựng từ
+                  params["reports"] ({tên file: [[pred, gt], ...]}); params["args"] = cờ thêm
+                  -> result.json (err_summary.json), md.json (các dòng err_summary.md)
 kind = "plan"     scripts/09_full_pipeline_cpu.sh --dry-run trên một DATA_ROOT/venv dựng từ
                   params["state"]; params["args"] = cờ thêm.
                   -> plan.json (các dòng [plan], đường dẫn tạm thay bằng <DATA_ROOT>/<VENV>),
@@ -160,6 +166,42 @@ def run_case(name: str) -> Path:
     if kind == "budget":
         from trademark_ocr.train_utils import epochs_for_budget
         dump(out / "result.json", epochs_for_budget(**params["inputs"]))
+
+    elif kind == "label_stats":
+        import csv
+        from trademark_ocr.label_stats import main as stats_main
+        work = out / "work"
+        proc_dir = work / "data" / "processed"
+        proc_dir.mkdir(parents=True)
+        for subset, spec in params["splits"].items():
+            rows = spec if isinstance(spec, list) else spec["rows"] * spec.get("repeat", 1)
+            cols = sorted({k for r in rows for k in r}) or ["word_mark"]
+            with (proc_dir / f"split_{subset}.csv").open("w", encoding="utf-8", newline="") as fh:
+                w = csv.DictWriter(fh, fieldnames=cols)
+                w.writeheader()
+                w.writerows(rows)
+        md = work / "out" / "label_stats.md"
+        stats_main(["--data-root", str(work / "data"), "--out", str(md), *params.get("args", [])])
+        dump(out / "result.json", json.loads(md.with_suffix(".json").read_text(encoding="utf-8")))
+        dump(out / "md.json", md.read_text(encoding="utf-8").splitlines())
+
+    elif kind == "err_summary":
+        import csv
+        from trademark_ocr.error_analysis import main as err_main
+        work = out / "work"
+        rdir, odir = work / "reports", work / "figures"
+        rdir.mkdir(parents=True)
+        for name, pairs in params["reports"].items():
+            with (rdir / name).open("w", encoding="utf-8", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(["pred", "gt"])
+                w.writerows(pairs)
+        err_main(["--reports", str(rdir), "--out-dir", str(odir), "--no-plot",
+                  *params.get("args", [])])
+        res = json.loads((odir / "err_summary.json").read_text(encoding="utf-8"))
+        res["reports"] = [Path(p).name for p in res["reports"]]
+        dump(out / "result.json", res)
+        dump(out / "md.json", (odir / "err_summary.md").read_text(encoding="utf-8").splitlines())
 
     elif kind == "plan":
         proc, mapping, forbidden, data_root, venv = run_bash(

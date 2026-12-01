@@ -1,0 +1,47 @@
+{
+  "max_len": 25,
+  "reports": [
+    "parseq_ft_vn.csv"
+  ],
+  "rows": [
+    {
+      "model": "parseq_ft",
+      "domain": "VN",
+      "n": 6,
+      "causes": {
+        "correct": 1,
+        "too_long": 1,
+        "out_of_charset": 1,
+        "case_only": 1,
+        "diacritics_only": 1,
+        "other": 1
+      },
+      "char_recall": {
+        "upper": {
+          "n": 49,
+          "hit": 20
+        },
+        "lower": {
+          "n": 5,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 3,
+          "hit": 0
+        },
+        "digit": {
+          "n": 0,
+          "hit": 0
+        },
+        "space": {
+          "n": 5,
+          "hit": 3
+        },
+        "other": {
+          "n": 1,
+          "hit": 0
+        }
+      }
+    }
+  ]
+}

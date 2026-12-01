@@ -1,0 +1,22 @@
+{
+  "kind": "err_summary",
+  "desc": "--models chỉ phân tích model được chọn",
+  "reports": {
+    "parseq_ft_vn.csv": [
+      [
+        "A",
+        "A"
+      ]
+    ],
+    "crnn_ft_vn.csv": [
+      [
+        "B",
+        "C"
+      ]
+    ]
+  },
+  "args": [
+    "--models",
+    "parseq_ft"
+  ]
+}

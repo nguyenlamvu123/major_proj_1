@@ -1,0 +1,327 @@
+{
+  "max_len": 25,
+  "reports": [
+    "reports/archive/2026-11-15_23-20-58/crnn_ft_us.csv",
+    "reports/archive/2026-11-15_23-20-58/crnn_ft_vn.csv",
+    "reports/archive/2026-11-15_23-20-58/parseq_ft_us.csv",
+    "reports/archive/2026-11-15_23-20-58/parseq_ft_vn.csv",
+    "reports/archive/2026-11-15_23-20-58/svtrctc_us.csv",
+    "reports/archive/2026-11-15_23-20-58/svtrctc_vn.csv",
+    "reports/archive/2026-11-15_23-20-58/trba_ft_us.csv",
+    "reports/archive/2026-11-15_23-20-58/trba_ft_vn.csv"
+  ],
+  "rows": [
+    {
+      "model": "crnn_ft",
+      "domain": "US",
+      "n": 2847,
+      "causes": {
+        "correct": 2132,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 4,
+        "other": 711
+      },
+      "char_recall": {
+        "upper": {
+          "n": 28105,
+          "hit": 24605
+        },
+        "lower": {
+          "n": 0,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 10,
+          "hit": 1
+        },
+        "digit": {
+          "n": 141,
+          "hit": 87
+        },
+        "space": {
+          "n": 1963,
+          "hit": 1506
+        },
+        "other": {
+          "n": 289,
+          "hit": 148
+        }
+      }
+    },
+    {
+      "model": "crnn_ft",
+      "domain": "VN",
+      "n": 2000,
+      "causes": {
+        "correct": 388,
+        "too_long": 425,
+        "out_of_charset": 19,
+        "case_only": 183,
+        "diacritics_only": 36,
+        "other": 949
+      },
+      "char_recall": {
+        "upper": {
+          "n": 19722,
+          "hit": 6598
+        },
+        "lower": {
+          "n": 8094,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 3004,
+          "hit": 0
+        },
+        "digit": {
+          "n": 387,
+          "hit": 23
+        },
+        "space": {
+          "n": 5170,
+          "hit": 547
+        },
+        "other": {
+          "n": 809,
+          "hit": 55
+        }
+      }
+    },
+    {
+      "model": "parseq_ft",
+      "domain": "US",
+      "n": 2847,
+      "causes": {
+        "correct": 2525,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 6,
+        "other": 316
+      },
+      "char_recall": {
+        "upper": {
+          "n": 28105,
+          "hit": 26886
+        },
+        "lower": {
+          "n": 0,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 10,
+          "hit": 2
+        },
+        "digit": {
+          "n": 141,
+          "hit": 111
+        },
+        "space": {
+          "n": 1963,
+          "hit": 1790
+        },
+        "other": {
+          "n": 289,
+          "hit": 224
+        }
+      }
+    },
+    {
+      "model": "parseq_ft",
+      "domain": "VN",
+      "n": 2000,
+      "causes": {
+        "correct": 552,
+        "too_long": 425,
+        "out_of_charset": 19,
+        "case_only": 269,
+        "diacritics_only": 95,
+        "other": 640
+      },
+      "char_recall": {
+        "upper": {
+          "n": 19722,
+          "hit": 11192
+        },
+        "lower": {
+          "n": 8094,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 3004,
+          "hit": 2
+        },
+        "digit": {
+          "n": 387,
+          "hit": 72
+        },
+        "space": {
+          "n": 5170,
+          "hit": 1788
+        },
+        "other": {
+          "n": 809,
+          "hit": 92
+        }
+      }
+    },
+    {
+      "model": "svtrctc",
+      "domain": "US",
+      "n": 2847,
+      "causes": {
+        "correct": 1975,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 4,
+        "other": 868
+      },
+      "char_recall": {
+        "upper": {
+          "n": 28105,
+          "hit": 23508
+        },
+        "lower": {
+          "n": 0,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 10,
+          "hit": 0
+        },
+        "digit": {
+          "n": 141,
+          "hit": 58
+        },
+        "space": {
+          "n": 1963,
+          "hit": 1482
+        },
+        "other": {
+          "n": 289,
+          "hit": 125
+        }
+      }
+    },
+    {
+      "model": "svtrctc",
+      "domain": "VN",
+      "n": 2000,
+      "causes": {
+        "correct": 228,
+        "too_long": 425,
+        "out_of_charset": 19,
+        "case_only": 100,
+        "diacritics_only": 15,
+        "other": 1213
+      },
+      "char_recall": {
+        "upper": {
+          "n": 19722,
+          "hit": 4513
+        },
+        "lower": {
+          "n": 8094,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 3004,
+          "hit": 0
+        },
+        "digit": {
+          "n": 387,
+          "hit": 8
+        },
+        "space": {
+          "n": 5170,
+          "hit": 320
+        },
+        "other": {
+          "n": 809,
+          "hit": 37
+        }
+      }
+    },
+    {
+      "model": "trba_ft",
+      "domain": "US",
+      "n": 2847,
+      "causes": {
+        "correct": 2398,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 9,
+        "other": 440
+      },
+      "char_recall": {
+        "upper": {
+          "n": 28105,
+          "hit": 26224
+        },
+        "lower": {
+          "n": 0,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 10,
+          "hit": 0
+        },
+        "digit": {
+          "n": 141,
+          "hit": 100
+        },
+        "space": {
+          "n": 1963,
+          "hit": 1768
+        },
+        "other": {
+          "n": 289,
+          "hit": 194
+        }
+      }
+    },
+    {
+      "model": "trba_ft",
+      "domain": "VN",
+      "n": 2000,
+      "causes": {
+        "correct": 477,
+        "too_long": 425,
+        "out_of_charset": 19,
+        "case_only": 244,
+        "diacritics_only": 75,
+        "other": 760
+      },
+      "char_recall": {
+        "upper": {
+          "n": 19722,
+          "hit": 10042
+        },
+        "lower": {
+          "n": 8094,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 3004,
+          "hit": 0
+        },
+        "digit": {
+          "n": 387,
+          "hit": 63
+        },
+        "space": {
+          "n": 5170,
+          "hit": 1707
+        },
+        "other": {
+          "n": 809,
+          "hit": 80
+        }
+      }
+    }
+  ]
+}
