@@ -4,6 +4,41 @@
 
 ## 1. Nguồn dữ liệu (train / test)
 
+### 1.0 Tổng quan: bộ dữ liệu thật dùng để train và chấm
+
+Mọi số liệu train/test ở mục 2 đều dùng bộ dữ liệu dưới đây. Mục 1.1–1.2 mô tả nguồn, cách thu thập và bản thử nghiệm nhỏ (5.000 ảnh US, 50 ảnh VN) dùng để kiểm chứng pipeline trước khi chạy bản đầy đủ.
+
+| Tập | Nguồn — nơi nhãn hiệu được bảo hộ | Số mẫu | Ngày công bố | Dùng để |
+|---|---|---|---|---|
+| Train | USPTO — nhãn hiệu đăng ký tại **Hoa Kỳ** | 51.230 | 20/10/2026 – 03/11/2026 (3 số Official Gazette) | huấn luyện |
+| Val | như trên | 2.846 | như trên | chọn checkpoint, vẽ đường cong |
+| Test US | như trên | 2.847 | như trên | chấm một lần |
+| Test VN | Cục SHTT Việt Nam (WIPO Publish) — nhãn hiệu nộp đơn/đăng ký tại **Việt Nam** | 2.000 | — | chấm một lần, **không** đưa vào train |
+
+- **Ba tập US** cộng lại là 56.923 mẫu:
+  - Lấy từ 60.000 dòng metadata của 3 số Official Gazette.
+  - Làm sạch giữ lại 56.923 dòng (94,87%), loại 3.064 nhãn trùng và 13 mẫu thiếu ảnh (`processed/clean_report.json`).
+  - Chia 90/5/5 theo nhóm nhãn, seed 1111. Không có nhãn hay số đơn nào trùng giữa các tập (`processed/split_report.json`).
+- **"Thị trường đăng ký"** là nơi nhãn hiệu được bảo hộ (Hoa Kỳ hoặc Việt Nam), không phải quốc tịch chủ sở hữu. Nhãn hiệu trong USPTO có thể thuộc doanh nghiệp nước ngoài, và ngược lại.
+
+**Cách viết nhãn.** Bảng đầy đủ sinh bằng `python -m trademark_ocr.label_stats` → `reports/label_stats.md`.
+
+| Tập | Không có chữ thường | Có chữ thường | Có dấu | Chỉ ký tự ASCII |
+|---|---|---|---|---|
+| Train US | 51.227 (99,99%) | 3 (0,01%) | 252 (0,49%) | 50.916 (99,39%) |
+| Val | 2.845 (99,96%) | 1 (0,04%) | 12 (0,42%) | 2.830 (99,44%) |
+| Test US | 2.847 (100%) | 0 | 10 (0,35%) | 2.833 (99,51%) |
+| Test VN | 1.228 (61,40%) | 772 (38,60%) | 558 (27,90%) | 1.438 (71,90%) |
+
+**Nhận xét:**
+
+1. **Model gần như chưa từng thấy chữ thường hay chữ có dấu khi train.** Nhãn train gần như toàn chữ HOA (99,99%) và gần như không dấu (0,49%, phần lớn là dấu Latin như É). Đây là nguyên nhân lớn nhất của mức sụt US→VN ở mục 2.4, không phải overfit.
+2. **Ngôn ngữ nhãn chưa đo được trực tiếp.** Dữ liệu không có cột ngôn ngữ, nên dấu là chỉ báo tự động duy nhất:
+   - 27,9% nhãn VN chắc chắn là tiếng Việt có dấu.
+   - 72,1% còn lại lẫn tên riêng, tiếng Anh, viết tắt và tiếng Việt viết không dấu, chưa tách được.
+   - Muốn có tỉ lệ ngôn ngữ thật thì phải gán nhãn tay một mẫu (khoảng 200 nhãn), làm cùng đợt duyệt tay nhãn VN.
+3. **Dữ liệu train chỉ trải trong 2 tuần công bố** (3 số Gazette). Kiểu chữ và loại nhãn hiệu có thể kém đa dạng hơn so với lấy rải nhiều năm.
+
 ### 1.1 Tập huấn luyện & đánh giá - Hoa Kỳ (USPTO)
 
 #### Nguồn dữ liệu và link tải
@@ -377,12 +412,32 @@ Các cột `strict`, `bỏ hoa/thường`, `bỏ dấu` **không phải 3 bộ t
 **Nhận xét:**
 
 1. **`parseq_ft` tốt nhất ở mọi cột**, kể cả nhóm khó nhất `design_with_words` (40,9% so với 23,7% / 15,6% / 3,4%). Đây là lý do mô hình này được chọn làm kết quả chính của đồ án.
-2. **Fine-tune thắng train-from-scratch**: `svtrctc` (từ đầu, 10 epoch) chỉ 69,4% US, trong khi `crnn_ft` cùng họ CTC đạt 74,9% và `trba_ft` 84,2%. Lợi thế lớn nhất nằm ở ảnh có hình vẽ (`design_with_words`).
+2. **Chưa đủ căn cứ để kết luận "fine-tune thắng train từ đầu".**
+   - `svtrctc` (từ đầu, 10 epoch) chỉ đạt 69,4% US, thấp hơn `crnn_ft` (74,9%) và `trba_ft` (84,2%). Nhưng mỗi cặp so khác nhau cả kiến trúc lẫn số epoch.
+   - Thí nghiệm cặp **cùng kiến trúc** đã chuẩn bị, chưa chạy (mục 4): `crnn` từ đầu và `crnn_ft`, cùng 8 epoch, batch 64.
+   - Điều đã thấy được: các model fine-tune hơn rõ nhất ở ảnh có hình vẽ (`design_with_words`).
 3. **Khoảng cách giữa các model thu hẹp trên nhãn dễ**: ở `standard_character`, cả bốn đều 83,9–98,3%; khác biệt chủ yếu đến từ nhãn cách điệu và có hình.
 4. **Chữ có dấu gần như không đọc được** (`parseq_ft` 1/558 ở mức strict, 2/558 khi bỏ hoa/thường; ba model còn lại 0/558): dữ liệu train USPTO gần như không có dấu. Đây là hạn chế của **dữ liệu**, không phải lỗi pipeline hay overfit — và là hướng cải thiện rõ nhất nếu bổ sung dữ liệu tiếng Việt.
 5. **Val và test cùng nguồn US rất sát nhau**: `parseq_ft` 89,46% → 88,69%, `trba_ft` 86,47% → 84,23%, `crnn_ft` 76,35% → 74,89%, `svtrctc` (SWA) 70,52% → 69,37%. Chênh 1–2 điểm, tức tập val đại diện tốt cho test US, không có dấu hiệu overfit.
 6. **Số test VN nên đọc kèm cảnh báo**: nhãn VN **chưa được duyệt tay** và 22,2% mẫu nằm ngoài phạm vi model (quá dài/ký tự lạ), nên accuracy VN là **cận dưới**, không phải chất lượng thật của model trên tiếng Việt.
 7. **Char-accuracy cao hơn exact match nhưng không đổi kết luận**: `parseq_ft` đạt 94,2% ký tự trên US, 33,7% trên VN (55,9% trong phạm vi); `trba_ft` 89,6% / 27,8% (45,1%); `crnn_ft` 86,0% / 19,4% (41,1%); `svtrctc` 82,1% / 12,9% (28,9%). Model đọc gần đúng nhiều ký tự hơn là đúng cả chuỗi, nhưng khoảng cách US→VN vẫn rất lớn, nhất là nhóm có dấu.
+
+#### Phân tích lỗi theo từng model
+
+Bản trước gộp mọi model và mọi tập vào chung một hình. Hai bảng dưới tách riêng **từng model trên từng tập**:
+
+1. **Nguyên nhân sai.** Mỗi mẫu thuộc đúng một nhóm, xét theo thứ tự: đúng → quá dài (> 25 ký tự) → ngoài bảng ký tự → chỉ sai hoa/thường → chỉ sai dấu → sai khác.
+   - Hai nhóm "quá dài" và "ngoài bảng ký tự" là giới hạn của model: không đọc được dù nhìn tốt đến đâu.
+   - Hai nhóm "chỉ sai hoa/thường" và "chỉ sai dấu" đến từ quy ước ghi nhãn và việc thiếu dữ liệu có dấu.
+   - Chỉ nhóm cuối ("sai khác") mới là lỗi nhận dạng hình ảnh thật.
+2. **Recall theo loại ký tự** (HOA / thường / có dấu / số / khoảng trắng / khác): đo trực tiếp model đọc đúng bao nhiêu phần trăm chữ có dấu.
+
+```bash
+python -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figures --no-plot
+# -> reports/figures/err_summary.md: dán hai bảng vào đây
+```
+
+> ⟨**Chưa chạy.** Lệnh chỉ đọc các `reports/*.csv` đã có, không phải chấm lại model.⟩
 
 ### 2.5 Đường cong huấn luyện và kiểm tra overfit
 
@@ -853,5 +908,27 @@ python third_party/parseq/train.py --config-dir configs/hydra --config-name tm_s
 # 4) Demo suy luận
 python -m trademark_ocr.demo_app --ckpt data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt --image demo_images/*.png
 ```
+
+## 4. Phản hồi góp ý buổi checkpoint 1
+
+Phần **chưa chạy** là code và hướng dẫn đã chuẩn bị trên nhánh riêng; kết quả sẽ được điền vào báo cáo sau khi chạy.
+
+| # | Góp ý | Đã sửa trong báo cáo | Đã chuẩn bị, chưa chạy |
+|---|---|---|---|
+| 1 | Trộn US + VN để train thay vì chỉ dùng VN để đánh giá, hoặc fine-tune trên VN | Mục 1.0 nói rõ VN hiện chỉ dùng để chấm | Nhánh `19-train-vn`, hướng dẫn `docs/p3_train_vn.md`: crawl thêm VN (`fetch_vn --pool`, không đụng tập test); chia train/val không rò rỉ sang test (`vn_train split`); hai model `parseq_ft_vn` (fine-tune tiếp `parseq_ft` trên VN) và `parseq_mix` (trộn US + VN); chấm trên đúng bộ test cũ |
+| 2 | EDA dữ liệu + phân tích lỗi | Mục 1.0 (thành phần nhãn bộ thật); mục 2.4 phần "Phân tích lỗi theo từng model" | `label_stats`, `error_analysis --no-plot` (nguyên nhân sai, recall theo loại ký tự), nhánh `17-bao-cao-gop-y` |
+| 3 | Thử một kiến trúc train từ đầu làm baseline | Viết lại nhận xét 2 ở mục 2.4; bảng 2.3 ghi rõ `svtrctc` là train từ đầu | Nhánh `18-baseline-scratch`, hướng dẫn `docs/p2_baseline_scratch.md`: `crnn` từ đầu 8 epoch, batch 64, so cặp với `crnn_ft` 8 epoch |
+| 4 | LMDB bản đầy đủ gồm những gì? Thị trường đăng ký? Ngôn ngữ nhãn? | Mục 1.0 (mới); sửa câu gây hiểu nhầm ở mục 1.3 | Gán nhãn ngôn ngữ cho một mẫu tay (khoảng 200 nhãn VN), làm cùng đợt duyệt tay |
+| 5 | Accuracy theo nhãn hoặc theo chữ | Bảng 1 mục 2.4: cột cấp nhãn và cấp ký tự (1−CER); định nghĩa ba cách đo | Recall theo loại ký tự (mục 2.4, chờ chạy lệnh) |
+| 6 | CRNN: val tốt hơn train? SWA? | Mục 2.5: giải thích loss train > val_loss và SWA; bỏ câu "có dropout" với CRNN | Chấm checkpoint trên 2.846 ảnh train (`build_lmdb --subset train_sample`, nhánh `18-baseline-scratch`) |
+| 7 | "cần bổ sung" (góp ý bị cắt) | — | Cần hỏi lại người góp ý |
+
+**Bước tiếp theo:**
+
+| Việc | Người làm | Thời điểm |
+|---|---|---|
+| Chạy `label_stats` và `error_analysis --no-plot`, dán bảng vào mục 1.0 và 2.4 (vài phút) | người viết báo cáo | trước checkpoint 2 |
+| Chạy nhánh 18: baseline `crnn` (một đêm CPU) và kiểm tra trên tập train | người chạy thí nghiệm | trước checkpoint 2 |
+| Chạy nhánh 19: duyệt tay test VN, crawl, chia tập, train 2 model (1–2 đêm CPU hoặc Colab) | người chạy thí nghiệm | trước checkpoint 2 |
 
 **Tài liệu tham khảo:** `README.md`, `DESIGN.md` (mục 01–16), `ACCEPTANCE.md` (mục 01–16), `REVIEW.md`, `docs/colab/*.ipynb`, [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md), `reports/final_summary.md`, `reports/figures/train_curves.md`.
