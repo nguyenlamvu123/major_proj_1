@@ -165,7 +165,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 
 ### 1.4 Đề xuất thí nghiệm: trộn dữ liệu VN vào train
 
-> **Trạng thái (02/12/2026).** Mục này giữ nguyên **đề xuất ban đầu**: lấy 1.000 mẫu từ `test_vn` gộp vào train và chấm trên 1.000 mẫu còn lại. Thiết kế đó **không được triển khai**, vì nó vừa làm bẩn bộ test chuẩn 2.000 mẫu, vừa khiến kết quả không so được với bảng zero-shot. Nhánh `19-train-vn` triển khai **biến thể không rò rỉ test**: crawl một pool ảnh VN riêng để train, giữ nguyên `test_vn` 2.000 mẫu, rồi chấm trên đúng bộ test cũ. Xem [docs/p3_train_vn.md](docs/p3_train_vn.md) và dòng E2 của Bảng 4. Các con số 1.000/1.000 dưới đây chỉ còn là bối cảnh của đề xuất.
+> **Trạng thái (02/12/2026).** Mục này giữ nguyên **đề xuất ban đầu**. Ban đầu nhánh `19-train-vn` có biến thể không rò rỉ (crawl pool VN riêng, giữ `test_vn` 2.000). Tuy nhiên người chạy đã **chốt thiết kế 1b**: tách `test_vn` 2.000 thành **1000 train / 500 val VN / 500 test VN** (seed 1111, stratified), không crawl. Dữ liệu 1b đã được chuẩn bị (`data/lmdb_vn/train/vn`, `val/vn`, `train/mix`, `data/lmdb/test/test_vn` = 500; backup gốc `test_vn_full2000_backup`, split CSV `processed/split_vn_*_1b.csv`). Kết quả E2 theo 1b phải báo riêng (in-domain 500 mẫu), không so trực tiếp với Bảng 1b zero-shot 2.000.
 
 **Bản chất (đề xuất ban đầu):** lấy 1.000 mẫu `test_vn` gộp vào tập train (51.230 mẫu US), chỉ đánh giá trên 1.000 mẫu VN còn lại. Cách này chuyển bài toán từ **zero-shot domain shift US→VN** sang **supervised in-domain VN**, nên kết quả mới **không so trực tiếp** với bảng US→VN hiện tại (mục 2.4–2.5) mà phải báo thành một bảng riêng.
 
@@ -184,11 +184,11 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 
 **Thiết kế nên chạy (3 nhánh, cùng ngân sách):**
 
-| Nhánh | Train | Validation | Test | Trả lời câu hỏi |
-|---|---|---|---|---|
-| A (hiện tại) | 51.230 US | 2.846 US | 2.847 US + 2.000 VN | zero-shot domain shift |
-| B | 51.230 US + 1.000 VN | 2.846 US | 2.847 US + 1.000 VN | trộn có cải thiện VN không, US có tụt không |
-| C | 51.230 US → fine-tune 1.000 VN | 500 VN (tách từ train) | 2.847 US + 1.000 VN | adaptation 2 giai đoạn có tốt hơn trộn không |
+| Nhánh đề xuất | Git / trạng thái | Train | Validation | Test | Trả lời câu hỏi | Cấu hình / lệnh chạy |
+|---|---|---|---|---|---|---|
+| A (hiện tại) | Kết quả baseline đã có trên nhánh báo cáo (không phải nhánh thí nghiệm mới) | 51.230 US | 2.846 US | 2.847 US + 2.000 VN | zero-shot domain shift | `crnn_ft/trba_ft/parseq_ft/svtrctc` với `configs/hydra/tm_*_ft.yaml` (hoặc `tm_svtrctc.yaml`), train bằng `scripts/05_train.sh`/`09_full_pipeline_cpu.sh`, chấm bằng `scripts/06_eval.sh`. Baseline from-scratch E1 nằm ở nhánh `18-baseline-scratch`: `bash scripts/10_train_scratch_50ep.sh --data-root ... --lmdb ... --epochs 50 --batch-size 64 --num-workers 2`. |
+| B (trộn VN) | Đề xuất gốc trong bảng này; **nhánh `19-train-vn` triển khai biến thể không rò rỉ** (pool VN crawl riêng, test VN giữ 2.000) | 51.230 US + 1.000 VN | 2.846 US | 2.847 US + 1.000 VN | trộn có cải thiện VN không, US có tụt không | Biến thể 19-train-vn/E2: dựng `lmdb_vn` theo `docs/p3_train_vn.md`, rồi `bash scripts/11_train_crnn_mix.sh --data-root data --epochs 50 --batch-size 64 --num-workers 2` (CRNN mix, `tm_crnn` + `data.root_dir=lmdb_vn data.train_dir=mix`). Hoặc PARSeq mix: `configs/hydra/tm_parseq_mix.yaml` (`model=parseq_mix`). |
+| C (fine-tune 2 giai đoạn) | Chưa có nhánh/code triển khai | 51.230 US → fine-tune 1.000 VN | 500 VN (tách từ train) | 2.847 US + 1.000 VN | adaptation 2 giai đoạn có tốt hơn trộn không | Dự kiến: fine-tune từ checkpoint US tốt nhất bằng `configs/hydra/tm_parseq_ft_vn.yaml` (`model=parseq_ft_vn`, `data.root_dir=data/lmdb_vn`, `train_dir=vn`), sau khi chuẩn bị split/val VN; cần bổ sung script/chính sách chọn checkpoint. |
 
 - Chia 2.000 mẫu VN **stratified** theo có dấu / không dấu, dài ≤25 / >25, viết hoa toàn bộ / hỗn hợp để hai nửa cùng phân bố.
 - **Bản triển khai thực tế (nhánh 19)** tương ứng nhánh B nhưng thay 1.000 mẫu lấy từ test bằng **pool crawl VN riêng**, nên validation vẫn là US + val VN và test vẫn đủ 2.000 mẫu. Nhánh C (fine-tune 2 giai đoạn) chưa triển khai.
@@ -196,7 +196,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 - **Chính sách độ dài:** hoặc nâng `max_label_length` lên 32 (trần thời gian CTC của đầu vào 32×128 là 32 bước) và áp dụng cùng chính sách cho train lẫn test; hoặc loại nhãn >25 khỏi cả hai và báo coverage — không để test phạt oan những mẫu train không học được.
 - Báo **hai bảng riêng**: “zero-shot US→VN” (bảng cũ) và “supervised in-domain VN” (thí nghiệm mới), kèm bootstrap CI — 1.000 mẫu test cho CI khoảng ±3 điểm %.
 
-> **Điều kiện dữ liệu:** bộ VN 2.000 đầy đủ **đã có trên máy** tại `data/lmdb/test/test_vn` (`num-samples = 2000`, ảnh JPEG nhúng trực tiếp trong `data.mdb`, ~13 MB; thư mục `data/` bị `.gitignore` nên không nằm trong git). Bản ở ổ ngoài `/media/zaibachkhoa/AC84-F995/trademark_data/lmdb/test/test_vn` chỉ có **50 mẫu**, không dùng để chấm/so sánh. Train/val đầy đủ nằm trong `/media/zaibachkhoa/AC84-F995/trademark_data/lmdb_backup` (51.230/2.846). Bản triển khai của nhánh 19 không lấy mẫu từ test, mà crawl pool VN riêng rồi dựng `lmdb_vn`; giới hạn còn lại là thời gian crawl + CPU.
+> **Điều kiện dữ liệu (cập nhật 1b, 02/12/2026):** bộ VN 2.000 gốc đã có trên máy; sau khi chốt 1b đã được tách thành 1000 train / 500 val VN / 500 test VN. `data/lmdb/test/test_vn` hiện là **500 mẫu** (holdout 1b), bản gốc 2.000 backup tại `data/lmdb/test/test_vn_full2000_backup`. `lmdb_vn/train/vn`, `lmdb_vn/val/vn`, `lmdb_vn/train/mix` (US+VN×2), và `lmdb_vn/val/us` đã dựng xong. US train/val/test vẫn nguyên. Thư mục `data/` bị `.gitignore`.
 
 ## 2. Quá trình huấn luyện
 
@@ -406,10 +406,10 @@ Các cột `strict`, `bỏ hoa/thường`, `bỏ dấu` **không phải 3 bộ t
 | # | Thí nghiệm | Train / validation | Test US | Test VN | Trạng thái |
 |---|---|---|---|---|---|
 | E1 | **CRNN from-scratch, 50 epoch** (#1 baseline) | 51.230 US / 2.846 US; `val_accuracy` theo epoch | 2.847 ảnh | 2.000 ảnh (zero-shot) | **Chờ kết quả 50 epoch** |
-| E2 | **Trộn US + pool VN** (nhánh 19; không lấy mẫu từ test), test giữ nguyên 2.000 VN | 51.230 US + VN crawl (lặp `--repeat`) / 2.846 US + val VN | 2.847 ảnh | 2.000 ảnh (zero-shot, sạch) | **Code xong, chờ dữ liệu + train** |
+| E2 | **CRNN from-scratch US+VN mix, 30 epoch (thiết kế 1b)** — tách `test_vn` 2.000 thành 1000 train / 500 val VN / 500 test VN (seed 1111, stratified), không crawl | 51.230 US + 1.000 VN / 2.846 US + 500 VN | 2.847 ảnh | 500 ảnh VN (in-domain, tách từ test_vn 2.000) | **Đang chờ E1 xong; data 1b đã chuẩn bị, chain tự chạy** |
 
 - **E1** giữ nguyên bộ test US/VN như Bảng 1a–1b để so sánh trực tiếp; mục tiêu là baseline/đối chứng, **không kỳ vọng vượt** các model `*_ft`. Kết quả E1 sẽ báo **cả accuracy exact và char-accuracy**.
-- **E2** chạy trên cùng CRNN baseline, cùng ngân sách epoch, để tách ảnh hưởng của dữ liệu VN khỏi kiến trúc. Vì bộ test VN vẫn là 2.000 mẫu sạch (không lấy mẫu vào train), kết quả E2 **so trực tiếp được** với cột VN zero-shot ở Bảng 1b; vẫn báo **accuracy exact + char-accuracy** và nêu rõ E2 có thêm dữ liệu VN còn `parseq_ft` thì không.
+- **E2 (1b, chốt 02/12/2026)** chạy trên cùng CRNN baseline, cùng ngân sách epoch, để tách ảnh hưởng của dữ liệu VN khỏi kiến trúc. Theo lựa chọn 1b, `test_vn` 2.000 được tách 1000 train / 500 val VN / 500 test VN (seed 1111, stratified; backup gốc tại `data/lmdb/test/test_vn_full2000_backup`, `data/processed/split_vn_*_1b.csv`). Vì vậy kết quả E2 **không so trực tiếp** với cột VN zero-shot 2.000 mẫu ở Bảng 1b; báo riêng như in-domain VN 500 mẫu, kèm exact + char-accuracy, và nêu rõ tradeoff mất bộ test zero-shot sạch.
 - Số liệu E1/E2 chỉ điền sau khi chạy xong; **không suy diễn trước**.
 
 **Nhận xét:**
