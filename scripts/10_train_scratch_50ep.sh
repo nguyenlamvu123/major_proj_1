@@ -142,13 +142,16 @@ echo "[10] train xong $EPOCHS epoch: $RUN" | tee -a "$STATUS"
 
 if [[ "$DO_EVAL" -eq 1 ]]; then
   CKPT="$RUN/checkpoints/last.ckpt"
+  # evaluate.py nhận DATA_ROOT rồi tự thêm /lmdb/<tập>. Nếu --lmdb không tên là "lmdb",
+  # phải trỏ EVAL_DATA_ROOT tới thư mục cha có symlink lmdb -> thư mục đó.
+  EVAL_DATA_ROOT="${EVAL_DATA_ROOT:-$(dirname "$LMDB")}"
   if [[ -f "$CKPT" ]]; then
     for subset in test_us test_vn; do
       echo "[10] eval $subset ..."
       "$PYTHON" -m trademark_ocr.evaluate \
         --ckpt "$CKPT" --subset "$subset" \
         --out "$RUN/eval_${subset}.csv" \
-        --data-root "$LMDB" --device cpu --batch-size 16 --num-workers 0 \
+        --data-root "$EVAL_DATA_ROOT" --device cpu --batch-size 16 --num-workers 0 \
         >> "$LOG" 2>&1 || echo "[10] eval $subset lỗi (không chặn DONE)"
     done
   fi
