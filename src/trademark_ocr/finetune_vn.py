@@ -3,7 +3,7 @@
 Giai đoạn 1 là E1 (CRNN train từ đầu 50 epoch trên US, ``scripts/10_train_scratch_50ep.sh``).
 Giai đoạn 2 nạp checkpoint E1 rồi train tiếp chỉ trên 1.000 VN của thiết kế 1b, chọn checkpoint
 theo 500 VN val. Module này giữ hai chính sách riêng của nhánh C; lệnh chạy đủ bước nằm ở
-``scripts/12_finetune_crnn_vn.sh`` (hướng dẫn: ``docs/p4_finetune_vn.md``).
+``scripts/12_finetune_vn.sh`` (hướng dẫn: ``docs/p4_finetune_vn.md``).
 
 - :func:`prepare` dựng ``<out>/train/vn`` + ``<out>/val/vn`` bằng bản CHÉP từ ``lmdb_vn``. Không
   dùng thẳng ``lmdb_vn``: parseq lấy MỌI ``data.mdb`` dưới ``<root>/val`` làm val, mà

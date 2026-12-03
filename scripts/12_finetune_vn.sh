@@ -2,17 +2,20 @@
 # =====================================================================
 # Nhánh C (báo cáo mục 1.4): fine-tune 2 giai đoạn  51.230 US → 1.000 VN, val 500 VN.
 #
-#   bash scripts/12_finetune_crnn_vn.sh --data-root <ROOT> \
-#     --lmdb-vn <repo>/data/lmdb_vn --eval-data-root <repo>/data [--dry-run]
+#   bash scripts/12_finetune_vn.sh --data-root <ROOT> \
+#     --lmdb-vn <repo>/data/lmdb_vn --eval-data-root <repo>/data [--model parseq|crnn] [--dry-run]
 #
-# Giai đoạn 1 = E1: CRNN train từ đầu 50 epoch trên US (scripts/10_train_scratch_50ep.sh) —
-#   KHÔNG train lại. Mặc định lấy run E1 mới nhất trong <ROOT>/runs/crnn (run có status.log do
-#   script 10 tạo) và bắt buộc run đó đã DONE; hoặc chỉ định --init <file .ckpt | run dir E1>.
-# Giai đoạn 2 = nạp last.ckpt của E1 (tm_crnn_ft_vn, init_from) rồi train trên lmdb_vn/train/vn
-#   (1.000 VN của 1b), val CHỈ 500 VN (lmdb_vn/val/vn). Dữ liệu được chép sang <ROOT>/lmdb_ft_vn
+# --model parseq (mặc định, người dùng chốt 03/12/2026): PARSeq có pretrained.
+#   Giai đoạn 1 = parseq_ft (pretrained baudm/parseq → 51.230 US, dòng PARSeq-FT của báo cáo) —
+#   KHÔNG train lại. Mặc định lấy run mới nhất trong <ROOT>/runs/parseq_ft và bắt buộc run đó đã
+#   DONE. Giai đoạn 2 = tm_parseq_ft_vn, mặc định 30 epoch, run ở <ROOT>/runs/parseq_ft_vn_c.
+# --model crnn: giai đoạn 1 = E1 (CRNN từ đầu 50 epoch, scripts/10_train_scratch_50ep.sh; chỉ xét
+#   run có status.log do script 10 tạo). Giai đoạn 2 = tm_crnn_ft_vn, mặc định 100 epoch để mỗi
+#   mẫu VN được thấy 100 lần như ở B (mix = US + VN×2, 50 epoch). Run ở <ROOT>/runs/crnn_ft_vn.
+# Cả hai: --init <file .ckpt | run dir giai đoạn 1> thay cho cách tự tìm; giai đoạn 2 nạp
+#   last.ckpt của giai đoạn 1 (init_from) rồi train trên lmdb_vn/train/vn (1.000 VN của 1b), val
+#   CHỈ 500 VN (lmdb_vn/val/vn). Dữ liệu được chép sang <ROOT>/lmdb_ft_vn
 #   (python -m trademark_ocr.finetune_vn prepare) vì lmdb_vn/val còn chứa val US của nhánh B.
-# Cùng ngân sách với B (scripts/11, mix = US + VN×2, 50 epoch): mặc định 100 epoch, để mỗi mẫu
-#   VN được thấy 100 lần như ở B, còn US đã thấy 50 epoch ở E1.
 # Chấm: checkpoint val VN tốt nhất (finetune_vn pick-ckpt) và last.ckpt, trên test_us và test_vn
 #   ở <eval-data-root>/lmdb/test (test_vn = holdout 500 mẫu của 1b) -> <run>/eval_<best|last>_<tập>.csv.
 #   Chấm không đụng reports/.
@@ -26,7 +29,8 @@ LMDB_VN=""
 FT_ROOT=""
 EVAL_DATA_ROOT=""
 INIT=""
-EPOCHS=100
+MODEL=parseq
+EPOCHS=""
 BATCH=64
 WORKERS=2
 LR=""
@@ -39,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --lmdb-vn)        LMDB_VN="$2"; shift 2 ;;
     --ft-root)        FT_ROOT="$2"; shift 2 ;;
     --eval-data-root) EVAL_DATA_ROOT="$2"; shift 2 ;;
+    --model)          MODEL="$2"; shift 2 ;;
     --init)           INIT="$2"; shift 2 ;;
     --epochs)         EPOCHS="$2"; shift 2 ;;
     --batch-size)     BATCH="$2"; shift 2 ;;
@@ -53,36 +58,46 @@ done
 LMDB_VN="${LMDB_VN:-$DATA_ROOT/lmdb_vn}"
 FT_ROOT="${FT_ROOT:-$DATA_ROOT/lmdb_ft_vn}"
 EVAL_DATA_ROOT="${EVAL_DATA_ROOT:-$DATA_ROOT}"
+# Mỗi mô hình có giai đoạn 1 riêng: tên hiển thị, thư mục run, config giai đoạn 2, thư mục run nhánh C.
+case "$MODEL" in
+  parseq) S1_NAME=parseq_ft; S1_DIR=parseq_ft; S1_HINT="run parseq_ft (scripts/05_train.sh parseq_ft)"
+          FT_MODEL=parseq_ft_vn; RUN_PARENT=parseq_ft_vn_c; EPOCHS="${EPOCHS:-30}" ;;
+  crnn)   S1_NAME=E1; S1_DIR=crnn; S1_HINT="run E1 (scripts/10_train_scratch_50ep.sh)"
+          FT_MODEL=crnn_ft_vn; RUN_PARENT=crnn_ft_vn; EPOCHS="${EPOCHS:-100}" ;;
+  *) echo "[12] --model phải là parseq hoặc crnn: $MODEL" >&2; exit 2 ;;
+esac
 
 export DATA_ROOT
 export PYTHONPATH="$REPO_ROOT/compat:$REPO_ROOT/src:$REPO_ROOT/third_party/parseq${PYTHONPATH:+:$PYTHONPATH}"
 die() { echo "[12] $*" >&2; exit 1; }
 
-# --- giai đoạn 1: checkpoint E1 -------------------------------------------------------------
+# --- giai đoạn 1: checkpoint parseq_ft | E1 ---------------------------------------------------
 if [[ -n "$INIT" ]]; then
   if [[ -d "$INIT" ]]; then
-    [[ -f "$INIT/DONE" ]] || die "run $INIT chưa có DONE (E1 chưa train xong) — đợi xong hoặc trỏ --init tới một file .ckpt"
+    [[ -f "$INIT/DONE" ]] || die "run $INIT chưa có DONE ($S1_NAME chưa train xong) — đợi xong hoặc trỏ --init tới một file .ckpt"
     CKPT="$INIT/checkpoints/last.ckpt"
   else
     CKPT="$INIT"
   fi
 else
-  # Chỉ xét run MỚI NHẤT do script 10 tạo (có status.log; run 8 epoch của 05/09 không có). Run đó
-  # chưa DONE thì dừng chứ không lùi về run cũ hơn: E1 trong báo cáo là run mới nhất.
+  # Chỉ xét run MỚI NHẤT; run đó chưa DONE thì dừng chứ không lùi về run cũ hơn: giai đoạn 1 trong
+  # báo cáo là run mới nhất. Glob [0-9]* = thư mục ngày giờ của hydra; bỏ "multirun/" (sweep) vì
+  # tên đó xếp sau mọi ngày giờ. CRNN còn phải là run do script 10 tạo (có status.log; run crnn
+  # 8 epoch của 05/09 không có).
   shopt -s nullglob
-  cand=("$DATA_ROOT/runs/crnn"/*/)
+  cand=("$DATA_ROOT/runs/$S1_DIR"/[0-9]*/)
   shopt -u nullglob
-  E1=""
+  S1=""
   for ((i=${#cand[@]}-1; i>=0; i--)); do
     d="${cand[i]%/}"
-    if [[ -f "$d/status.log" ]]; then E1="$d"; break; fi
+    if [[ "$MODEL" != crnn || -f "$d/status.log" ]]; then S1="$d"; break; fi
   done
-  [[ -n "$E1" ]] || die "không thấy run E1 (scripts/10_train_scratch_50ep.sh) trong $DATA_ROOT/runs/crnn — truyền --init <file .ckpt | run dir E1>"
-  [[ -f "$E1/DONE" ]] || die "run E1 mới nhất $E1 chưa có DONE (đang train hoặc đã dừng) — đợi xong hoặc truyền --init"
-  CKPT="$E1/checkpoints/last.ckpt"
+  [[ -n "$S1" ]] || die "không thấy $S1_HINT trong $DATA_ROOT/runs/$S1_DIR — truyền --init <file .ckpt | run dir $S1_NAME>"
+  [[ -f "$S1/DONE" ]] || die "run $S1_NAME mới nhất $S1 chưa có DONE (đang train hoặc đã dừng) — đợi xong hoặc truyền --init"
+  CKPT="$S1/checkpoints/last.ckpt"
 fi
 [[ -f "$CKPT" ]] || die "không thấy checkpoint $CKPT"
-echo "[12] giai đoạn 1 (E1): $CKPT"
+echo "[12] giai đoạn 1 ($S1_NAME): $CKPT"
 
 # --- kiểm dữ liệu TRƯỚC khi train: sai đường dẫn chấm mà đợi train xong mới biết là mất một lượt
 if [[ $DO_EVAL -eq 1 ]]; then
@@ -94,7 +109,7 @@ for s in train/vn val/vn; do
   [[ -f "$LMDB_VN/$s/data.mdb" ]] || die "thiếu $LMDB_VN/$s/data.mdb — dựng dữ liệu VN 1b trước (docs/p4_finetune_vn.md)"
 done
 
-RUN="$DATA_ROOT/runs/crnn_ft_vn/$(date +%Y-%m-%d_%H-%M-%S)"
+RUN="$DATA_ROOT/runs/$RUN_PARENT/$(date +%Y-%m-%d_%H-%M-%S)"
 echo "[12] run=$RUN"
 echo "[12] dữ liệu: train/vn + val/vn từ $LMDB_VN -> $FT_ROOT"
 echo "[12] epochs=$EPOCHS  batch=$BATCH  workers=$WORKERS  lr=${LR:-theo config}"
@@ -106,7 +121,7 @@ fi
 # --- giai đoạn 2: fine-tune trên VN ------------------------------------------------------------
 "$PYTHON" -m trademark_ocr.finetune_vn prepare --lmdb-vn "$LMDB_VN" --out "$FT_ROOT"
 
-train_args=(crnn_ft_vn --accelerator cpu --devices 1 --max-epochs "$EPOCHS"
+train_args=("$FT_MODEL" --accelerator cpu --devices 1 --max-epochs "$EPOCHS"
             --batch-size "$BATCH" --num-workers "$WORKERS")
 [[ -n "$LR" ]] && train_args+=(--lr "$LR")
 # bọc "…": Hydra cần khi đường dẫn có dấu cách (ổ ngoài, Google Drive)

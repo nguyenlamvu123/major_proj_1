@@ -2,13 +2,13 @@
 # Giống tm_crnn_ft (CRNN + CTC, charset tiếng Việt, cùng augment), chỉ khác:
 #   - init_from BẮT BUỘC truyền (???): last.ckpt của E1 (CRNN train từ đầu 50 epoch trên US,
 #     scripts/10_train_scratch_50ep.sh). Để mặc định "crnn" sẽ âm thầm fine-tune từ pretrained
-#     parseq — sai thí nghiệm. scripts/12_finetune_crnn_vn.sh tự điền.
+#     parseq — sai thí nghiệm. scripts/12_finetune_vn.sh --model crnn tự điền.
 #   - root_dir lmdb_ft_vn (train/vn 1.000 VN, val/vn 500 VN — KHÔNG có val US) do
 #     `python3 -m trademark_ocr.finetune_vn prepare` dựng.
 #   - lr nhỏ hơn 5 lần: model đã học US, 1.000 mẫu VN ít -> lr lớn dễ phá trọng số (giả định).
 #   - 100 epoch: nhánh B (scripts/11) thấy mỗi mẫu VN 2 lần/epoch × 50 epoch = 100 lần; C thấy
 #     US 50 epoch ở E1 + VN 100 epoch ở đây -> cùng số mẫu đã train.
-# Chạy: bash scripts/12_finetune_crnn_vn.sh (hướng dẫn docs/p4_finetune_vn.md)
+# Chạy: bash scripts/12_finetune_vn.sh --model crnn (hướng dẫn docs/p4_finetune_vn.md)
 defaults:
   - _self_
   - charset: charset_vi   # # @package _global_ -> nạp charset_train/charset_test (tiếng Việt NFC)
