@@ -118,6 +118,20 @@ DATA_ROOT="$ROOT" bash scripts/10_train_scratch_50ep.sh \
   ```
 - **Dừng:** `kill <pid>` (pid in trong log), hoặc `pkill -f 10_train_scratch_50ep`.
 
+### Kết quả thực 50 epoch (03/12/2026)
+
+Run `runs/crnn/2026-12-02_01-41-04` (ổ ngoài), 8,4 M tham số, batch 64:
+
+| Chỉ số | Giá trị |
+|---|---|
+| `val_accuracy` tốt nhất | **82,33%** (epoch 50 — model sau SWA; đỉnh trước SWA 82,26% @ epoch 34) |
+| Test US (2.847) | **80,96%** exact / **89,16%** char-accuracy |
+| Test VN zero-shot (2.000) | **20,00%** exact / **24,42%** char (coverage 77,8%: 425 nhãn >25 ký tự, 83 ký tự ngoài charset) |
+
+- Thời gian thực ~28–30 phút/epoch; tổng ~24 giờ wall vì phải resume sau 2 lần mất điện (xem `logs/run_all.log`).
+- So với `crnn_ft` (cùng kiến trúc, fine-tune 20 epoch: 74,9% US / 19,4% VN), CRNN from-scratch 50 epoch **cao hơn US** và tương đương VN → ở quy mô này ngân sách epoch quan trọng hơn điểm khởi tạo.
+- Vì `save_top_k` mặc định 3, lần chạy đầu để `last.ckpt` đứng ở epoch 41 dù đã xong 48; orchestrator sau đó đặt `TM_SAVE_TOP_K=-1` để giữ checkpoint mọi epoch và resume đúng.
+
 ## Bước tiếp theo
 
 | Việc | Người làm | Khi nào |
