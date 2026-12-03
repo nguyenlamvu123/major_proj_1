@@ -1,0 +1,4 @@
+Mục đích: chỉ xét thư mục run dạng ngày giờ trong runs/parseq_ft.
+Đầu vào: run 2026-11-05_20-59-08 đã DONE và thư mục multirun/ (hydra sweep) xếp tên sau nó; cờ --dry-run.
+Kỳ vọng: giai đoạn 1 = run 2026-11-05_20-59-08; in kế hoạch 30 epoch rồi thoát 0, không gọi python.
+Vì sao quan trọng: "multirun" đứng sau mọi ngày giờ khi sắp tên, dễ bị coi là run mới nhất.

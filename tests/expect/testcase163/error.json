@@ -1,0 +1,4 @@
+{
+  "code": 2,
+  "stderr_contains": "--model phải là parseq hoặc crnn: svtr"
+}

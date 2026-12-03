@@ -49,10 +49,11 @@ kind = "ft_prepare" finetune_vn prepare: <WORK>/lmdb_vn/<tập> dựng từ para
                   src.json (nhãn nguồn đọc lại sau khi chạy), error.json
 kind = "pick_ckpt" finetune_vn pick-ckpt trên run có checkpoints/ tên params["ckpts"] (file rỗng)
                   -> stdout.json, pick.json, error.json
-kind = "ft_sh"    scripts/12_finetune_crnn_vn.sh với python giả: train.py ghi lệnh rồi tạo
+kind = "ft_sh"    scripts/12_finetune_vn.sh với python giả: train.py ghi lệnh rồi tạo
                   params["train"]["ckpts"] trong hydra.run.dir (thoát params["train"]["rc"]);
                   evaluate chỉ ghi lệnh; các -m trademark_ocr.* khác chạy thật. params["state"]
-                  như plan (DATA_ROOT=<WORK>/data, runs E1 ở runs/crnn), params["vn"] = nhãn LMDB
+                  như plan (DATA_ROOT=<WORK>/data; giai đoạn 1 ở runs/parseq_ft hoặc runs/crnn,
+                  run nhánh C mới ở runs/parseq_ft_vn_c hoặc runs/crnn_ft_vn), params["vn"] = nhãn LMDB
                   <WORK>/data/lmdb_vn/{train,val}/vn, params["tests"] = tập test có ở
                   <WORK>/data/lmdb/test, params["args"] -> calls.json, exit.json, log.json (dòng
                   "[12]"), run_files.json, pick.json, error.json, forbidden.json
@@ -491,6 +492,9 @@ def run_ft_prepare(params: dict, out: Path) -> None:
     dump(out / "src.json", {sub: read_labels(src / sub) for sub in params.get("src", {})})
 
 
+#: thư mục run nhánh C theo --model (scripts/12_finetune_vn.sh): parseq -> parseq_ft_vn_c, crnn -> crnn_ft_vn
+FT_RUN_DIRS = ("parseq_ft_vn_c", "crnn_ft_vn")
+
 #: python giả cho scripts/12: train.py ghi lệnh rồi tạo checkpoint trong hydra.run.dir; evaluate
 #: chỉ ghi lệnh; các module trademark_ocr khác (finetune_vn prepare/pick-ckpt) chạy THẬT.
 FAKE_FT_PY = """#!/bin/sh
@@ -525,27 +529,27 @@ def run_ft_sh(params: dict, out: Path) -> None:
                                          ckpts=" ".join(f"'{c}'" for c in train.get("ckpts", [])),
                                          rc=train.get("rc", 0)), encoding="utf-8")
     fake_py.chmod(0o755)
-    runs = data_root / "runs" / "crnn_ft_vn"
+    run_parents = [data_root / "runs" / n for n in FT_RUN_DIRS]
     env = {k: v for k, v in os.environ.items() if k not in ("DATA_ROOT", "PYTHON")}
     env.update(PATH=f"{bin_dir}:{env.get('PATH', '/usr/bin:/bin')}", PYTHON=str(fake_py))
     args = [a.replace("<WORK>", str(work)) for a in
             ["--data-root", "<WORK>/data", *params.get("args", [])]]
-    proc = subprocess.run(["bash", str(REPO / "scripts" / "12_finetune_crnn_vn.sh"), *args],
+    proc = subprocess.run(["bash", str(REPO / "scripts" / "12_finetune_vn.sh"), *args],
                           env=env, capture_output=True, text=True, timeout=120)
-    new = sorted(p.name for p in runs.iterdir()) if runs.exists() else []
-    mapping = {str(fake_py): "<PYTHON>", **{str(runs / n): f"<DATA_ROOT>/runs/crnn_ft_vn/<NEW{i}>"
-                                           for i, n in enumerate(new, 1)},
+    new = sorted((p for parent in run_parents if parent.exists() for p in parent.iterdir()),
+                 key=lambda p: p.name)
+    mapping = {str(fake_py): "<PYTHON>", **{str(p): f"<DATA_ROOT>/runs/{p.parent.name}/<NEW{i}>"
+                                           for i, p in enumerate(new, 1)},
                str(data_root): "<DATA_ROOT>", str(work): "<WORK>", str(REPO): "<REPO>"}
     lines = calls.read_text(encoding="utf-8").splitlines() if calls.exists() else []
     dump(out / "calls.json", [normalize(l, mapping) for l in lines])
     dump(out / "exit.json", {"code": proc.returncode})
     # dry-run không tạo run dir nên tên run (giờ chạy) không có trong mapping
-    dump(out / "log.json", [re.sub(r"crnn_ft_vn/\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d", "crnn_ft_vn/<STAMP>",
-                                   normalize(l, mapping)) for l in proc.stdout.splitlines()
-                            if l.startswith("[12]")])
+    dump(out / "log.json", [re.sub(rf"({'|'.join(FT_RUN_DIRS)})/\d{{4}}-\d\d-\d\d_\d\d-\d\d-\d\d",
+                                   r"\1/<STAMP>", normalize(l, mapping))
+                            for l in proc.stdout.splitlines() if l.startswith("[12]")])
     run_files = {}
-    for n in new:
-        rd = runs / n
+    for rd in new:
         run_files[normalize(str(rd), mapping).rsplit("/", 1)[-1]] = sorted(
             str(p.relative_to(rd)) for p in rd.rglob("*") if p.is_file())
         if (rd / "pick_ckpt.json").exists():

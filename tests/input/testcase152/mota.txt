@@ -1,4 +1,4 @@
 Mục đích: chỉ nhận run E1 do scripts/10 tạo (có status.log).
-Đầu vào: runs/crnn có một run DONE nhưng không có status.log (crnn 8 epoch của 05/09).
+Đầu vào: --model crnn (giai đoạn 1 = E1); runs/crnn có một run DONE nhưng không có status.log (crnn 8 epoch của 05/09).
 Kỳ vọng: exit 1, gợi ý truyền --init; không train.
 Vì sao quan trọng: lấy nhầm crnn 8 epoch làm giai đoạn 1 thì C không cùng ngân sách với B.

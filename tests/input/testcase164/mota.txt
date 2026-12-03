@@ -1,0 +1,4 @@
+Mục đích: chỉ định tay run parseq_ft và số epoch khác mặc định 30.
+Đầu vào: --init <run parseq_ft đã DONE> --epochs 10 --no-eval; không có LMDB test.
+Kỳ vọng: train tm_parseq_ft_vn 10 epoch từ last.ckpt của run đó, chọn ckpt, không chấm.
+Vì sao quan trọng: chạy thử ngắn trước lượt 30 epoch phải dùng đúng cùng đường lệnh.

@@ -45,5 +45,9 @@
       "last.ckpt"
     ]
   },
-  "desc": "script 12: run E1 mới nhất chưa DONE -> dừng, không lùi về run cũ"
+  "desc": "script 12: run E1 mới nhất chưa DONE -> dừng, không lùi về run cũ",
+  "args": [
+    "--model",
+    "crnn"
+  ]
 }

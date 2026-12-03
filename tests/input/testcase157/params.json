@@ -39,6 +39,8 @@
   },
   "desc": "script 12: --dry-run in kế hoạch, không chép/train/chấm",
   "args": [
+    "--model",
+    "crnn",
     "--dry-run"
   ]
 }

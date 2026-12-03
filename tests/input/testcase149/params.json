@@ -37,5 +37,9 @@
       "last.ckpt"
     ]
   },
-  "desc": "script 12: tự lấy E1 DONE, chép dữ liệu, fine-tune 100 epoch, chọn ckpt, chấm best + last"
+  "desc": "script 12: tự lấy E1 DONE, chép dữ liệu, fine-tune 100 epoch, chọn ckpt, chấm best + last",
+  "args": [
+    "--model",
+    "crnn"
+  ]
 }

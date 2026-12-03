@@ -34,5 +34,9 @@
       "last.ckpt"
     ]
   },
-  "desc": "script 12: không có run E1 (chỉ run của 05/09) -> dừng, gợi ý --init"
+  "desc": "script 12: không có run E1 (chỉ run của 05/09) -> dừng, gợi ý --init",
+  "args": [
+    "--model",
+    "crnn"
+  ]
 }

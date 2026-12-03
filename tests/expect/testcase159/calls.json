@@ -1,0 +1,9 @@
+[
+  "-m trademark_ocr.finetune_vn prepare --lmdb-vn <DATA_ROOT>/lmdb_vn --out <DATA_ROOT>/lmdb_ft_vn",
+  "<REPO>/third_party/parseq/train.py --config-dir <REPO>/configs/hydra --config-name tm_parseq_ft_vn trainer.accelerator=cpu trainer.devices=1 trainer.max_epochs=30 model.batch_size=64 data.num_workers=2 model.init_from=\"<DATA_ROOT>/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt\" data.root_dir=\"<DATA_ROOT>/lmdb_ft_vn\" hydra.run.dir=\"<DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>\"",
+  "-m trademark_ocr.finetune_vn pick-ckpt <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1> --json-out <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/pick_ckpt.json",
+  "-m trademark_ocr.evaluate --ckpt <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/checkpoints/epoch=7-step=128-val_accuracy=55.5000-val_NED=80.0000.ckpt --subset test_us --out <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/eval_best_test_us.csv --data-root <DATA_ROOT> --device cpu --batch-size 16 --num-workers 0",
+  "-m trademark_ocr.evaluate --ckpt <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/checkpoints/epoch=7-step=128-val_accuracy=55.5000-val_NED=80.0000.ckpt --subset test_vn --out <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/eval_best_test_vn.csv --data-root <DATA_ROOT> --device cpu --batch-size 16 --num-workers 0",
+  "-m trademark_ocr.evaluate --ckpt <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/checkpoints/last.ckpt --subset test_us --out <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/eval_last_test_us.csv --data-root <DATA_ROOT> --device cpu --batch-size 16 --num-workers 0",
+  "-m trademark_ocr.evaluate --ckpt <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/checkpoints/last.ckpt --subset test_vn --out <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/eval_last_test_vn.csv --data-root <DATA_ROOT> --device cpu --batch-size 16 --num-workers 0"
+]

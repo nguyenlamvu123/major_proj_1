@@ -33,5 +33,9 @@
       "last.ckpt"
     ]
   },
-  "desc": "script 12: thiếu lmdb_vn/val/vn -> dừng trước khi train"
+  "desc": "script 12: thiếu lmdb_vn/val/vn -> dừng trước khi train",
+  "args": [
+    "--model",
+    "crnn"
+  ]
 }

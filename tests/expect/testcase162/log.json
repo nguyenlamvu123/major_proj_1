@@ -1,0 +1,7 @@
+[
+  "[12] giai đoạn 1 (parseq_ft): <DATA_ROOT>/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt",
+  "[12] run=<DATA_ROOT>/runs/parseq_ft_vn_c/<STAMP>",
+  "[12] dữ liệu: train/vn + val/vn từ <DATA_ROOT>/lmdb_vn -> <DATA_ROOT>/lmdb_ft_vn",
+  "[12] epochs=30  batch=64  workers=2  lr=theo config",
+  "[12] dry-run: dừng trước khi chép dữ liệu, train và chấm"
+]

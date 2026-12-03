@@ -1,0 +1,4 @@
+Mục đích: nhánh C mặc định là PARSeq có pretrained (người dùng chốt 03/12): parseq_ft (51.230 US) → 1.000 VN.
+Đầu vào: không truyền --model; runs/parseq_ft có run 2026-11-05_20-59-08 đã DONE; đủ lmdb_vn 1b và test_us/test_vn.
+Kỳ vọng: chép dữ liệu, train tm_parseq_ft_vn 30 epoch từ last.ckpt của parseq_ft, val chỉ VN, chọn ckpt val cao nhất, chấm best + last.
+Vì sao quan trọng: đây đúng lệnh sẽ chạy thật; sai config, epoch hay checkpoint giai đoạn 1 là sai cả dòng C của báo cáo.

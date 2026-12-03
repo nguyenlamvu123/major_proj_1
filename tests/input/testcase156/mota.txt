@@ -1,4 +1,4 @@
 Mục đích: không chấm trùng khi checkpoint chọn chính là last.ckpt.
-Đầu vào: train.py giả chỉ ghi last.ckpt.
+Đầu vào: --model crnn (giai đoạn 1 = E1); train.py giả chỉ ghi last.ckpt.
 Kỳ vọng: chấm "best" (= last) đúng một lượt trên test_us/test_vn; log nói rõ không chọn được theo val.
 Vì sao quan trọng: hai file kết quả giống hệt nhau dễ bị hiểu là hai checkpoint khác nhau.

@@ -36,5 +36,9 @@
       "last.ckpt"
     ]
   },
-  "desc": "script 12: thiếu LMDB test_vn ở --eval-data-root -> dừng trước khi train"
+  "desc": "script 12: thiếu LMDB test_vn ở --eval-data-root -> dừng trước khi train",
+  "args": [
+    "--model",
+    "crnn"
+  ]
 }

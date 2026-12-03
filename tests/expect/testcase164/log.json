@@ -1,0 +1,10 @@
+[
+  "[12] giai đoạn 1 (parseq_ft): <DATA_ROOT>/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt",
+  "[12] run=<DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>",
+  "[12] dữ liệu: train/vn + val/vn từ <DATA_ROOT>/lmdb_vn -> <DATA_ROOT>/lmdb_ft_vn",
+  "[12] epochs=10  batch=64  workers=2  lr=theo config",
+  "[12] train xong: <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>",
+  "[12] checkpoint chọn theo val VN: <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>/checkpoints/epoch=7-step=128-val_accuracy=55.5000-val_NED=80.0000.ckpt",
+  "[12] --no-eval: bỏ qua chấm",
+  "[12] hoàn tất: <DATA_ROOT>/runs/parseq_ft_vn_c/<NEW1>"
+]
