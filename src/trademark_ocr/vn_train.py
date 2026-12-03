@@ -14,7 +14,10 @@ Bố cục ``<DATA_ROOT>/lmdb_vn`` (parseq gom MỌI ``data.mdb`` dưới ``trai
 
     train/vn/data.mdb                build_lmdb từ processed/split_train_vn.csv
     train/mix/us/data.mdb       ->   ../../../../lmdb/train/trademark/data.mdb
-    train/mix/vn_1..vn_k/data.mdb ->  ../../vn/data.mdb     (k = --repeat: tăng tỉ trọng VN)
+    train/mix/vn_1..vn_k/data.mdb    bản chép của train/vn/data.mdb (k = --repeat)
+                                     (repeat > 1 phải chép: python-lmdb không cho mở cùng một
+                                     environment hai lần trong một tiến trình, mà parseq mở
+                                     từng data.mdb riêng)
     val/us/data.mdb             ->   ../../../lmdb/val/data.mdb
     val/vn/data.mdb                  build_lmdb từ processed/split_val_vn.csv
 
@@ -208,15 +211,20 @@ def run_layout(*, data_root: Path | str = DEFAULT_DATA_ROOT, repeat: int = 1, co
             if _VN_COPY_RE.match(d.name) and int(d.name[3:]) > repeat:
                 shutil.rmtree(d)
     entries = {"train/mix/us/data.mdb": _place(us_train, mix / "us" / "data.mdb", copy=copy)}
+    # repeat > 1: mỗi vn_<i> phải là bản chép riêng. Symlink hai lần tới cùng data.mdb làm
+    # python-lmdb báo "environment ... is already open in this process" khi parseq mở cả hai.
+    vn_copy = copy or repeat > 1
     for i in range(1, repeat + 1):
         entries[f"train/mix/vn_{i}/data.mdb"] = _place(vn_train, mix / f"vn_{i}" / "data.mdb",
-                                                       copy=copy)
+                                                       copy=vn_copy)
     entries["val/us/data.mdb"] = _place(us_val, vn_root / "val" / "us" / "data.mdb", copy=copy)
-    layout = {"repeat": repeat, "mode": "copy" if copy else "link", "entries": entries}
+    layout = {"repeat": repeat, "mode": "copy" if copy else "link",
+              "vn_mode": "copy" if vn_copy else "link", "entries": entries}
     (vn_root / "layout.json").write_text(json.dumps(layout, ensure_ascii=False, indent=2) + "\n",
                                          encoding="utf-8")
     log(f"[vn_train] lmdb_vn: train/mix = US + VN x{repeat}, val = US + VN "
-        f"({'chép file' if copy else 'symlink'}) -> {vn_root}")
+        f"({'chép file' if copy else ('US symlink, VN chép file' if vn_copy else 'symlink')}) "
+        f"-> {vn_root}")
     return layout
 
 

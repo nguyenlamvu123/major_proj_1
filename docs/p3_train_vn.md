@@ -72,6 +72,11 @@ Lệnh này tạo `train/mix` (US + VN) và `val` (US + VN).
 python3 -m trademark_ocr.vn_train layout --repeat 2      # trên Google Drive: thêm --copy
 ```
 
+> **`repeat > 1`:** các thư mục `train/mix/vn_1..vn_k` là **bản chép** của `train/vn/data.mdb`,
+> không phải symlink. Lý do: `python-lmdb` không cho mở cùng một environment hai lần trong một
+> tiến trình, mà `build_tree_dataset` của parseq mở từng `data.mdb` riêng — symlink hai lần sẽ
+> báo `lmdb.Error: ... already open in this process`. `mix/us` vẫn là symlink (chỉ mở một lần).
+
 **Chọn `--repeat`:** mục tiêu là VN chiếm khoảng 15–25% số mẫu trộn. Công thức ước lượng:
 
 `repeat ≈ 0,2 × 51.230 / (0,8 × số mẫu train VN)`
