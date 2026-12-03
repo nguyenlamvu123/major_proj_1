@@ -33,5 +33,9 @@
     "ckpts": [],
     "rc": 1
   },
-  "desc": "script 12: train lỗi -> exit 1, không DONE, không chấm"
+  "desc": "script 12: train lỗi -> exit 1, không DONE, không chấm",
+  "args": [
+    "--model",
+    "crnn"
+  ]
 }

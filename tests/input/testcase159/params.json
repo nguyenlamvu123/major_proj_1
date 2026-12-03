@@ -1,0 +1,38 @@
+{
+  "kind": "ft_sh",
+  "state": {
+    "runs": [
+      {
+        "model": "parseq_ft",
+        "ts": "2026-11-05_20-59-08",
+        "ckpt_age": 10,
+        "done": true
+      }
+    ]
+  },
+  "vn": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  },
+  "tests": [
+    "test_us",
+    "test_vn"
+  ],
+  "train": {
+    "ckpts": [
+      "epoch=3-step=64-val_accuracy=40.0000-val_NED=70.0000.ckpt",
+      "epoch=7-step=128-val_accuracy=55.5000-val_NED=80.0000.ckpt",
+      "epoch=9-step=160-val_accuracy=50.0000-val_NED=82.0000.ckpt",
+      "last.ckpt"
+    ]
+  },
+  "desc": "script 12 mặc định PARSeq: lấy parseq_ft DONE, fine-tune 30 epoch, chọn ckpt, chấm best + last"
+}

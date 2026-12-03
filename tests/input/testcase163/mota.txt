@@ -1,0 +1,4 @@
+Mục đích: chỉ nhận hai mô hình có giai đoạn 1 tương ứng (parseq → parseq_ft, crnn → E1).
+Đầu vào: --model svtr, dữ liệu đủ.
+Kỳ vọng: exit 2 nêu giá trị hợp lệ; không chép dữ liệu, không train.
+Vì sao quan trọng: gõ nhầm tên mô hình phải lộ ngay, không chạy nhầm cấu hình mặc định.

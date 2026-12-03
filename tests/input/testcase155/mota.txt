@@ -1,4 +1,4 @@
 Mục đích: train.py thất bại thì dừng sạch.
-Đầu vào: train.py giả thoát 1, không ghi checkpoint.
+Đầu vào: --model crnn (giai đoạn 1 = E1); train.py giả thoát 1, không ghi checkpoint.
 Kỳ vọng: exit 1 "train lỗi rc=1"; không DONE, không pick-ckpt, không evaluate.
 Vì sao quan trọng: DONE giả làm người đọc tưởng C đã có kết quả.

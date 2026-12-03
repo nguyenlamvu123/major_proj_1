@@ -38,6 +38,8 @@
   },
   "desc": "script 12: --init là run dir chưa DONE -> dừng",
   "args": [
+    "--model",
+    "crnn",
     "--init",
     "<WORK>/data/runs/crnn/2026-12-03_02-00-00"
   ]

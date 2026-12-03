@@ -34,5 +34,9 @@
       "last.ckpt"
     ]
   },
-  "desc": "script 12: chỉ có last.ckpt -> chấm một lần, log nói rõ"
+  "desc": "script 12: chỉ có last.ckpt -> chấm một lần, log nói rõ",
+  "args": [
+    "--model",
+    "crnn"
+  ]
 }

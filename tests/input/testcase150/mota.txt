@@ -1,4 +1,4 @@
 Mục đích: các tuỳ chọn của script 12 được truyền đúng xuống 05_train.sh / Hydra.
-Đầu vào: --init trỏ thẳng file .ckpt (không cần run E1), --epochs 30 --batch-size 32 --num-workers 1 --lr 5e-5 --no-eval; không có LMDB test.
+Đầu vào: --model crnn (giai đoạn 1 = E1); --init trỏ thẳng file .ckpt (không cần run E1), --epochs 30 --batch-size 32 --num-workers 1 --lr 5e-5 --no-eval; không có LMDB test.
 Kỳ vọng: train nhận đúng các giá trị (model.lr=5e-5); vẫn chọn ckpt; không gọi evaluate và không đòi LMDB test.
 Vì sao quan trọng: dò lr/epoch cho C phải đổi được mà không sửa script.

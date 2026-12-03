@@ -1,0 +1,4 @@
+Mục đích: giai đoạn 1 của PARSeq phải là run parseq_ft mới nhất và đã train xong.
+Đầu vào: runs/parseq_ft có run cũ đã DONE và run mới hơn chưa DONE (đang train hoặc đã dừng).
+Kỳ vọng: exit 1 nêu run mới nhất chưa có DONE; không lùi về run cũ, không chép dữ liệu, không train.
+Vì sao quan trọng: lặng lẽ lấy run cũ thì C khởi đầu từ model khác với dòng PARSeq-FT của báo cáo.

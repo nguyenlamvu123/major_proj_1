@@ -1,0 +1,4 @@
+Mục đích: mặc định PARSeq không được rơi sang checkpoint CRNN.
+Đầu vào: chỉ có run E1 của CRNN (DONE, có status.log); không có runs/parseq_ft; không truyền --model.
+Kỳ vọng: exit 1 "không thấy run parseq_ft", gợi ý --init; không train.
+Vì sao quan trọng: nạp trọng số CRNN vào PARSeq sẽ lỗi muộn hoặc âm thầm khởi tạo ngẫu nhiên.

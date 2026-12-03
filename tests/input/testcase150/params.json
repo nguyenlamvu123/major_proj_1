@@ -28,6 +28,8 @@
   },
   "desc": "script 12: --init file + epoch/batch/workers/lr tuỳ chỉnh + --no-eval",
   "args": [
+    "--model",
+    "crnn",
     "--init",
     "<WORK>/e1/last.ckpt",
     "--epochs",
