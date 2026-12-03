@@ -1,0 +1,43 @@
+{
+  "kind": "ft_sh",
+  "state": {
+    "files": {
+      "../e1/last.ckpt": 0
+    }
+  },
+  "vn": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  },
+  "tests": [],
+  "train": {
+    "ckpts": [
+      "epoch=3-step=64-val_accuracy=40.0000-val_NED=70.0000.ckpt",
+      "epoch=7-step=128-val_accuracy=55.5000-val_NED=80.0000.ckpt",
+      "epoch=9-step=160-val_accuracy=50.0000-val_NED=82.0000.ckpt",
+      "last.ckpt"
+    ]
+  },
+  "desc": "script 12: --init file + epoch/batch/workers/lr tuỳ chỉnh + --no-eval",
+  "args": [
+    "--init",
+    "<WORK>/e1/last.ckpt",
+    "--epochs",
+    "30",
+    "--batch-size",
+    "32",
+    "--num-workers",
+    "1",
+    "--lr",
+    "5e-5",
+    "--no-eval"
+  ]
+}

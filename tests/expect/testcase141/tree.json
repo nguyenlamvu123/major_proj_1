@@ -1,0 +1,13 @@
+{
+  "layout_ft.json": "json",
+  "train/vn/data.mdb": [
+    "ABC",
+    "Cà phê Trung Nguyên",
+    "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+    "Đặc sản"
+  ],
+  "val/vn/data.mdb": [
+    "Trà",
+    "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+  ]
+}

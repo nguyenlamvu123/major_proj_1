@@ -1,0 +1,4 @@
+Mục đích: phát hiện sai --eval-data-root NGAY đầu, không đợi train xong mới lỗi (bài học A5 của script 10).
+Đầu vào: chỉ có data/lmdb/test/test_us, thiếu test_vn.
+Kỳ vọng: exit 1 nêu đường dẫn thiếu và nhắc --eval-data-root là thư mục cha của lmdb/; không chép, không train.
+Vì sao quan trọng: chấm lỗi sau 1 giờ train là mất một lượt chạy trước hạn báo cáo.

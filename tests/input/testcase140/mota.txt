@@ -1,0 +1,4 @@
+Mục đích: dữ liệu 1b chưa dựng xong thì báo rõ thiếu gì.
+Đầu vào: chỉ có lmdb_vn/train/vn.
+Kỳ vọng: SystemExit nêu đường dẫn val/vn/data.mdb còn thiếu; thư mục đích không được tạo.
+Vì sao quan trọng: train không có val VN sẽ chọn checkpoint bừa mà không ai biết.

@@ -1,0 +1,44 @@
+{
+  "kind": "ft_sh",
+  "state": {
+    "runs": [
+      {
+        "model": "crnn",
+        "ts": "2026-12-03_02-00-00",
+        "ckpt_age": 10,
+        "done": true,
+        "files": {
+          "status.log": "x\n"
+        }
+      }
+    ]
+  },
+  "vn": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  },
+  "tests": [
+    "test_us",
+    "test_vn"
+  ],
+  "train": {
+    "ckpts": [
+      "epoch=3-step=64-val_accuracy=40.0000-val_NED=70.0000.ckpt",
+      "epoch=7-step=128-val_accuracy=55.5000-val_NED=80.0000.ckpt",
+      "epoch=9-step=160-val_accuracy=50.0000-val_NED=82.0000.ckpt",
+      "last.ckpt"
+    ]
+  },
+  "desc": "script 12: --dry-run in kế hoạch, không chép/train/chấm",
+  "args": [
+    "--dry-run"
+  ]
+}

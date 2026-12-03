@@ -1,0 +1,4 @@
+Mục đích: bảo đảm val của nhánh C chỉ có 500 VN.
+Đầu vào: thư mục đích đã có val/us/data.mdb (ví dụ lỡ dùng lại thư mục lmdb_vn).
+Kỳ vọng: dừng, nêu file thừa; không chép gì, không xoá file của người dùng.
+Vì sao quan trọng: val lẫn US làm "checkpoint tốt nhất" nghiêng về US, sai thiết kế nhánh C.

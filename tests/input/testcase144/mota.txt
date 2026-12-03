@@ -1,0 +1,4 @@
+Mục đích: chính sách chọn checkpoint của nhánh C (báo cáo mục 1.4 ghi "cần bổ sung chính sách chọn checkpoint").
+Đầu vào: 3 checkpoint top-k mang val_accuracy/val_NED trong tên + last.ckpt.
+Kỳ vọng: in đúng đường dẫn checkpoint val_accuracy 55,5; pick.json ghi lý do, điểm, epoch, số checkpoint có điểm.
+Vì sao quan trọng: fine-tune 1.000 mẫu dễ quá khớp; last.ckpt chưa chắc tốt nhất trên VN.

@@ -1,0 +1,4 @@
+Mục đích: đường chạy chuẩn của nhánh C (51.230 US -> fine-tune 1.000 VN, val 500 VN).
+Đầu vào: run E1 mới nhất do scripts/10 tạo (có status.log, DONE, last.ckpt); lmdb_vn/train/vn, val/vn; data/lmdb/test/test_us, test_vn; train.py giả ra 3 ckpt top-k + last.
+Kỳ vọng: prepare -> train tm_crnn_ft_vn với init_from = last.ckpt của E1, 100 epoch (cùng ngân sách B: VN×2 × 50 epoch), root lmdb_ft_vn -> pick-ckpt -> chấm best và last trên test_us/test_vn; DONE.
+Vì sao quan trọng: đây là lệnh sẽ chạy thật cho báo cáo cuối; sai một tham số là so B/C vô nghĩa.

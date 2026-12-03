@@ -1,0 +1,10 @@
+[
+  "[12] giai đoạn 1 (E1): <WORK>/e1/last.ckpt",
+  "[12] run=<DATA_ROOT>/runs/crnn_ft_vn/<NEW1>",
+  "[12] dữ liệu: train/vn + val/vn từ <DATA_ROOT>/lmdb_vn -> <DATA_ROOT>/lmdb_ft_vn",
+  "[12] epochs=30  batch=32  workers=1  lr=5e-5",
+  "[12] train xong: <DATA_ROOT>/runs/crnn_ft_vn/<NEW1>",
+  "[12] checkpoint chọn theo val VN: <DATA_ROOT>/runs/crnn_ft_vn/<NEW1>/checkpoints/epoch=7-step=128-val_accuracy=55.5000-val_NED=80.0000.ckpt",
+  "[12] --no-eval: bỏ qua chấm",
+  "[12] hoàn tất: <DATA_ROOT>/runs/crnn_ft_vn/<NEW1>"
+]

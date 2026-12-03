@@ -1,0 +1,8 @@
+{
+  "path": null,
+  "reason": "no_ckpt",
+  "val_accuracy": null,
+  "val_NED": null,
+  "epoch": null,
+  "n_scored": 0
+}

@@ -1,0 +1,4 @@
+Mục đích: nhánh dự phòng khi Lightning chưa ghi checkpoint top-k (ví dụ run quá ngắn).
+Đầu vào: chỉ có last.ckpt.
+Kỳ vọng: chọn last.ckpt, lý do no_scored_ckpt, các điểm là null.
+Vì sao quan trọng: vẫn chấm được thay vì dừng, nhưng báo rõ là không chọn theo val.

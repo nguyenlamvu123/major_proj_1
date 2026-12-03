@@ -42,6 +42,20 @@ kind = "vn_write" fetch_vn.write_outputs(params["rows"], pool=params["pool"]) tr
                   sẵn params["existing"] ({đường dẫn: nội dung}) -> after.json (mọi file dưới
                   <WORK>/data và nội dung, đường dẫn tuyệt đối thay bằng <DATA_ROOT>);
                   params["cli"] -> cli.json (limit, pool, max_pages sau khi parse)
+kind = "ft_prepare" finetune_vn prepare: <WORK>/lmdb_vn/<tập> dựng từ params["src"] ({"train/vn":
+                  [nhãn], "val/vn": [nhãn]}, thiếu khoá = không có nguồn); params["out_files"] =
+                  file có sẵn ở đích, params["out_symlink"] = đích train/vn/data.mdb là symlink tới
+                  nguồn -> result.json, layout.json, tree.json (đích: nhãn đọc lại hoặc "symlink"),
+                  src.json (nhãn nguồn đọc lại sau khi chạy), error.json
+kind = "pick_ckpt" finetune_vn pick-ckpt trên run có checkpoints/ tên params["ckpts"] (file rỗng)
+                  -> stdout.json, pick.json, error.json
+kind = "ft_sh"    scripts/12_finetune_crnn_vn.sh với python giả: train.py ghi lệnh rồi tạo
+                  params["train"]["ckpts"] trong hydra.run.dir (thoát params["train"]["rc"]);
+                  evaluate chỉ ghi lệnh; các -m trademark_ocr.* khác chạy thật. params["state"]
+                  như plan (DATA_ROOT=<WORK>/data, runs E1 ở runs/crnn), params["vn"] = nhãn LMDB
+                  <WORK>/data/lmdb_vn/{train,val}/vn, params["tests"] = tập test có ở
+                  <WORK>/data/lmdb/test, params["args"] -> calls.json, exit.json, log.json (dòng
+                  "[12]"), run_files.json, pick.json, error.json, forbidden.json
 kind = "vn_split" vn_train split trên <WORK>/data/raw/vn_pool.csv (params["pool"]) và
                   processed/split_test_vn.csv (params["test"]); params["images"] = ảnh tạo sẵn;
                   params["args"] -> train.json, val.json ([serial, nhãn]), report.json, error.json
@@ -282,6 +296,33 @@ def run_case(name: str) -> Path:
             a = vn_parser().parse_args(params["cli"])
             dump(out / "cli.json", {"limit": a.limit, "pool": a.pool, "max_pages": a.max_pages})
 
+    elif kind == "ft_prepare":
+        run_ft_prepare(params, out)
+
+    elif kind == "pick_ckpt":
+        import contextlib
+        import io
+        from trademark_ocr.finetune_vn import main as ft_main
+        run_dir = out / "work" / "run"
+        (run_dir / "checkpoints").mkdir(parents=True)
+        for ck in params["ckpts"]:
+            (run_dir / "checkpoints" / ck).write_bytes(b"")
+        mapping = {str(out / "work"): "<WORK>"}
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                ft_main(["pick-ckpt", str(run_dir), "--json-out", str(out / "work" / "pick.json")])
+        except SystemExit as e:
+            dump(out / "error.json", {"code": e.code if isinstance(e.code, int) else 1,
+                                      "stderr": normalize(str(e.code), mapping)})
+        dump(out / "stdout.json", [normalize(l, mapping) for l in buf.getvalue().splitlines()])
+        pick = out / "work" / "pick.json"
+        if pick.exists():
+            dump(out / "pick.json", json.loads(normalize(pick.read_text(encoding="utf-8"), mapping)))
+
+    elif kind == "ft_sh":
+        run_ft_sh(params, out)
+
     elif kind in ("vn_split", "vn_layout"):
         import csv
         from trademark_ocr.vn_train import main as vn_main
@@ -384,6 +425,137 @@ def tree_text(root: Path, mapping: dict[str, str]) -> dict[str, str]:
     bằng placeholder để expect không phụ thuộc máy)."""
     return {str(p.relative_to(root)): normalize(p.read_text(encoding="utf-8"), mapping)
             for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+def write_label_lmdb(path: Path, labels: list[str]) -> None:
+    """LMDB tối giản kiểu parseq (ảnh giả b"img:<nhãn>"), ghi thẳng bằng lmdb."""
+    import lmdb
+    path.mkdir(parents=True, exist_ok=True)
+    env = lmdb.open(str(path), map_size=1 << 22)
+    with env.begin(write=True) as txn:
+        for i, label in enumerate(labels, 1):
+            txn.put(f"image-{i:09d}".encode(), f"img:{label}".encode("utf-8"))
+            txn.put(f"label-{i:09d}".encode(), label.encode("utf-8"))
+        txn.put(b"num-samples", str(len(labels)).encode())
+    env.close()
+
+
+def read_labels(path: Path) -> list[str]:
+    import lmdb
+    env = lmdb.open(str(path), readonly=True, lock=False)
+    with env.begin() as txn:
+        n = int(txn.get(b"num-samples"))
+        labels = [txn.get(f"label-{i:09d}".encode()).decode("utf-8") for i in range(1, n + 1)]
+    env.close()
+    return labels
+
+
+def run_ft_prepare(params: dict, out: Path) -> None:
+    from trademark_ocr.finetune_vn import main as ft_main
+    work = out / "work"
+    src, dst = work / "lmdb_vn", work / "lmdb_ft_vn"
+    for sub, labels in params.get("src", {}).items():
+        write_label_lmdb(src / sub, labels)
+    for rel, content in params.get("out_files", {}).items():
+        touch_age(dst / rel, 0, content)
+    if params.get("out_symlink"):
+        (dst / "train" / "vn").mkdir(parents=True, exist_ok=True)
+        os.symlink(src / "train" / "vn" / "data.mdb", dst / "train" / "vn" / "data.mdb")
+    mapping = {str(work): "<WORK>"}
+    try:
+        res = ft_main(["prepare", "--lmdb-vn", str(src),
+                       "--out", str(src if params.get("out_is_src") else dst), *params.get("args", [])])
+    except SystemExit as e:
+        dump(out / "error.json", {"code": e.code if isinstance(e.code, int) else 1,
+                                  "stderr": normalize(str(e.code), mapping)})
+        res = None
+    dump(out / "result.json", {"code": res})
+    layout = dst / "layout_ft.json"
+    if layout.exists():
+        dump(out / "layout.json", json.loads(normalize(layout.read_text(encoding="utf-8"), mapping)))
+    tree = {}
+    for p in sorted(dst.rglob("*")) if dst.exists() else []:
+        rel = str(p.relative_to(dst))
+        if p.is_symlink():
+            tree[rel] = "symlink"
+        elif p.name == "layout_ft.json":
+            tree[rel] = "json"                    # nội dung đã có ở layout.json
+        elif p.name == "data.mdb":
+            try:
+                tree[rel] = read_labels(p.parent)
+            except Exception:                     # file giả có sẵn (không phải LMDB)
+                tree[rel] = p.read_text(encoding="utf-8", errors="replace")
+        elif p.is_file():
+            tree[rel] = p.read_text(encoding="utf-8", errors="replace")
+    dump(out / "tree.json", tree)
+    dump(out / "src.json", {sub: read_labels(src / sub) for sub in params.get("src", {})})
+
+
+#: python giả cho scripts/12: train.py ghi lệnh rồi tạo checkpoint trong hydra.run.dir; evaluate
+#: chỉ ghi lệnh; các module trademark_ocr khác (finetune_vn prepare/pick-ckpt) chạy THẬT.
+FAKE_FT_PY = """#!/bin/sh
+echo "$*" >> "{calls}"
+if [ "$1" = "-m" ]; then
+  [ "$2" = "trademark_ocr.evaluate" ] && exit 0
+  PYTHONPATH="{src}" exec "{real}" "$@"
+fi
+dir=""
+for a in "$@"; do case "$a" in hydra.run.dir=*) dir="${{a#hydra.run.dir=}}";; esac; done
+dir="${{dir#\\"}}"; dir="${{dir%\\"}}"
+mkdir -p "$dir/checkpoints"
+for c in {ckpts}; do : > "$dir/checkpoints/$c"; done
+exit {rc}
+"""
+
+
+def run_ft_sh(params: dict, out: Path) -> None:
+    work = out / "work"
+    data_root = work / "data"
+    state = params.get("state", {})
+    build_state(state, data_root, work / "venv")
+    for sub, labels in params.get("vn", {}).items():
+        write_label_lmdb(data_root / "lmdb_vn" / sub, labels)
+    for subset in params.get("tests", []):
+        touch_age(data_root / "lmdb" / "test" / subset / "data.mdb", 0, "x")
+    bin_dir = make_stubs(out, state)
+    calls = out / "python_calls.txt"
+    train = params.get("train", {})
+    fake_py = out / "fake_python"
+    fake_py.write_text(FAKE_FT_PY.format(calls=calls, src=REPO / "src", real=sys.executable,
+                                         ckpts=" ".join(f"'{c}'" for c in train.get("ckpts", [])),
+                                         rc=train.get("rc", 0)), encoding="utf-8")
+    fake_py.chmod(0o755)
+    runs = data_root / "runs" / "crnn_ft_vn"
+    env = {k: v for k, v in os.environ.items() if k not in ("DATA_ROOT", "PYTHON")}
+    env.update(PATH=f"{bin_dir}:{env.get('PATH', '/usr/bin:/bin')}", PYTHON=str(fake_py))
+    args = [a.replace("<WORK>", str(work)) for a in
+            ["--data-root", "<WORK>/data", *params.get("args", [])]]
+    proc = subprocess.run(["bash", str(REPO / "scripts" / "12_finetune_crnn_vn.sh"), *args],
+                          env=env, capture_output=True, text=True, timeout=120)
+    new = sorted(p.name for p in runs.iterdir()) if runs.exists() else []
+    mapping = {str(fake_py): "<PYTHON>", **{str(runs / n): f"<DATA_ROOT>/runs/crnn_ft_vn/<NEW{i}>"
+                                           for i, n in enumerate(new, 1)},
+               str(data_root): "<DATA_ROOT>", str(work): "<WORK>", str(REPO): "<REPO>"}
+    lines = calls.read_text(encoding="utf-8").splitlines() if calls.exists() else []
+    dump(out / "calls.json", [normalize(l, mapping) for l in lines])
+    dump(out / "exit.json", {"code": proc.returncode})
+    # dry-run không tạo run dir nên tên run (giờ chạy) không có trong mapping
+    dump(out / "log.json", [re.sub(r"crnn_ft_vn/\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d", "crnn_ft_vn/<STAMP>",
+                                   normalize(l, mapping)) for l in proc.stdout.splitlines()
+                            if l.startswith("[12]")])
+    run_files = {}
+    for n in new:
+        rd = runs / n
+        run_files[normalize(str(rd), mapping).rsplit("/", 1)[-1]] = sorted(
+            str(p.relative_to(rd)) for p in rd.rglob("*") if p.is_file())
+        if (rd / "pick_ckpt.json").exists():
+            dump(out / "pick.json", json.loads(normalize((rd / "pick_ckpt.json").read_text(encoding="utf-8"), mapping)))
+    dump(out / "run_files.json", run_files)
+    forbidden = out / "forbidden.txt"
+    dump(out / "forbidden.json", [normalize(l, mapping) for l in forbidden.read_text(encoding="utf-8").splitlines()]
+         if forbidden.exists() else [])
+    if proc.returncode != 0:
+        dump(out / "error.json", {"code": proc.returncode, "stderr": normalize(proc.stderr, mapping)})
 
 
 def compare(tc: unittest.TestCase, name: str, exp: Path, act: Path) -> None:

@@ -1,0 +1,16 @@
+{
+  "kind": "ft_prepare",
+  "desc": "prepare: chép train/vn + val/vn, đếm mẫu dùng được (≤25 ký tự)",
+  "src": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  }
+}

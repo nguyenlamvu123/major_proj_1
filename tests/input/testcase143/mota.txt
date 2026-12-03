@@ -1,0 +1,4 @@
+Mục đích: chặn gõ nhầm --out bằng chính thư mục nguồn.
+Đầu vào: --out = --lmdb-vn.
+Kỳ vọng: dừng với thông báo "trùng"; LMDB nguồn còn nguyên nhãn.
+Vì sao quan trọng: prepare xoá file đích trước khi chép, trùng nguồn là mất dữ liệu 1b.

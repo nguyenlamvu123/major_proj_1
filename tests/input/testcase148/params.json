@@ -1,0 +1,6 @@
+{
+  "kind": "config_diff",
+  "desc": "tm_crnn_ft_vn chỉ khác tm_crnn_ft ở các khoá dự định",
+  "a": "tm_crnn_ft",
+  "b": "tm_crnn_ft_vn"
+}

@@ -1,0 +1,4 @@
+Mục đích: không fine-tune từ E1 đang train dở.
+Đầu vào: run E1 01/12 đã DONE và run E1 03/12 (mới nhất) chưa DONE.
+Kỳ vọng: exit 1 nêu run 03/12 chưa có DONE; không gọi gì, không lặng lẽ dùng run 01/12.
+Vì sao quan trọng: E1 đang chạy trên máy bên kia; nạp last.ckpt giữa chừng cho ra C không ứng với E1 trong báo cáo.
