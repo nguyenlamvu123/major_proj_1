@@ -1,0 +1,26 @@
+{
+  "data.root_dir": [
+    "${oc.env:DATA_ROOT,data}/lmdb",
+    "${oc.env:DATA_ROOT,data}/lmdb_ft_vn"
+  ],
+  "data.train_dir": [
+    "trademark",
+    "vn"
+  ],
+  "model.init_from": [
+    "crnn",
+    "???"
+  ],
+  "model.lr": [
+    0.00051,
+    0.0001
+  ],
+  "model.name": [
+    "crnn_ft",
+    "crnn_ft_vn"
+  ],
+  "trainer.max_epochs": [
+    20,
+    100
+  ]
+}

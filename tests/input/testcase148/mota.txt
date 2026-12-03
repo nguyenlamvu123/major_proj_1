@@ -1,0 +1,4 @@
+Mục đích: config giai đoạn 2 của nhánh C giữ nguyên kiến trúc/augment/charset của CRNN, chỉ đổi dữ liệu và lịch train.
+Đầu vào: configs/hydra/tm_crnn_ft.yaml và tm_crnn_ft_vn.yaml.
+Kỳ vọng: khác đúng 6 khoá: name, init_from (??? bắt buộc truyền), lr nhỏ 5 lần, root_dir lmdb_ft_vn, train_dir vn, max_epochs 100.
+Vì sao quan trọng: khác thêm khoá nào là so B/C không còn cùng điều kiện.

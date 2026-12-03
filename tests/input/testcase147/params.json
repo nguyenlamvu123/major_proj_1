@@ -1,0 +1,5 @@
+{
+  "kind": "pick_ckpt",
+  "desc": "pick-ckpt: run không có checkpoint -> lỗi, pick.json ghi no_ckpt",
+  "ckpts": []
+}

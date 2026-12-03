@@ -1,0 +1,8 @@
+{
+  "path": "<DATA_ROOT>/runs/crnn_ft_vn/<NEW1>/checkpoints/last.ckpt",
+  "reason": "no_scored_ckpt",
+  "val_accuracy": null,
+  "val_NED": null,
+  "epoch": null,
+  "n_scored": 0
+}

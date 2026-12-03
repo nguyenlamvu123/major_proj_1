@@ -1,0 +1,6 @@
+[
+  "[12] giai đoạn 1 (E1): <DATA_ROOT>/runs/crnn/2026-12-03_02-00-00/checkpoints/last.ckpt",
+  "[12] run=<DATA_ROOT>/runs/crnn_ft_vn/<NEW1>",
+  "[12] dữ liệu: train/vn + val/vn từ <DATA_ROOT>/lmdb_vn -> <DATA_ROOT>/lmdb_ft_vn",
+  "[12] epochs=100  batch=64  workers=2  lr=theo config"
+]

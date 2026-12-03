@@ -1,0 +1,7 @@
+{
+  "kind": "pick_ckpt",
+  "desc": "pick-ckpt: không có checkpoint mang điểm -> dùng last.ckpt",
+  "ckpts": [
+    "last.ckpt"
+  ]
+}

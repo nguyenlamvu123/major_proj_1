@@ -1,0 +1,7 @@
+[
+  "-m trademark_ocr.finetune_vn prepare --lmdb-vn <DATA_ROOT>/lmdb_vn --out <DATA_ROOT>/lmdb_ft_vn",
+  "<REPO>/third_party/parseq/train.py --config-dir <REPO>/configs/hydra --config-name tm_crnn_ft_vn trainer.accelerator=cpu trainer.devices=1 trainer.max_epochs=100 model.batch_size=64 data.num_workers=2 model.init_from=\"<DATA_ROOT>/runs/crnn/2026-12-03_02-00-00/checkpoints/last.ckpt\" data.root_dir=\"<DATA_ROOT>/lmdb_ft_vn\" hydra.run.dir=\"<DATA_ROOT>/runs/crnn_ft_vn/<NEW1>\"",
+  "-m trademark_ocr.finetune_vn pick-ckpt <DATA_ROOT>/runs/crnn_ft_vn/<NEW1> --json-out <DATA_ROOT>/runs/crnn_ft_vn/<NEW1>/pick_ckpt.json",
+  "-m trademark_ocr.evaluate --ckpt <DATA_ROOT>/runs/crnn_ft_vn/<NEW1>/checkpoints/last.ckpt --subset test_us --out <DATA_ROOT>/runs/crnn_ft_vn/<NEW1>/eval_best_test_us.csv --data-root <DATA_ROOT> --device cpu --batch-size 16 --num-workers 0",
+  "-m trademark_ocr.evaluate --ckpt <DATA_ROOT>/runs/crnn_ft_vn/<NEW1>/checkpoints/last.ckpt --subset test_vn --out <DATA_ROOT>/runs/crnn_ft_vn/<NEW1>/eval_best_test_vn.csv --data-root <DATA_ROOT> --device cpu --batch-size 16 --num-workers 0"
+]

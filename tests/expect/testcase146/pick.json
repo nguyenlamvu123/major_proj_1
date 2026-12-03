@@ -1,0 +1,8 @@
+{
+  "path": "<WORK>/run/checkpoints/last.ckpt",
+  "reason": "no_scored_ckpt",
+  "val_accuracy": null,
+  "val_NED": null,
+  "epoch": null,
+  "n_scored": 0
+}

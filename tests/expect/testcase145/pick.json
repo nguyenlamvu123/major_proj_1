@@ -1,0 +1,8 @@
+{
+  "path": "<WORK>/run/checkpoints/epoch=4-step=80-val_accuracy=60.0000-val_NED=85.0000.ckpt",
+  "reason": "best_val_accuracy",
+  "val_accuracy": 60.0,
+  "val_NED": 85.0,
+  "epoch": 4,
+  "n_scored": 3
+}

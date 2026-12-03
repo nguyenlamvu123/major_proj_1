@@ -1,0 +1,4 @@
+Mục đích: run hỏng (train chết trước epoch đầu) không được chấm.
+Đầu vào: thư mục checkpoints rỗng.
+Kỳ vọng: exit 1 "không có checkpoint", không in đường dẫn; pick.json vẫn ghi lý do no_ckpt.
+Vì sao quan trọng: in đường dẫn rỗng sẽ làm evaluate lỗi khó hiểu ở bước sau.

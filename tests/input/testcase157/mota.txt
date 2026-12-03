@@ -1,0 +1,4 @@
+Mục đích: kiểm tra đường dẫn và E1 trên máy thật trước khi chạy dài.
+Đầu vào: đủ dữ liệu như testcase149; cờ --dry-run.
+Kỳ vọng: in đủ kế hoạch (E1, run, dữ liệu, epoch/batch/lr) rồi thoát 0; không gọi python, không tạo run hay lmdb_ft_vn.
+Vì sao quan trọng: máy bên kia đang train E1/B; dry-run cho phép soát lệnh mà không chiếm CPU.

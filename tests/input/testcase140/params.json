@@ -1,0 +1,12 @@
+{
+  "kind": "ft_prepare",
+  "desc": "prepare: thiếu nguồn val/vn thì dừng, không tạo gì",
+  "src": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+Mục đích: quy tắc phá hoà của chính sách chọn checkpoint.
+Đầu vào: ba checkpoint cùng val_accuracy 60; hai cái cùng val_NED 85 ở epoch 4 và 6.
+Kỳ vọng: chọn epoch 4 (val_NED cao, rồi epoch sớm hơn).
+Vì sao quan trọng: cùng điểm thì checkpoint sớm hơn ít khớp quá 1.000 mẫu train hơn; quy tắc cố định để chạy lại ra cùng kết quả.

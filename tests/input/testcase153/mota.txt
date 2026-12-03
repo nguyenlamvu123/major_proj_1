@@ -1,0 +1,4 @@
+Mục đích: --init trỏ run dir cũng phải là run đã xong.
+Đầu vào: --init <run E1> có last.ckpt nhưng chưa có DONE.
+Kỳ vọng: exit 1 "chưa có DONE"; không train.
+Vì sao quan trọng: như testcase151, áp dụng cả khi người chạy chỉ định run bằng tay.

@@ -1,0 +1,4 @@
+Mục đích: chạy lại prepare sau khi dữ liệu 1b đổi phải ra bản mới, không hỏng nguồn.
+Đầu vào: đích có val/vn/data.mdb cũ (file rác) và train/vn/data.mdb là symlink trỏ về nguồn.
+Kỳ vọng: cả hai thành bản chép thật đúng nhãn nguồn; nguồn lmdb_vn giữ nguyên nhãn.
+Vì sao quan trọng: ghi qua symlink sẽ ghi đè chính LMDB nguồn của nhánh B.

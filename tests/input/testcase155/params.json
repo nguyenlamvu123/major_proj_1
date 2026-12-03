@@ -1,0 +1,37 @@
+{
+  "kind": "ft_sh",
+  "state": {
+    "runs": [
+      {
+        "model": "crnn",
+        "ts": "2026-12-03_02-00-00",
+        "ckpt_age": 10,
+        "done": true,
+        "files": {
+          "status.log": "x\n"
+        }
+      }
+    ]
+  },
+  "vn": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  },
+  "tests": [
+    "test_us",
+    "test_vn"
+  ],
+  "train": {
+    "ckpts": [],
+    "rc": 1
+  },
+  "desc": "script 12: train lỗi -> exit 1, không DONE, không chấm"
+}

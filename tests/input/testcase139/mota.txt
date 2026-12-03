@@ -1,0 +1,4 @@
+Mục đích: dựng thư mục dữ liệu riêng cho nhánh C (fine-tune 2 giai đoạn): train = 1.000 VN, val = 500 VN, KHÔNG có val US.
+Đầu vào: lmdb_vn/train/vn (4 nhãn, 1 nhãn dài hơn 25 ký tự) và lmdb_vn/val/vn (2 nhãn, 1 nhãn dài).
+Kỳ vọng: lmdb_ft_vn/train/vn và val/vn là bản chép đúng từng nhãn; layout_ft.json ghi n, usable, too_long cho mỗi tập.
+Vì sao quan trọng: parseq lấy MỌI data.mdb dưới <root>/val làm val; dùng thẳng lmdb_vn thì val lẫn US và chọn checkpoint sai tiêu chí.

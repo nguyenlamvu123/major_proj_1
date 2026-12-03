@@ -1,0 +1,8 @@
+{
+  "path": "<DATA_ROOT>/runs/crnn_ft_vn/<NEW1>/checkpoints/epoch=7-step=128-val_accuracy=55.5000-val_NED=80.0000.ckpt",
+  "reason": "best_val_accuracy",
+  "val_accuracy": 55.5,
+  "val_NED": 80.0,
+  "epoch": 7,
+  "n_scored": 3
+}

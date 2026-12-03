@@ -1,0 +1,4 @@
+Mục đích: dữ liệu 1b chưa có val VN thì không chạy.
+Đầu vào: chỉ có lmdb_vn/train/vn.
+Kỳ vọng: exit 1 nêu đường dẫn val/vn/data.mdb; không gọi python.
+Vì sao quan trọng: nhánh C chọn checkpoint bằng val VN; thiếu nó thì kết quả không theo thiết kế.
