@@ -48,7 +48,14 @@ kind = "vn_split" vn_train split trên <WORK>/data/raw/vn_pool.csv (params["pool
 kind = "vn_layout" vn_train layout trên <WORK>/data có sẵn params["files"] (file thật) và
                   params["links"] ({đường dẫn: đích symlink}); params["args"] -> tree.json (mỗi
                   file dưới lmdb_vn: "file" hoặc "-> đích"), error.json
-kind = "config_diff" các khoá khác nhau giữa configs/hydra/<params["a"]>.yaml và <params["b"]>.yaml
+kind = "doc_sh"   chạy khối ```bash thứ params["block"] dưới tiêu đề params["heading"] của
+                  params["doc"] bằng bash, cwd = <WORK>, python3 giả ghi lệnh; dữ liệu ở
+                  <WORK>/<params["data_dir"] (mặc định data)> dựng từ params["state"] +
+                  params["ckpts"] ([model, ts, tuổi_giây của last.ckpt]); params["env"].
+                  -> calls.json, resolved.json (mỗi lần gọi evaluate: ckpt và
+                     evaluate.lmdb_dir(--data-root, --subset) có tồn tại không), exit.json,
+                     stderr.json, forbidden.json
+kind = "config_diff"các khoá khác nhau giữa configs/hydra/<params["a"]>.yaml và <params["b"]>.yaml
                   (khoá phẳng a.b.c) -> diff.json {khoá: [giá trị a, giá trị b]}
 
 MỌI lệnh bash chạy với REPORTS_DIR=<WORK>/reports: 06_eval.sh chuyển báo cáo cũ vào archive,
@@ -340,9 +347,79 @@ def run_case(name: str) -> Path:
         dump(out / "diff.json", {k: [a.get(k), b.get(k)] for k in sorted(set(a) | set(b))
                                  if a.get(k) != b.get(k)})
 
+    elif kind == "doc_sh":
+        run_doc_block(params, out)
+
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
     return out
+
+
+def doc_block(doc: Path, heading: str, index: int) -> str:
+    """Khối ```bash thứ ``index`` (0 = đầu tiên) nằm dưới tiêu đề bắt đầu bằng ``heading``,
+    trước tiêu đề cùng cấp hoặc cao hơn kế tiếp."""
+    text = doc.read_text(encoding="utf-8")
+    level = len(heading) - len(heading.lstrip("#"))
+    start = next(i for i, l in enumerate(text.splitlines()) if l.startswith(heading))
+    section, in_fence = [], False
+    for line in text.splitlines()[start + 1:]:
+        if line.startswith("```"):
+            in_fence = not in_fence
+        # "# comment" trong khối bash không phải tiêu đề markdown
+        if not in_fence and re.match(rf"^#{{1,{level}}} ", line):
+            break
+        section.append(line)
+    blocks = re.findall(r"```bash\n(.*?)```", "\n".join(section) + "\n", re.S)
+    return blocks[index]
+
+
+def run_doc_block(params: dict, out: Path) -> None:
+    """Chạy một khối lệnh trong docs như người dùng dán vào terminal (cwd = <WORK>), python3 giả
+    ghi lệnh; rồi đối chiếu --data-root/--subset của mỗi lần gọi evaluate với
+    evaluate.lmdb_dir() — đúng hàm evaluate.py dùng — xem có trỏ tới LMDB đang có không."""
+    from trademark_ocr.evaluate import build_parser as eval_parser
+    from trademark_ocr.evaluate import lmdb_dir
+
+    work = out / "work"
+    work.mkdir(parents=True)
+    data_root = work / params.get("data_dir", "data")
+    state = params.get("state", {})
+    build_state(state, data_root, work / "venv")
+    for model, ts, age in params.get("ckpts", []):
+        touch_age(data_root / "runs" / model / ts / "checkpoints" / "last.ckpt", age, "ckpt")
+    bin_dir = make_stubs(out, state)
+    calls = out / "python_calls.jsonl"
+    rec = bin_dir / "python3"
+    rec.write_text(f'#!/bin/sh\nexec "{sys.executable}" -c \'import json,sys; '
+                   f'open(sys.argv[1], "a").write(json.dumps(sys.argv[2:]) + "\\n")\' "{calls}" "$@"\n',
+                   encoding="utf-8")
+    rec.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in ("DATA_ROOT", "PYTHON")}
+    env["PATH"] = f"{bin_dir}:{env.get('PATH', '/usr/bin:/bin')}"
+    env.update({k: v.replace("<WORK>", str(work)) for k, v in params.get("env", {}).items()})
+    block = doc_block(REPO / params["doc"], params["heading"], params.get("block", 0))
+    proc = subprocess.run(["bash", "-c", block], cwd=work, env=env, capture_output=True,
+                          text=True, timeout=30)
+    mapping = {str(work): "<WORK>"}
+    rows = [json.loads(l) for l in calls.read_text(encoding="utf-8").splitlines()] \
+        if calls.exists() else []
+    resolved = []
+    for argv in rows:
+        if argv[:2] != ["-m", "trademark_ocr.evaluate"]:
+            continue
+        a = eval_parser().parse_args(argv[2:])
+        lmdb = work / lmdb_dir(a.data_root, a.subset)     # đường dẫn tương đối tính từ cwd
+        resolved.append({"subset": a.subset, "out": a.out,
+                         "ckpt": normalize(str(work / a.ckpt) if a.ckpt else "", mapping),
+                         "ckpt_exists": bool(a.ckpt) and (work / a.ckpt).is_file(),
+                         "lmdb_dir": normalize(str(lmdb), mapping), "lmdb_exists": lmdb.is_dir()})
+    dump(out / "calls.json", [[normalize(x, mapping) for x in r] for r in rows])
+    dump(out / "resolved.json", resolved)
+    dump(out / "exit.json", {"code": proc.returncode})
+    dump(out / "stderr.json", [normalize(l, mapping) for l in proc.stderr.splitlines()])
+    forbidden = out / "forbidden.txt"
+    dump(out / "forbidden.json", forbidden.read_text(encoding="utf-8").splitlines()
+         if forbidden.exists() else [])
 
 
 def write_events(run_dir: Path, ev: dict) -> None:

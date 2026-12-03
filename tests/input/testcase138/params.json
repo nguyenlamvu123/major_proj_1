@@ -1,0 +1,13 @@
+{
+  "kind": "doc_sh",
+  "doc": "docs/p3_train_vn.md",
+  "heading": "### 8.",
+  "block": 1,
+  "desc": "[A4] chưa có run crnn_mix: báo rõ, không gọi evaluate với --ckpt rỗng",
+  "state": {
+    "files": {
+      "lmdb/test/test_us/data.mdb": 0,
+      "lmdb/test/test_vn/data.mdb": 0
+    }
+  }
+}
