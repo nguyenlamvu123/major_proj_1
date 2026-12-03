@@ -8,7 +8,9 @@ MỤC ĐÍCH
     Đủ 4 LMDB nguồn; --repeat 2.
 
 KỲ VỌNG
-    mix/us -> lmdb/train/trademark, mix/vn_1, mix/vn_2 -> train/vn, val/us -> lmdb/val; link tương đối; layout.json ghi lại.
+    mix/us -> lmdb/train/trademark, val/us -> lmdb/val (symlink tương đối);
+    mix/vn_1, mix/vn_2 là BẢN CHÉP của train/vn (repeat > 1: python-lmdb không mở trùng environment
+    trong một tiến trình, nên không thể symlink hai lần tới cùng data.mdb); layout.json ghi lại.
 
 VÌ SAO QUAN TRỌNG
     Đặt VN thẳng vào lmdb/train/trademark sẽ làm mọi config cũ (crnn_ft, parseq_ft…) train lẫn dữ liệu VN.

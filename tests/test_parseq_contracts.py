@@ -35,9 +35,14 @@ def test_config_model_and_data_blocks_agree(name):
     # hai bẫy tiếng Việt (DESIGN §4.2) phải tắt ở MỌI config, không chỉ tm_crnn
     assert cfg.data.normalize_unicode is False
     assert cfg.data.remove_whitespace is False
-    # layout LMDB do build_lmdb sinh ra
-    assert str(cfg.data.root_dir).endswith("/lmdb")
-    assert build_lmdb.lmdb_path("R", "train", cfg.data.train_dir).as_posix() == "R/lmdb/train/trademark"
+    # layout LMDB do build_lmdb sinh ra: root chuẩn là .../lmdb; hai config VN dùng root riêng
+    # .../lmdb_vn (nhánh 19) để không đổi dữ liệu train của các model cũ.
+    root = str(cfg.data.root_dir)
+    assert root.endswith(("/lmdb", "/lmdb_vn")), root
+    if root.endswith("/lmdb_vn"):
+        assert cfg.data.train_dir in {"vn", "mix"}, cfg.data.train_dir
+    else:
+        assert build_lmdb.lmdb_path("R", "train", cfg.data.train_dir).as_posix() == "R/lmdb/train/trademark"
 
 
 def _one_label_lmdb(tmp_path, label):

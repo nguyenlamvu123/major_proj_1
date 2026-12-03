@@ -1,6 +1,6 @@
 {
   "kind": "vn_layout",
-  "desc": "Dựng lmdb_vn: train/mix = US + VN lặp 2 lần, val = US + VN, bằng symlink tương đối",
+  "desc": "Dựng lmdb_vn: train/mix = US (symlink) + VN lặp 2 lần (chép file), val = US + VN",
   "files": [
     "lmdb/train/trademark/data.mdb",
     "lmdb/val/data.mdb",
