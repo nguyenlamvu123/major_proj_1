@@ -1,0 +1,9 @@
+[
+  "[10] run=<DATA_ROOT>/runs/crnn/<NEW1>",
+  "[10] log=<DATA_ROOT>/logs/crnn_scratch50_<STAMP>.log",
+  "[10] data=<WORK>/lmdb  epochs=50  batch=64  workers=4",
+  "[10] script pid=<PID>",
+  "[10] ===== attempt 1/5 (<DATE>) =====",
+  "[10] pid=<PID>",
+  "[A3] nhận tín hiệu dừng: đã dừng train pid <PID>, không thử lại; chạy lại script để train tiếp run này"
+]

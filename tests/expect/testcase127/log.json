@@ -1,0 +1,15 @@
+[
+  "[10] run=<DATA_ROOT>/runs/crnn/<NEW1>",
+  "[10] log=<DATA_ROOT>/logs/crnn_scratch50_<STAMP>.log",
+  "[10] data=<WORK>/lmdb  epochs=50  batch=64  workers=4",
+  "[10] script pid=<PID>",
+  "[10] ===== attempt 1/2 (<DATE>) =====",
+  "[10] pid=<PID>",
+  "[10] attempt 1 kết thúc rc=1 lúc <DATE>",
+  "[A1] attempt 1 lỗi rc=1: thử lại sau 0 giây, train tiếp từ last.ckpt",
+  "[10] ===== attempt 2/2 (<DATE>) =====",
+  "[10] resume từ <DATA_ROOT>/runs/crnn/<NEW1>/checkpoints/last.ckpt",
+  "[10] pid=<PID>",
+  "[10] attempt 2 kết thúc rc=1 lúc <DATE>",
+  "[10] THẤT BẠI sau 2 lần; xem <DATA_ROOT>/logs/crnn_scratch50_<STAMP>.log"
+]

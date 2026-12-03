@@ -1,0 +1,13 @@
+[
+  "[A2] tiếp run dang dở <DATA_ROOT>/runs/crnn/2026-12-02_01-00-00 từ last.ckpt",
+  "[10] run=<DATA_ROOT>/runs/crnn/2026-12-02_01-00-00",
+  "[10] log=<DATA_ROOT>/logs/crnn_scratch50_<STAMP>.log",
+  "[10] data=<WORK>/lmdb  epochs=50  batch=64  workers=4",
+  "[10] script pid=<PID>",
+  "[10] ===== attempt 1/5 (<DATE>) =====",
+  "[10] resume từ <DATA_ROOT>/runs/crnn/2026-12-02_01-00-00/checkpoints/last.ckpt",
+  "[10] pid=<PID>",
+  "[10] attempt 1 kết thúc rc=0 lúc <DATE>",
+  "[10] train xong 50 epoch: <DATA_ROOT>/runs/crnn/2026-12-02_01-00-00",
+  "[10] hoàn tất: <DATA_ROOT>/runs/crnn/2026-12-02_01-00-00"
+]

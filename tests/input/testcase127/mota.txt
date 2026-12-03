@@ -1,0 +1,4 @@
+Mục đích: giới hạn số lần thử lại của A1.
+Đầu vào: --attempts 2; train.py giả lần nào cũng ghi ckpt rồi thoát 1.
+Kỳ vọng: đúng 2 lần gọi; chỉ một dòng [A1] (không hứa thử lại sau lần cuối); dòng THẤT BẠI; không có DONE; exit 1.
+Vì sao quan trọng: lỗi lặp lại (cấu hình sai, OOM chắc chắn) không được chạy vô hạn hay đánh dấu DONE giả.

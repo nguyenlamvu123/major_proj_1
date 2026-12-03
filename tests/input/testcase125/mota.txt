@@ -1,0 +1,4 @@
+Mục đích: kiểm lỗi A1 — `wait` chạy dưới `set -e` làm script thoát ngay khi train crash, vòng thử lại không bao giờ chạy.
+Đầu vào: train.py giả lần 1 ghi last.ckpt rồi thoát 1 (crash giữa chừng), lần 2 chạy xong.
+Kỳ vọng: gọi lần 2 có ckpt_path=<run>/checkpoints/last.ckpt cùng hydra.run.dir; một dòng [A1]; DONE; exit 0.
+Vì sao quan trọng: run 50 epoch (~24 giờ CPU) mà crash một lần là mất cả đêm nếu không tự thử lại.

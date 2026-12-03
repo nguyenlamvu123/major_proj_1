@@ -1,0 +1,10 @@
+{
+  "<NEW1>": {
+    "files": [
+      "main.pid",
+      "status.log"
+    ],
+    "status_head": "===== <DATE> =====",
+    "status_marks": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "kind": "scratch_sh",
+  "desc": "[A1] crash khi chưa có checkpoint: thử lại từ đầu trong cùng run",
+  "state": {
+    "files": {
+      "../lmdb/train/trademark/data.mdb": 0,
+      "../lmdb/val/data.mdb": 0
+    }
+  },
+  "fake": {
+    "fail": [
+      1
+    ]
+  }
+}

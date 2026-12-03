@@ -1,0 +1,21 @@
+{
+  "kind": "scratch_sh",
+  "desc": "[A2] chạy lại script: tiếp run dang dở mới nhất từ last.ckpt",
+  "state": {
+    "files": {
+      "../lmdb/train/trademark/data.mdb": 0,
+      "../lmdb/val/data.mdb": 0
+    },
+    "runs": [
+      {
+        "model": "crnn",
+        "ts": "2026-12-02_01-00-00",
+        "ckpt_age": 100,
+        "files": {
+          "status.log": "# snapshot cũ\n",
+          "main.pid": "1\n"
+        }
+      }
+    ]
+  }
+}

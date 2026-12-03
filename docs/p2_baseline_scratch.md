@@ -105,7 +105,8 @@ DATA_ROOT="$ROOT" bash scripts/10_train_scratch_50ep.sh \
   --epochs 50 --batch-size 64 --num-workers 2
 ```
 
-- **Auto-resume:** nếu crash, lần sau tự nạp `checkpoints/last.ckpt` (khôi phục optimizer/scheduler/epoch), tối đa 5 lần.
+- **Tự thử lại khi train crash:** script thử lại trong cùng run, nạp `checkpoints/last.ckpt` nếu đã có (khôi phục optimizer/scheduler/epoch), tối đa `--attempts` lần (mặc định 5), nghỉ `--retry-sleep` giây (mặc định 60) giữa hai lần. Mỗi lần thử lại in một dòng `[A1]`.
+- **Chạy lại sau khi script bị dừng hẳn** (mất điện, đóng terminal, `kill`): chạy lại đúng lệnh cũ. Script tự tiếp run mới nhất do nó tạo nếu run đó chưa có `DONE` (in dòng `[A2]`). Muốn bắt đầu lại từ đầu, ví dụ khi đổi epoch hay batch, thì thêm `--fresh`. Nếu run đó vẫn đang chạy thì script từ chối và thoát 1.
 - **Thời gian (máy 4 nhân/8 luồng, CPU):** đo thực tế epoch 0 mất ~28 phút (801 batch + val 2.846 ảnh), nên 50 epoch ước khoảng **22–24 giờ**. Checkpoint top-3 + `last` ~130 MB mỗi file.
 - **Snapshot 3 giờ/lần:** `$RUN/status.log` ghi process còn sống, checkpoint gần nhất, RAM/CPU, dung lượng đĩa và 8 dòng log cuối.
 - **Khi xong:** ghi `DONE`; tự chấm `test_us` + `test_vn` ra `$RUN/eval_*.csv` (không đụng `reports/`).
@@ -116,7 +117,8 @@ DATA_ROOT="$ROOT" bash scripts/10_train_scratch_50ep.sh \
     --data-root "$ROOT" --lmdb "$LMDB" --epochs 50 --batch-size 64 --num-workers 2 \
     >> "$ROOT/logs/nohup_scratch50.log" 2>&1 < /dev/null &
   ```
-- **Dừng:** `kill <pid>` (pid in trong log), hoặc `pkill -f 10_train_scratch_50ep`.
+- **Dừng:** `kill <pid script>` (pid in ở dòng `[10] script pid=`), hoặc `pkill -f 10_train_scratch_50ep`. Script dừng luôn `train.py` rồi thoát với mã 143, không thử lại (in dòng `[A3]`). **Đừng kill riêng pid `train.py`** (dòng `[10] pid=`): script coi đó là crash và tự thử lại.
+- **Đang có run 50 epoch chạy bằng bản script cũ** thì đừng `git pull`/`checkout` nhánh này vào đúng thư mục đó cho tới khi run xong: bash đọc script dần trong lúc chạy, sửa file giữa chừng có thể làm script chạy sai. Bản cũ không tự thử lại; nếu nó chết, chạy bản mới là tiếp được run đó từ `last.ckpt`.
 
 ## Bước tiếp theo
 
