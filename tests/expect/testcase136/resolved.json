@@ -1,0 +1,18 @@
+[
+  {
+    "subset": "test_us",
+    "out": "reports/crnn_mix_us.csv",
+    "ckpt": "<WORK>/ổ ngoài/data/runs/crnn_mix/2026-12-03_01-00-00/checkpoints/last.ckpt",
+    "ckpt_exists": true,
+    "lmdb_dir": "<WORK>/ổ ngoài/data/lmdb/test/test_us",
+    "lmdb_exists": true
+  },
+  {
+    "subset": "test_vn",
+    "out": "reports/crnn_mix_vn.csv",
+    "ckpt": "<WORK>/ổ ngoài/data/runs/crnn_mix/2026-12-03_01-00-00/checkpoints/last.ckpt",
+    "ckpt_exists": true,
+    "lmdb_dir": "<WORK>/ổ ngoài/data/lmdb/test/test_vn",
+    "lmdb_exists": true
+  }
+]
