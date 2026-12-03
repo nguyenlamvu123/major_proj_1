@@ -1,0 +1,4 @@
+Mục đích: chọn đúng checkpoint E2 khi có nhiều run.
+Đầu vào: hai run crnn_mix (01/12 cũ, 03/12 mới) và một run crnn (E1) mới hơn cả hai.
+Kỳ vọng: --ckpt là run crnn_mix 03/12; không bao giờ lấy checkpoint của crnn.
+Vì sao quan trọng: chấm nhầm checkpoint E1 thay cho E2 sẽ làm bảng so sánh E1/E2 vô nghĩa.

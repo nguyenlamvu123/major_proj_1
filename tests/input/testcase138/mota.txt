@@ -1,0 +1,4 @@
+Mục đích: khối lệnh chấm E2 khi chưa train xong.
+Đầu vào: không có data/runs/crnn_mix; LMDB test có sẵn.
+Kỳ vọng: không gọi evaluate; stderr một dòng nói rõ thiếu checkpoint; exit 0 (khối lệnh dán vào terminal không được tự đóng terminal bằng exit).
+Vì sao quan trọng: bản cũ gọi evaluate với --ckpt rỗng và báo lỗi khó hiểu.

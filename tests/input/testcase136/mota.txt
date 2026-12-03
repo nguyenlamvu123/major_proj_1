@@ -1,0 +1,4 @@
+Mục đích: khối lệnh chấm E2 chịu được đường dẫn có dấu cách (ổ ngoài, Google Drive "My Drive").
+Đầu vào: DATA_ROOT="<WORK>/ổ ngoài/data"; một run crnn_mix; LMDB test có sẵn.
+Kỳ vọng: --ckpt và --data-root là một đối số nguyên vẹn, trỏ tới file/thư mục có thật.
+Vì sao quan trọng: nhánh này đã nhiều lần sửa lỗi bọc nháy đường dẫn có dấu cách.

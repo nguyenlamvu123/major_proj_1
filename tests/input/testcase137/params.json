@@ -1,0 +1,30 @@
+{
+  "kind": "doc_sh",
+  "doc": "docs/p3_train_vn.md",
+  "heading": "### 8.",
+  "block": 1,
+  "desc": "[A4] nhiều run: lấy last.ckpt mới nhất của crnn_mix, bỏ qua crnn",
+  "state": {
+    "files": {
+      "lmdb/test/test_us/data.mdb": 0,
+      "lmdb/test/test_vn/data.mdb": 0
+    }
+  },
+  "ckpts": [
+    [
+      "crnn_mix",
+      "2026-12-01_01-00-00",
+      86400
+    ],
+    [
+      "crnn_mix",
+      "2026-12-03_01-00-00",
+      60
+    ],
+    [
+      "crnn",
+      "2026-12-03_05-00-00",
+      10
+    ]
+  ]
+}

@@ -1,0 +1,4 @@
+Mục đích: kiểm lỗi A4 — lệnh chấm E2 ở docs/p3 bước 8 dùng $DATA_ROOT mà không đặt giá trị.
+Đầu vào: chạy khối lệnh chấm từ thư mục repo giả, không có biến DATA_ROOT; có data/runs/crnn_mix/<ts>/checkpoints/last.ckpt và data/lmdb/test/{test_us,test_vn}.
+Kỳ vọng: hai lần gọi evaluate với --ckpt trỏ đúng checkpoint, --data-root data; evaluate.lmdb_dir() ra data/lmdb/test/<tập> có thật.
+Vì sao quan trọng: bản cũ tìm checkpoint ở /runs/crnn_mix và gọi evaluate với --ckpt rỗng.

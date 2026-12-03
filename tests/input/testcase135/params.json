@@ -1,0 +1,23 @@
+{
+  "kind": "doc_sh",
+  "doc": "docs/p3_train_vn.md",
+  "heading": "### 8.",
+  "block": 1,
+  "desc": "[A4] DATA_ROOT tuyệt đối: --data-root là cha của lmdb/, không phải lmdb/",
+  "state": {
+    "files": {
+      "lmdb/test/test_us/data.mdb": 0,
+      "lmdb/test/test_vn/data.mdb": 0
+    }
+  },
+  "ckpts": [
+    [
+      "crnn_mix",
+      "2026-12-03_01-00-00",
+      100
+    ]
+  ],
+  "env": {
+    "DATA_ROOT": "<WORK>/data"
+  }
+}

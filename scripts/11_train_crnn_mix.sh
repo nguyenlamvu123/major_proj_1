@@ -15,8 +15,9 @@
 # (xem docs/p3_train_vn.md bước 1–4). Không trộn 1.000 mẫu từ test vào train: thiết kế
 # của nhánh 19 crawl pool riêng để test VN 2.000 mẫu vẫn sạch.
 #
-# Chấm: sau khi train, dùng evaluate.py với --data-root "$DATA_ROOT/lmdb_vn" cho test_us,
-# và --data-root "$DATA_ROOT/lmdb" (hoặc lmdb_vn nếu có test) cho test_vn; xem docs.
+# Chấm: sau khi train, chấm test_us và test_vn bằng evaluate.py với --data-root "$DATA_ROOT"
+# (thư mục CHA của lmdb/: evaluate.py tự nối lmdb/test/<tập>; lmdb_vn không chứa tập test).
+# Lệnh đầy đủ ở docs/p3_train_vn.md bước 8.
 # =====================================================================
 set -euo pipefail
 

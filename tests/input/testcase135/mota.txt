@@ -1,0 +1,4 @@
+Mục đích: kiểm phần chính của A4 — bản cũ truyền --data-root "$DATA_ROOT/lmdb" nên evaluate đọc data/lmdb/lmdb/test/<tập>.
+Đầu vào: DATA_ROOT=<WORK>/data tuyệt đối, một run crnn_mix, LMDB test có sẵn.
+Kỳ vọng: --data-root <WORK>/data; lmdb_dir tính bằng chính evaluate.lmdb_dir() tồn tại cho cả test_us và test_vn.
+Vì sao quan trọng: chạy theo docs cũ thì bước chấm E2 lỗi, kết quả E2 không vào được báo cáo cuối.
