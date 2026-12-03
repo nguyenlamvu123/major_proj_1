@@ -1,0 +1,4 @@
+Mục đích: chặn hai tiến trình cùng ghi vào một run.
+Đầu vào: run dang dở có main.pid trỏ tới tiến trình còn sống mang lệnh "python train.py".
+Kỳ vọng: exit 1, stderr có "đang chạy" và gợi ý --fresh; không gọi train.py; không tạo log hay run mới; status.log không bị xoá.
+Vì sao quan trọng: lỡ chạy script lần hai khi bản đầu còn chạy sẽ làm hỏng last.ckpt của cả hai.

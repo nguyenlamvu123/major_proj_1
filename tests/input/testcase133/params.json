@@ -1,0 +1,16 @@
+{
+  "kind": "scratch_sh",
+  "desc": "[A3] SIGTERM vào script: dừng cả train.py, không thử lại",
+  "state": {
+    "files": {
+      "../lmdb/train/trademark/data.mdb": 0,
+      "../lmdb/val/data.mdb": 0
+    }
+  },
+  "fake": {
+    "hang": [
+      1
+    ]
+  },
+  "signal": "SIGTERM"
+}

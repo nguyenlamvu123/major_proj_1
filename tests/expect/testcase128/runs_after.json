@@ -1,0 +1,15 @@
+{
+  "2026-12-02_01-00-00": {
+    "files": [
+      "DONE",
+      "checkpoints/last.ckpt",
+      "main.pid",
+      "status.log"
+    ],
+    "status_head": "# snapshot cũ",
+    "status_marks": [
+      "[10] train xong 50 epoch: <DATA_ROOT>/runs/crnn/2026-12-02_01-00-00",
+      "[10] hoàn tất: <DATA_ROOT>/runs/crnn/2026-12-02_01-00-00"
+    ]
+  }
+}

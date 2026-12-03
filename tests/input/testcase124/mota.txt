@@ -1,0 +1,4 @@
+Mục đích: khoá hành vi gốc của scripts/10_train_scratch_50ep.sh khi không có sự cố.
+Đầu vào: DATA_ROOT trống, LMDB giả có train/trademark và val; train.py giả chạy xong ngay (ghi last.ckpt).
+Kỳ vọng: gọi train.py đúng một lần, không có ckpt_path; tạo run mới có DONE; exit 0; log đủ các dòng [10].
+Vì sao quan trọng: các sửa A1–A3 không được làm đổi đường chạy bình thường mà bản chạy 50 epoch đang dùng.

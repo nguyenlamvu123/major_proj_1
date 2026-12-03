@@ -1,0 +1,4 @@
+Mục đích: nhánh A1 khi crash trước epoch đầu tiên (chưa có last.ckpt).
+Đầu vào: train.py giả lần 1 thoát 1 mà không ghi checkpoint, lần 2 chạy xong.
+Kỳ vọng: lần 2 không có ckpt_path (không trỏ tới file không tồn tại), vẫn dùng cùng run dir; dòng [A1] nói rõ train lại từ đầu.
+Vì sao quan trọng: truyền ckpt_path tới file chưa có sẽ làm Lightning lỗi ngay ở mọi lần thử lại.

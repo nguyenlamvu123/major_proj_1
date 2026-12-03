@@ -1,0 +1,4 @@
+Mục đích: A2 không được nhận nhầm run của 05_train.sh / 09_full_pipeline_cpu.sh (crnn 8 epoch).
+Đầu vào: runs/crnn/<ts> có last.ckpt, không DONE, không status.log.
+Kỳ vọng: tạo run mới; run cũ giữ nguyên.
+Vì sao quan trọng: tiếp nhầm run 8 epoch của nhánh 18 sẽ làm hỏng cặp so sánh crnn / crnn_ft.

@@ -1,0 +1,4 @@
+Mục đích: kiểm lỗi A2 — mỗi lần gọi script tạo STAMP mới nên sau mất điện/đóng terminal phải train lại từ epoch 0.
+Đầu vào: runs/crnn/2026-12-02_01-00-00 do script 10 tạo (có status.log), có last.ckpt, chưa DONE; main.pid=1 (tiến trình sống nhưng không phải train.py).
+Kỳ vọng: không tạo run mới; ckpt_path và hydra.run.dir trỏ run cũ; status.log cũ được giữ (không xoá trắng); một dòng [A2].
+Vì sao quan trọng: header script hứa tự train tiếp sau sự cố; pid cũ bị tái sử dụng không được chặn resume.
