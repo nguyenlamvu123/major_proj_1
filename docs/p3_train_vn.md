@@ -134,15 +134,20 @@ bash scripts/11_train_crnn_mix.sh --data-root data --epochs 50 --batch-size 64 -
 
 - Script dùng `scripts/05_train.sh crnn` với `data.root_dir=data/lmdb_vn` và `data.train_dir=mix`; checkpoint nằm ở `runs/crnn_mix/<giờ>/`.
 - **Không** trộn 1.000 mẫu từ `test_vn` vào train: nhánh này crawl pool VN riêng để test VN 2.000 mẫu vẫn sạch (khác bản đề xuất ban đầu trong báo cáo).
-- Chấm trên đúng bộ test cũ (dữ liệu test nằm ở `data/lmdb`, không phải `lmdb_vn`):
+- Chấm trên đúng bộ test cũ. Test nằm ở `data/lmdb/test/`, không ở `lmdb_vn`. `--data-root` là thư mục **cha** của `lmdb/` (ví dụ `data`), vì `evaluate.py` tự nối thêm `lmdb/test/<tập>`; truyền `data/lmdb` sẽ thành `data/lmdb/lmdb/...`.
 
 ```bash
-CK=$(ls -dt "$DATA_ROOT/runs/crnn_mix"/*/checkpoints/last.ckpt | head -1)
-for s in test_us test_vn; do
-  python3 -m trademark_ocr.evaluate --ckpt "$CK" --subset "$s" \
-    --out "reports/crnn_mix_${s#test_}.csv" \
-    --data-root "$DATA_ROOT/lmdb" --device cpu --batch-size 16 --num-workers 0
-done
+DATA_ROOT="${DATA_ROOT:-data}"   # thư mục cha của lmdb/ và runs/
+CK=$(ls -dt "$DATA_ROOT/runs/crnn_mix"/*/checkpoints/last.ckpt 2>/dev/null | head -1)
+if [ -z "$CK" ]; then
+  echo "chưa có checkpoint crnn_mix trong $DATA_ROOT/runs/crnn_mix — chạy bước train E2 trước" >&2
+else
+  for s in test_us test_vn; do
+    python3 -m trademark_ocr.evaluate --ckpt "$CK" --subset "$s" \
+      --out "reports/crnn_mix_${s#test_}.csv" \
+      --data-root "$DATA_ROOT" --device cpu --batch-size 16 --num-workers 0
+  done
+fi
 ```
 
 - So sánh với E1 ở **cùng số epoch**: cả accuracy cấp nhãn và cấp ký tự. E2 kỳ vọng tăng mạnh VN nhưng có thể giảm US; báo cả hai cột, không chỉ cột cao hơn.
