@@ -25,10 +25,10 @@ case "$MODEL" in
   crnn)      CONFIG="tm_crnn" ;;
   trba)      CONFIG="tm_trba" ;;
   parseq)    CONFIG="tm_parseq" ;;
-  crnn_ft|trba_ft|parseq_ft|parseq_ft_vn|parseq_mix) CONFIG="tm_$MODEL" ;;
+  crnn_ft|trba_ft|parseq_ft|parseq_ft_vn|parseq_mix|crnn_ft_vn) CONFIG="tm_$MODEL" ;;
   svtr|svtrctc) CONFIG="tm_svtrctc" ;;
   tm_*)      CONFIG="$MODEL" ;;
-  *) echo "unknown model '$MODEL' (mô hình: crnn | trba | parseq | svtr | crnn_ft | trba_ft | parseq_ft | parseq_ft_vn | parseq_mix)" >&2; exit 1 ;;
+  *) echo "unknown model '$MODEL' (mô hình: crnn | trba | parseq | svtr | crnn_ft | trba_ft | parseq_ft | parseq_ft_vn | parseq_mix | crnn_ft_vn)" >&2; exit 1 ;;
 esac
 
 DATA_ROOT="${DATA_ROOT:-$REPO_ROOT/data}"
@@ -72,8 +72,9 @@ lmdb_root="$DATA_ROOT/lmdb"; train_sub=train; hint="build LMDB trước (python 
 case "$CONFIG" in
   tm_parseq_ft_vn) lmdb_root="$DATA_ROOT/lmdb_vn"; train_sub=train/vn ;;
   tm_parseq_mix)   lmdb_root="$DATA_ROOT/lmdb_vn"; train_sub=train/mix ;;
+  tm_crnn_ft_vn)   lmdb_root="$DATA_ROOT/lmdb_ft_vn"; train_sub=train/vn ;;
 esac
-[[ "$lmdb_root" == */lmdb_vn ]] && hint="dựng dữ liệu VN trước (docs/p3_train_vn.md)"
+[[ "$lmdb_root" == */lmdb_vn || "$lmdb_root" == */lmdb_ft_vn ]] && hint="dựng dữ liệu VN trước (docs/p3_train_vn.md)"
 run_dir="$DATA_ROOT/runs/${CONFIG#tm_}/<timestamp>"
 for o in ${overrides[@]+"${overrides[@]}"}; do
   case "$o" in
