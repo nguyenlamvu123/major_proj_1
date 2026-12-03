@@ -8,13 +8,20 @@
 #     --epochs 50 --batch-size 64 --num-workers 4
 #
 # Vì sao cần script này (thay vì gọi 05_train.sh một lần):
-#   - 50 epoch trên CPU chạy qua nhiều giờ; nếu crash (OOM, mất điện tạm thời, người dùng
-#     đóng terminal) thì lần chạy sau tự nạp `checkpoints/last.ckpt` và train tiếp.
+#   - 50 epoch trên CPU chạy qua nhiều giờ. Train crash (OOM, lỗi tạm) thì script tự thử lại
+#     tối đa --attempts lần trong cùng run dir, nạp `checkpoints/last.ckpt` nếu đã có.
+#   - Script bị dừng hẳn (mất điện, đóng terminal, kill) thì chạy lại đúng lệnh cũ: script tự
+#     tiếp run MỚI NHẤT do nó tạo (có status.log) nếu run đó chưa DONE. Muốn bắt đầu lại từ
+#     đầu (ví dụ đổi epoch/batch) thì thêm --fresh.
 #   - `ckpt_path` của Lightning khôi phục cả optimizer/scheduler/epoch; `hydra.run.dir` giữ
 #     nguyên thư mục run, không đẻ run rỗng.
 #   - Mỗi 3 giờ ghi một snapshot (process, epoch gần nhất, RAM/CPU, dung lượng đĩa) vào
 #     `$RUN/status.log` để người dùng/agent đọc lại khi quay về.
 #   - Khi xong: ghi DONE, chấm test US + VN bằng `trademark_ocr.evaluate` (không đụng reports/).
+#
+# Dừng: `kill <pid script>` (in ở dòng "[10] script pid=") hoặc `pkill -f 10_train_scratch_50ep`.
+# Script dừng luôn train.py rồi thoát, không thử lại; chạy lại script để train tiếp.
+# ĐỪNG kill riêng pid train.py: script coi đó là crash và tự thử lại.
 #
 # Không dùng symlink trong DATA_ROOT: ổ ngoài của máy này là vfat (không tạo được symlink).
 # Vì vậy `--lmdb` phải trỏ tới thư mục thật chứa train/ và val/ (có thể là symlink trên ext4).
@@ -30,6 +37,8 @@ BATCH=64
 WORKERS=4
 ATTEMPTS=5
 STATUS_EVERY=10800          # 3 giờ
+RETRY_SLEEP=60              # nghỉ giữa hai lần thử: để RAM/đĩa hồi lại sau OOM
+FRESH=0
 MODEL=crnn
 TAG="scratch50"
 DO_EVAL=1
@@ -43,6 +52,8 @@ while [[ $# -gt 0 ]]; do
     --num-workers)  WORKERS="$2"; shift 2 ;;
     --attempts)     ATTEMPTS="$2"; shift 2 ;;
     --status-every) STATUS_EVERY="$2"; shift 2 ;;
+    --retry-sleep)  RETRY_SLEEP="$2"; shift 2 ;;
+    --fresh)        FRESH=1; shift ;;
     --tag)          TAG="$2"; shift 2 ;;
     --no-eval)      DO_EVAL=0; shift ;;
     -*) echo "tham số lạ: $1" >&2; exit 2 ;;
@@ -58,13 +69,51 @@ if [[ ! -d "$LMDB/train/trademark" || ! -d "$LMDB/val" ]]; then
   exit 1
 fi
 
+# pid trong main.pid còn sống VÀ đúng là train.py: pid của run đã chết có thể bị hệ điều hành
+# cấp lại cho tiến trình khác, chỉ kiểm `kill -0` sẽ chặn resume oan.
+train_alive() {
+  local pid="$1"
+  [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null \
+    && ps -o args= -p "$pid" 2>/dev/null | grep -q "train.py"
+}
+
+# Run cần tiếp: chỉ xét run MỚI NHẤT do script này tạo (đánh dấu bằng status.log, run của
+# 05_train.sh/09 không có file này). Run đó đã DONE thì mở run mới, không lục lại run dở
+# cũ hơn — run dở đã bị thay bằng run sau thì người dùng không còn muốn nó.
+RUN=""
+if [[ $FRESH -eq 0 ]]; then
+  shopt -s nullglob
+  cand=("$DATA_ROOT/runs/$MODEL"/*/)
+  shopt -u nullglob
+  for ((i=${#cand[@]}-1; i>=0; i--)); do       # tên run là timestamp: cuối danh sách = mới nhất
+    d="${cand[i]%/}"
+    [[ -f "$d/status.log" ]] || continue
+    [[ -f "$d/DONE" ]] || RUN="$d"
+    break
+  done
+fi
+if [[ -n "$RUN" ]]; then
+  old_pid="$(cat "$RUN/main.pid" 2>/dev/null || true)"
+  if train_alive "$old_pid"; then
+    echo "[10] run $RUN đang chạy (pid $old_pid) — dừng nó trước, hoặc thêm --fresh để mở run mới" >&2
+    exit 1
+  fi
+  if [[ -f "$RUN/checkpoints/last.ckpt" ]]; then
+    echo "[A2] tiếp run dang dở $RUN từ last.ckpt"
+  else
+    echo "[A2] tiếp run dang dở $RUN (chưa có last.ckpt nên train lại từ đầu trong cùng run)"
+  fi
+fi
+
 STAMP="$(date +%Y-%m-%d_%H-%M-%S)"
-RUN="$DATA_ROOT/runs/$MODEL/$STAMP"
+RESUMED=1
+if [[ -z "$RUN" ]]; then RUN="$DATA_ROOT/runs/$MODEL/$STAMP"; RESUMED=0; fi
 LOG_DIR="$DATA_ROOT/logs"
 mkdir -p "$RUN" "$LOG_DIR"
 LOG="$LOG_DIR/${MODEL}_${TAG}_${STAMP}.log"
 STATUS="$RUN/status.log"
-: > "$STATUS"
+# Run tiếp thì giữ status.log cũ (lịch sử snapshot của các lần trước), chỉ run mới mới tạo trắng.
+[[ $RESUMED -eq 1 ]] || : > "$STATUS"
 
 snapshot() {
   local pid="${MAIN_PID:-}"
@@ -73,7 +122,7 @@ snapshot() {
     echo "===== $(date '+%Y-%m-%d %H:%M:%S %Z') ====="
     if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
       echo "process: alive (pid $pid, $(ps -o etime= -p "$pid" | tr -d ' ') elapsed)"
-      ps -o pid,etime,%cpu,rss,cmd -p "$pid" | tail -1
+      ps -o pid,etime,%cpu,rss,cmd -p "$pid" | tail -1 || true
     else
       echo "process: not running"
     fi
@@ -89,18 +138,39 @@ snapshot() {
 }
 
 monitor() {
+  # sleep chạy nền + wait để TERM từ script cha cắt ngay giấc ngủ 3 giờ, không để sleep mồ côi.
+  local sleep_pid=""
+  trap 'kill "$sleep_pid" 2>/dev/null; exit 0' TERM
   while true; do
     snapshot
-    sleep "$STATUS_EVERY"
+    sleep "$STATUS_EVERY" & sleep_pid=$!
+    wait "$sleep_pid"
   done
 }
-monitor &
+# Monitor chỉ ghi vào status.log: tách khỏi stdout/stderr để không giữ pipe/terminal của người gọi.
+monitor </dev/null >/dev/null 2>&1 &
 MON_PID=$!
-trap 'kill "$MON_PID" 2>/dev/null || true' EXIT
+
+MAIN_PID=""
+STOP_RC=0
+# Dừng theo yêu cầu (kill/pkill script, Ctrl-C): dừng luôn train.py chạy nền; vòng lặp thấy
+# STOP_RC thì thoát chứ không coi là crash để thử lại.
+on_stop() {
+  STOP_RC="$1"
+  if [[ -n "$MAIN_PID" ]]; then kill -TERM "$MAIN_PID" 2>/dev/null || true; fi
+}
+trap 'on_stop 143' TERM
+trap 'on_stop 130' INT
+cleanup() {
+  kill "$MON_PID" 2>/dev/null || true
+  if [[ -n "$MAIN_PID" ]] && kill -0 "$MAIN_PID" 2>/dev/null; then kill -TERM "$MAIN_PID" 2>/dev/null || true; fi
+}
+trap cleanup EXIT
 
 echo "[10] run=$RUN"
 echo "[10] log=$LOG"
 echo "[10] data=$LMDB  epochs=$EPOCHS  batch=$BATCH  workers=$WORKERS"
+echo "[10] script pid=$$"
 snapshot
 
 ok=0
@@ -119,17 +189,37 @@ for ((attempt=1; attempt<=ATTEMPTS; attempt++)); do
     cmd+=("hydra.run.dir=\"$RUN\"")
   fi
 
-  set +e
   "${cmd[@]}" >> "$LOG" 2>&1 &
   MAIN_PID=$!
+  # tín hiệu đến trước khi có MAIN_PID thì on_stop chưa kill được ai: dừng train.py vừa khởi động
+  if [[ $STOP_RC -ne 0 ]]; then kill -TERM "$MAIN_PID" 2>/dev/null || true; fi
   echo "$MAIN_PID" > "$RUN/main.pid"
-  set -e
   echo "[10] pid=$MAIN_PID"
-  wait "$MAIN_PID"; rc=$?
+  # `|| rc=$?`: dưới `set -e`, `wait` trả mã khác 0 (train crash) sẽ giết luôn script và vòng
+  # thử lại không bao giờ chạy. Tín hiệu dừng cũng làm `wait` trả về sớm (>128) rồi chạy trap.
+  rc=0
+  wait "$MAIN_PID" || rc=$?
+  if [[ $STOP_RC -ne 0 ]]; then
+    wait "$MAIN_PID" 2>/dev/null || true       # đợi train.py thoát hẳn sau TERM
+    echo "[A3] nhận tín hiệu dừng: đã dừng train pid $MAIN_PID, không thử lại; chạy lại script để train tiếp run này"
+    exit "$STOP_RC"
+  fi
   echo "[10] attempt $attempt kết thúc rc=$rc lúc $(date '+%F %T')"
   if [[ $rc -eq 0 ]]; then ok=1; break; fi
   snapshot
-  sleep 60
+  if (( attempt < ATTEMPTS )); then
+    if [[ -f "$RUN/checkpoints/last.ckpt" ]]; then
+      echo "[A1] attempt $attempt lỗi rc=$rc: thử lại sau $RETRY_SLEEP giây, train tiếp từ last.ckpt"
+    else
+      echo "[A1] attempt $attempt lỗi rc=$rc: thử lại sau $RETRY_SLEEP giây, chưa có last.ckpt nên train lại từ đầu trong cùng run"
+    fi
+    # sleep nền + wait: tín hiệu dừng trong lúc nghỉ được xử lý ngay, không đợi hết RETRY_SLEEP
+    sleep "$RETRY_SLEEP" & wait $! || true
+    if [[ $STOP_RC -ne 0 ]]; then
+      echo "[A3] nhận tín hiệu dừng trong lúc chờ thử lại: không thử lại; chạy lại script để train tiếp run này"
+      exit "$STOP_RC"
+    fi
+  fi
 done
 
 if [[ $ok -ne 1 ]]; then
