@@ -198,6 +198,22 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 
 > **Điều kiện dữ liệu (cập nhật 1b, 02/12/2026):** bộ VN 2.000 gốc đã có trên máy; sau khi chốt 1b đã được tách thành 1000 train / 500 val VN / 500 test VN. `data/lmdb/test/test_vn` hiện là **500 mẫu** (holdout 1b), bản gốc 2.000 backup tại `data/lmdb/test/test_vn_full2000_backup`. `lmdb_vn/train/vn`, `lmdb_vn/val/vn`, `lmdb_vn/train/mix` (US+VN×2), và `lmdb_vn/val/us` đã dựng xong. US train/val/test vẫn nguyên. Thư mục `data/` bị `.gitignore`.
 
+<!-- E1E2-RESULTS:START -->
+#### Kết quả thực E1/E2 (cập nhật tự động từ checkpoint)
+
+| Thí nghiệm | Dữ liệu train | Epoch | val tốt nhất | Test US (2.847): exact / char | Test VN: exact / char | Run |
+|---|---|---|---|---|---|---|
+| **E1** — CRNN from-scratch | 51.230 US | 50 | **82,33% (epoch 50)** | **80,96%** / 89,16% | **20,00%** / 24,42% (zero-shot, n=2000, coverage 77,80%) | `2026-12-02_01-41-04` |
+| **E2** — CRNN mix US+VN (1b) | 51.230 US + 1.000 VN (788 sau lọc >25 ký tự) | 30 | — | — | — | **đang chạy / chờ summary** |
+
+- E1 chấm trên **2.000 mẫu VN gốc** (zero-shot, so được với Bảng 1b). E2 chấm trên **500 mẫu VN in-domain** (holdout của thiết kế 1b), không so trực tiếp với cột zero-shot 2.000.
+- `char` = char-accuracy = `max(0, 1 − CER)`; exact = đúng toàn bộ chuỗi (strict, phân biệt hoa/thường).
+- Nguồn: `eval_best_*.summary.json` trong thư mục run; checkpoint được chọn theo `val_accuracy` cao nhất.
+- E2 dùng chung siêu tham số với E1; val của E2 trộn **2.846 US + 500 VN** (VN hiệu dụng 394/500 sau lọc >25 ký tự), nên `val_accuracy` chủ yếu phản ánh tập US; VN in-domain được chấm riêng ở cột Test VN.
+- **Xu hướng E1** — đỉnh **82,33%**; 10 lần đo cuối 80,71%–82,33%, trung bình 81,56% → đỉnh rơi vào lần đo cuối — đúng hành vi SWA: PL chuyển trọng số trung bình và chạy thêm epoch cập nhật BatchNorm ở cuối train.
+- **E1 — checkpoint được chọn:** `epoch=50` là **model sau SWA**: PL lấy trung bình trọng số các epoch cuối rồi chạy thêm một epoch cập nhật BatchNorm, nên val cuối (82,33%) cao hơn đỉnh trước SWA (82,26% @ epoch 34). Đây đúng là ý nghĩa “val (sau SWA)” đã giải thích ở §2.4.
+<!-- E1E2-RESULTS:END -->
+
 ## 2. Quá trình huấn luyện
 
 ### 2.1 Mô hình sử dụng
@@ -281,11 +297,11 @@ Checkpoint được lưu tại: `$DATA_ROOT/runs/<model>/<YYYY-MM-DD_HH-MM-SS>/c
 
 ### 2.3 Kết quả huấn luyện hiện tại
 
-Cả 7 cấu hình ở mục 2.1 đọc chung `data/lmdb/train/trademark` (**51.230** mẫu); `val` (2.846), `test_us` (2.847) và `test_vn` (2.000) chỉ dùng để theo dõi/đánh giá, **không** đưa vào train. Trạng thái kết quả tới **15/11/2026**; lựa chọn baseline cập nhật **02/12/2026**:
+Cả 7 cấu hình ở mục 2.1 đọc chung `data/lmdb/train/trademark` (**51.230** mẫu); `val` (2.846) và `test_us` (2.847) chỉ dùng để theo dõi/đánh giá, **không** đưa vào train. `test_vn` gốc 2.000 mẫu (từ 02/12 tách theo thiết kế 1b: 1.000 train / 500 val / 500 test in-domain; bản 2.000 backup tại `test_vn_full2000_backup`). Trạng thái kết quả tới **15/11/2026**; lựa chọn baseline cập nhật **02/12/2026**:
 
 | # | Cấu hình | Đã train trên bản đầy đủ | Epoch | val_accuracy tốt nhất | Test US | Test VN (bỏ hoa/thường) | Ghi chú |
 |---|---|---|---|---|---|---|---|
-| 1 | **CRNN** (chọn baseline) | Chưa (chọn baseline) | — | — | — | — | **Chờ kết quả 50 epoch**; checkpoint cũ 16/10 trên bản 500 mẫu không dùng |
+| 1 | **CRNN** (chọn baseline) | Có | 50 | 82,33% | 80,96% | 29,25% | From-scratch 50 epoch, 8,4 M tham số (`2026-12-02_01-41-04`); VN zero-shot 2.000 mẫu; chấm bằng checkpoint val tốt nhất (epoch 50) |
 | 2 | **TRBA** | Chưa | — | — | — | — | Chỉ có checkpoint cũ 16/10 trên bản 500 mẫu |
 | 3 | **PARSeq** | Chưa | — | — | — | — | Chỉ có checkpoint cũ 16/10 trên bản 500 mẫu |
 | 4 | **SVTR-CTC** | Có | 10 | 71,82% | 69,4% | 11,4% (16,4%) | Train từ đầu; checkpoint chấm test là model sau SWA (`data/runs/svtrctc/2026-11-06_04-21-57/`) |
@@ -293,14 +309,15 @@ Cả 7 cấu hình ở mục 2.1 đọc chung `data/lmdb/train/trademark` (**51.
 | 6 | **TRBA-FT** | Có | 20 | 86,72% | 84,2% | 23,9% (36,1%) | `data/runs/trba_ft/2026-11-05_08-28-47/` |
 | 7 | **PARSeq-FT** | Có | 7 | 89,49% | 88,7% | 27,6% (41,1%) | Tốt nhất hiện tại; `data/runs/parseq_ft/2026-11-05_20-59-08/` |
 
-**Lựa chọn baseline from-scratch (02/12/2026): CRNN (#1), chờ kết quả 50 epoch.**
+**Lựa chọn baseline from-scratch (02/12/2026): CRNN (#1) — đã có kết quả 50 epoch.**
 
 - **Vì sao CRNN:** nhẹ nhất trong ba cấu hình from-scratch — **8,4 M tham số**, checkpoint ~**135 MB** — phù hợp máy hiện tại chỉ có CPU (i3-10105, 4 nhân/8 luồng), **7,6 GB RAM** và ổ repo chỉ còn **~3,5 GB**. TRBA (50 M, ~800 MB/checkpoint) cần ~3,2 GB cho top-3 + `last.ckpt`, gần kín dung lượng trống; PARSeq (24 M, ~383 MB/checkpoint) cũng nặng hơn CRNN đáng kể.
 - **Vì sao không chọn SVTR-CTC:** đã có kết quả from-scratch 10 epoch (US 69,4%, VN 11,4%); chạy lại không trả lời thêm câu hỏi nào. CRNN còn tạo cặp so sánh sạch với `crnn_ft` — **cùng kiến trúc, khác điểm khởi tạo** (from-scratch vs fine-tune) — nên tách được lợi ích của pretrained/fine-tune khỏi khác biệt kiến trúc.
-- **Kế hoạch chạy:** 50 epoch, batch 32 (giảm còn 16 nếu RAM yếu), `num_workers=2`, ghi run/checkpoint ra ổ ngoài `/media/zaibachkhoa/AC84-F995/` thay vì ổ repo. Ước tính sơ bộ **25–40 phút/epoch** trên CPU → **21–33 giờ** cho 50 epoch; trên Colab T4 sẽ nhanh hơn nhiều. 50 epoch là mức tối thiểu để thấy xu hướng, vì `crnn_ft` ở 20 epoch vẫn còn tăng `val_accuracy` và chưa overfit.
-- **Kỳ vọng:** baseline **không vượt** `crnn_ft` (76,35% val, 74,9% US) và càng không vượt TRBA/PARSeq-FT. Mục tiêu là **minh hoạ/đối chứng** cho thấy from-scratch học chậm hơn và cần nhiều epoch hơn, không phải để thay model tốt nhất; kết quả thấp hơn cũng là thông tin hợp lệ nếu báo trung thực.
+- **Đã chạy:** 50 epoch, batch 64, `num_workers=2`, CPU i3-10105; checkpoint ghi ra ổ ngoài `/media/zaibachkhoa/AC84-F995/`, ~28–30 phút/epoch (~24 giờ wall, có resume sau các lần mất điện). Kết quả: `val_accuracy` **82,33%** (checkpoint epoch 50, model sau SWA), US **80,96%** exact / 89,16% char, VN zero-shot 2.000 **20,00%** exact / 24,42% char.
+- **So với `crnn_ft` (cùng kiến trúc, fine-tune 20 epoch):** E1 from-scratch 50 epoch **cao hơn trên US** (80,96% vs 74,9%) và tương đương VN (20,0% vs 19,4%) — ở quy mô này **ngân sách epoch quan trọng hơn điểm khởi tạo**; kết luận “fine-tune luôn thắng” không đúng.
+- **Kỳ vọng:** baseline **không vượt** TRBA/PARSeq-FT (84,2% / 88,7% US). Mục tiêu là **minh hoạ/đối chứng**, không phải thay model tốt nhất; kết quả thấp hơn cũng là thông tin hợp lệ nếu báo trung thực.
 - **Đồ thị accuracy:** `src/trademark_ocr/train_curves.py` hiện chỉ vẽ `loss`, `val_loss`, `val_accuracy`, `val_NED`, **chưa có train accuracy**. Đồ thị sẽ có **`val_accuracy` theo epoch** và **test US/VN tại cuối run**. Muốn có train accuracy thật cần thêm callback tính accuracy trên một **subset train cố định** mỗi epoch (không chấm toàn bộ 51.230 mẫu vì quá tốn thời gian); phần này bổ sung khi có code.
-- **Trạng thái:** bảng ghi **“Chờ kết quả 50 epoch”**; chưa điền số nào trước.
+- **Trạng thái:** đã điền kết quả thực 50 epoch (xem Bảng 4 và khối “Kết quả thực E1/E2” ngay trước mục 2).
 
 **Cách đọc bảng:**
 - **Chưa train trên bản đầy đủ** nghĩa là cấu hình đã có sẵn và từng chạy trên bản thử nghiệm 500 mẫu (16/10), nhưng chưa có lần chạy nào trên 51.230 mẫu; các checkpoint 16/10 không còn trong `data/runs/` của repo.
@@ -401,16 +418,16 @@ Các cột `strict`, `bỏ hoa/thường`, `bỏ dấu` **không phải 3 bộ t
 | **crnn_ft** | 87,0% | 96,6% | 42,9% | 15,6% |
 | **svtrctc** | 83,9% | 89,7% | 13,4% | 3,4% |
 
-**Bảng 4 — Hai thí nghiệm mới, chờ kết quả:**
+**Bảng 4 — Hai thí nghiệm mới (kết quả thực):**
 
 | # | Thí nghiệm | Train / validation | Test US | Test VN | Trạng thái |
 |---|---|---|---|---|---|
-| E1 | **CRNN from-scratch, 50 epoch** (#1 baseline) | 51.230 US / 2.846 US; `val_accuracy` theo epoch | 2.847 ảnh | 2.000 ảnh (zero-shot) | **Chờ kết quả 50 epoch** |
-| E2 | **CRNN from-scratch US+VN mix, 30 epoch (thiết kế 1b)** — tách `test_vn` 2.000 thành 1000 train / 500 val VN / 500 test VN (seed 1111, stratified), không crawl | 51.230 US + 1.000 VN / 2.846 US + 500 VN | 2.847 ảnh | 500 ảnh VN (in-domain, tách từ test_vn 2.000) | **Đang chờ E1 xong; data 1b đã chuẩn bị, chain tự chạy** |
+| E1 | **CRNN from-scratch, 50 epoch** (#1 baseline) | 51.230 US / 2.846 US; `val_accuracy` tốt nhất **82,33%** (epoch 50) | 2.847 ảnh: **80,96% exact / 89,16% char** | 2.000 ảnh (zero-shot): **20,00% exact / 24,42% char**, coverage 77,80% | **Xong** (`2026-12-02_01-41-04`) |
+| E2 | **CRNN from-scratch US+VN mix, 30 epoch (thiết kế 1b)** — tách `test_vn` 2.000 thành 1000 train / 500 val VN / 500 test VN (seed 1111, stratified), không crawl | 51.230 US + 1.000 VN / 2.846 US + 500 VN | 2.847 ảnh | 500 ảnh VN (in-domain, tách từ test_vn 2.000) | **Đang chạy** từ 12:00 03/12 (30 epoch, ~15 giờ) |
 
 - **E1** giữ nguyên bộ test US/VN như Bảng 1a–1b để so sánh trực tiếp; mục tiêu là baseline/đối chứng, **không kỳ vọng vượt** các model `*_ft`. Kết quả E1 sẽ báo **cả accuracy exact và char-accuracy**.
 - **E2 (1b, chốt 02/12/2026)** chạy trên cùng CRNN baseline, cùng ngân sách epoch, để tách ảnh hưởng của dữ liệu VN khỏi kiến trúc. Theo lựa chọn 1b, `test_vn` 2.000 được tách 1000 train / 500 val VN / 500 test VN (seed 1111, stratified; backup gốc tại `data/lmdb/test/test_vn_full2000_backup`, `data/processed/split_vn_*_1b.csv`). Vì vậy kết quả E2 **không so trực tiếp** với cột VN zero-shot 2.000 mẫu ở Bảng 1b; báo riêng như in-domain VN 500 mẫu, kèm exact + char-accuracy, và nêu rõ tradeoff mất bộ test zero-shot sạch.
-- Số liệu E1/E2 chỉ điền sau khi chạy xong; **không suy diễn trước**.
+- E1 đã điền số thực; E2 sẽ điền khi chấm xong (không suy diễn trước). E2 từng chết ngay batch đầu vì `lmdb_vn/train/mix/vn_1..vn_2` là symlink tới cùng `data.mdb` (python-lmdb không mở trùng environment trong một tiến trình); đã sửa `vn_train layout` để `repeat > 1` chép file, dữ liệu hiện tại đã là bản chép.
 
 **Nhận xét:**
 
