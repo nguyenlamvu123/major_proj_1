@@ -1,0 +1,4 @@
+Mục đích: A2 chỉ xét run mới nhất do script tạo.
+Đầu vào: run 01/12 dang dở (bị bỏ), run 02/12 đã DONE.
+Kỳ vọng: tạo run mới, không gọi ckpt_path; hai run cũ giữ nguyên file.
+Vì sao quan trọng: run dở đã bị thay bằng run sau không được bất ngờ "sống lại" khi người dùng muốn chạy mới.

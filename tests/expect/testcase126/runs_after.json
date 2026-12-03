@@ -1,0 +1,15 @@
+{
+  "<NEW1>": {
+    "files": [
+      "DONE",
+      "checkpoints/last.ckpt",
+      "main.pid",
+      "status.log"
+    ],
+    "status_head": "===== <DATE> =====",
+    "status_marks": [
+      "[10] train xong 50 epoch: <DATA_ROOT>/runs/crnn/<NEW1>",
+      "[10] hoàn tất: <DATA_ROOT>/runs/crnn/<NEW1>"
+    ]
+  }
+}

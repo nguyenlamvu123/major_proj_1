@@ -1,0 +1,4 @@
+Mục đích: lối thoát của A2 khi người dùng cố ý muốn chạy lại từ đầu.
+Đầu vào: một run dang dở có last.ckpt; cờ --fresh.
+Kỳ vọng: tạo run mới không có ckpt_path; run dở giữ nguyên; không có dòng [A2].
+Vì sao quan trọng: đổi siêu tham số (epoch, batch) thì không được nạp checkpoint của cấu hình cũ.

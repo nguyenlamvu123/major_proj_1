@@ -1,0 +1,4 @@
+[
+  "<REPO>/third_party/parseq/train.py --config-dir <REPO>/configs/hydra --config-name tm_crnn trainer.accelerator=cpu trainer.devices=1 trainer.max_epochs=50 model.batch_size=64 data.num_workers=4 data.root_dir=\"<WORK>/lmdb\" hydra.run.dir=\"<DATA_ROOT>/runs/crnn/<NEW1>\"",
+  "<REPO>/third_party/parseq/train.py --config-dir <REPO>/configs/hydra --config-name tm_crnn trainer.accelerator=cpu trainer.devices=1 trainer.max_epochs=50 model.batch_size=64 data.num_workers=4 data.root_dir=\"<WORK>/lmdb\" hydra.run.dir=\"<DATA_ROOT>/runs/crnn/<NEW1>\""
+]

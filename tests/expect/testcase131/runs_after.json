@@ -1,0 +1,11 @@
+{
+  "2026-12-02_01-00-00": {
+    "files": [
+      "checkpoints/last.ckpt",
+      "main.pid",
+      "status.log"
+    ],
+    "status_head": "# dở",
+    "status_marks": []
+  }
+}

@@ -34,6 +34,14 @@ kind = "lmdb_sample" build_lmdb CLI (--data-root <WORK>/data + params["args"]) t
                   data.mdb ở đích. -> result.json (nhãn/ảnh/meta đọc lại từ thư mục mà
                   evaluate.lmdb_dir(.., "train_sample") trỏ tới), info.json (sample_info.json),
                   eval_cli.json nếu params["check_eval_cli"], error.json nếu CLI dừng
+kind = "scratch_sh" scripts/10_train_scratch_50ep.sh (--data-root <WORK>/data --lmdb <WORK>/lmdb
+                  --retry-sleep 0 --no-eval + params["args"]) với train.py giả (FAKE_TRAIN):
+                  params["fake"] = {"fail": [lần gọi thoát 1], "ckpt_on_fail", "hang": [lần gọi
+                  treo]}; params["state"] như plan (runs/crnn/<ts> + files); params["live_run"] =
+                  ts của run có main.pid trỏ tới "python train.py" còn sống; params["signal"] =
+                  tín hiệu gửi vào script khi train.py giả đang treo.
+                  -> calls.json, exit.json, log.json (dòng "[..."), runs_after.json, logs.json,
+                     forbidden.json, signal.json {"python_alive_after"}, error.json nếu exit ≠ 0
 kind = "metrics"  trademark_ocr.metrics.evaluate_metrics(params["preds"], params["gts"]),
                   làm tròn 6 chữ số -> result.json
 kind = "curves"   trademark_ocr.train_curves.build trên <WORK>/runs dựng từ params["runs"]:
@@ -276,6 +284,9 @@ def run_case(name: str) -> Path:
                                          "lmdb_dir": normalize(str(lmdb_dir(data_root, a.subset)),
                                                                mapping)})
 
+    elif kind == "scratch_sh":
+        run_scratch(params, out)
+
     elif kind == "metrics":
         from trademark_ocr.metrics import evaluate_metrics
         res = evaluate_metrics(params["preds"], params["gts"])
@@ -308,6 +319,114 @@ def run_case(name: str) -> Path:
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
     return out
+
+
+#: train.py giả cho scripts/10: ghi lệnh, đếm lần gọi; lần gọi thuộc {hang} thì ghi pid rồi treo
+#: (đợi bị dừng), thuộc {fail} thì thoát 1 (có ckpt trước khi chết nếu {ckpt_on_fail}),
+#: còn lại ghi checkpoints/last.ckpt vào hydra.run.dir rồi thoát 0 — như một lần train xong.
+FAKE_TRAIN = """#!/bin/sh
+echo "$*" >> "{calls}"
+n=$(( $(cat "{count}" 2>/dev/null || echo 0) + 1 )); echo "$n" > "{count}"
+dir=""
+for a in "$@"; do case "$a" in hydra.run.dir=*) dir="${{a#hydra.run.dir=}}";; esac; done
+dir="${{dir#\\"}}"; dir="${{dir%\\"}}"
+case " {hang} " in *" $n "*) echo $$ > "{started}"; exec sleep 30;; esac
+case " {fail} " in *" $n "*)
+  if {ckpt_on_fail}; then mkdir -p "$dir/checkpoints"; echo ck > "$dir/checkpoints/last.ckpt"; fi
+  exit 1;; esac
+mkdir -p "$dir/checkpoints"; echo ck > "$dir/checkpoints/last.ckpt"
+"""
+
+
+def run_scratch(params: dict, out: Path) -> None:
+    """scripts/10_train_scratch_50ep.sh với train.py giả. stdout/stderr ghi ra FILE chứ không
+    qua pipe: tiến trình con mồ côi (sleep của monitor) giữ pipe sẽ làm test treo tới timeout."""
+    import signal
+
+    work = out / "work"
+    data_root = work / "data"
+    state = params.get("state", {})
+    build_state(state, data_root, work / "venv")
+    bin_dir = make_stubs(out, state)
+    runs = data_root / "runs" / "crnn"
+    fake = params.get("fake", {})
+    calls, started = out / "python_calls.txt", out / "started.pid"
+    fake_py = out / "fake_python"
+    fake_py.write_text(FAKE_TRAIN.format(
+        calls=calls, count=out / "count.txt", started=started,
+        hang=" ".join(map(str, fake.get("hang", []))), fail=" ".join(map(str, fake.get("fail", []))),
+        ckpt_on_fail="true" if fake.get("ckpt_on_fail") else "false"), encoding="utf-8")
+    fake_py.chmod(0o755)
+    live = None
+    if params.get("live_run"):
+        # tiến trình "train.py" còn sống của một lần chạy khác, pid ghi vào main.pid của run đó
+        live = subprocess.Popen(["bash", "-c", 'exec -a "python train.py" sleep 30'])
+        (runs / params["live_run"] / "main.pid").write_text(f"{live.pid}\n", encoding="utf-8")
+    before = {p.name for p in runs.iterdir()} if runs.exists() else set()
+    env = {k: v for k, v in os.environ.items() if k not in ("DATA_ROOT", "PYTHON", "LMDB")}
+    env.update(PATH=f"{bin_dir}:{env.get('PATH', '/usr/bin:/bin')}", PYTHON=str(fake_py))
+    args = ["--data-root", str(data_root), "--lmdb", str(work / "lmdb"), "--status-every", "3600",
+            "--retry-sleep", "0", "--no-eval", *params.get("args", [])]
+    py_alive = None
+    with open(out / "stdout.txt", "w") as so, open(out / "stderr.txt", "w") as se:
+        proc = subprocess.Popen(["bash", str(REPO / "scripts" / "10_train_scratch_50ep.sh"), *args],
+                                env=env, stdout=so, stderr=se)
+        if params.get("signal"):
+            deadline = time.time() + 15
+            while not (started.exists() and started.read_text().strip()) and time.time() < deadline:
+                time.sleep(0.1)
+            proc.send_signal(getattr(signal, params["signal"]))
+        try:
+            code = proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            code = proc.wait()
+    if params.get("signal") and started.exists():
+        time.sleep(0.5)
+        pid = int(started.read_text())
+        try:
+            os.kill(pid, 0)
+            py_alive = True
+            os.kill(pid, signal.SIGKILL)       # dọn để không để lại tiến trình treo
+        except ProcessLookupError:
+            py_alive = False
+    if live:
+        live.kill()
+        live.wait()
+
+    new = sorted({p.name for p in runs.iterdir()} - before) if runs.exists() else []
+    mapping = {str(fake_py): "<PYTHON>", **{str(runs / n): f"<DATA_ROOT>/runs/crnn/<NEW{i}>"
+                                           for i, n in enumerate(new, 1)},
+               str(data_root): "<DATA_ROOT>", str(work): "<WORK>", str(REPO): "<REPO>"}
+
+    def norm(line: str) -> str:
+        line = normalize(line, mapping)
+        line = re.sub(r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d( \S+)?", "<DATE>", line)
+        line = re.sub(r"_\d{4}-\d\d-\d\d_\d\d-\d\d-\d\d\.log", "_<STAMP>.log", line)
+        return re.sub(r"(pid[ =])\d+", r"\1<PID>", line)
+
+    def lines(path: Path) -> list[str]:
+        return path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+
+    dump(out / "calls.json", [norm(l) for l in lines(calls)])
+    dump(out / "exit.json", {"code": code})
+    dump(out / "log.json", [norm(l) for l in lines(out / "stdout.txt") if l.startswith("[")])
+    after = {}
+    for rd in sorted(runs.iterdir()) if runs.exists() else []:
+        status = lines(rd / "status.log")
+        after[norm(str(rd)).rsplit("/", 1)[-1]] = {
+            "files": sorted(str(p.relative_to(rd)) for p in rd.rglob("*") if p.is_file()),
+            "status_head": norm(status[0]) if status else None,
+            "status_marks": [norm(l) for l in status if l.startswith("[")]}
+    dump(out / "runs_after.json", after)
+    dump(out / "logs.json", sorted(norm(p.name) for p in (data_root / "logs").glob("*"))
+         if (data_root / "logs").exists() else [])
+    forbidden = lines(out / "forbidden.txt")
+    dump(out / "forbidden.json", [normalize(f, mapping) for f in forbidden])
+    if py_alive is not None:
+        dump(out / "signal.json", {"python_alive_after": py_alive})
+    if code != 0:
+        dump(out / "error.json", {"code": code, "stderr": "\n".join(norm(l) for l in lines(out / "stderr.txt"))})
 
 
 def write_src_lmdb(path: Path, samples: list[dict]) -> None:

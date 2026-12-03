@@ -1,0 +1,4 @@
+Mục đích: kiểm lỗi A3 — pkill/kill script chỉ giết bash, train.py chạy nền tiếp tục mồ côi.
+Đầu vào: train.py giả treo ở lần gọi 1; gửi SIGTERM vào tiến trình bash của script.
+Kỳ vọng: train.py bị dừng; không có attempt 2; không DONE; exit 143; một dòng [A3].
+Vì sao quan trọng: dừng không sạch để lại tiến trình chiếm CPU/RAM hàng giờ và ghi đè checkpoint.

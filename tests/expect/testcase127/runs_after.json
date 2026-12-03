@@ -1,0 +1,13 @@
+{
+  "<NEW1>": {
+    "files": [
+      "checkpoints/last.ckpt",
+      "main.pid",
+      "status.log"
+    ],
+    "status_head": "===== <DATE> =====",
+    "status_marks": [
+      "[10] THẤT BẠI sau 2 lần; xem <DATA_ROOT>/logs/crnn_scratch50_<STAMP>.log"
+    ]
+  }
+}
