@@ -1,0 +1,8 @@
+Dữ liệu thiết kế 1b (test_vn 2.000 -> 1.000 train / 500 val / 500 test, seed 1111), chép ngày 03/12/2026
+từ bản tải Google Drive của máy chạy E1/B (~/Downloads/trademarkdata/data-20261203T052740Z-1-00{1,2}).
+- lmdb_vn/train/vn  <- 002/data/lmdb_vn/train/vn (1.000)
+- lmdb_vn/val/vn    <- 001/data/lmdb_vn/val/vn (500)
+- lmdb/test/test_vn <- 002/data/lmdb/test/test_vn (500; md5 trùng test_vn_1b và lmdb_vn/test/vn_1b)
+- lmdb/test/test_us -> symlink data/lmdb/test/test_us (md5 trùng bản tải)
+- processed/split_vn_{train,val,test}_1b.csv: CSV bộ chia, khớp nhãn và thứ tự với ba LMDB trên
+Đã kiểm: ba phần không trùng ảnh; gộp lại đúng bằng 2.000 mẫu data/lmdb/test/test_vn (bản đầy đủ, KHÔNG dùng cho C).

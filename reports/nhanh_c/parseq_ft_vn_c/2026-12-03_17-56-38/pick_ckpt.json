@@ -1,0 +1,8 @@
+{
+  "path": "/media/vunl/craw/airi/doanchuyennganh1/data/runs/parseq_ft_vn_c/2026-12-03_17-56-38/checkpoints/epoch=9-step=130-val_accuracy=37.5635-val_NED=61.0301.ckpt",
+  "reason": "best_val_accuracy",
+  "val_accuracy": 37.5635,
+  "val_NED": 61.0301,
+  "epoch": 9,
+  "n_scored": 3
+}

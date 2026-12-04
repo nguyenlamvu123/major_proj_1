@@ -1,0 +1,7 @@
+- trainer.accelerator=cpu
+- trainer.devices=1
+- trainer.max_epochs=30
+- model.batch_size=64
+- data.num_workers=2
+- model.init_from="/media/vunl/craw/airi/doanchuyennganh1/data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt"
+- data.root_dir="/media/vunl/craw/airi/doanchuyennganh1/data/lmdb_ft_vn"

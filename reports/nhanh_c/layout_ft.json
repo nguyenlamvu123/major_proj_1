@@ -1,0 +1,15 @@
+{
+  "source": "/media/vunl/craw/airi/doanchuyennganh1/data/1b/lmdb_vn",
+  "out": "/media/vunl/craw/airi/doanchuyennganh1/data/lmdb_ft_vn",
+  "max_len": 25,
+  "train": {
+    "n": 1000,
+    "usable": 788,
+    "too_long": 212
+  },
+  "val": {
+    "n": 500,
+    "usable": 394,
+    "too_long": 106
+  }
+}
