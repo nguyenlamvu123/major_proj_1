@@ -32,9 +32,9 @@ Mọi số liệu train/test ở mục 2 đều dùng bộ dữ liệu dưới �
 
 **Nhận xét:**
 
-1. **Model gần như chưa từng thấy chữ thường hay chữ có dấu khi train.** Nhãn train gần như toàn chữ HOA (99,99%) và gần như không dấu (0,49%, phần lớn là dấu Latin như É). Đây là nguyên nhân lớn nhất của mức sụt US→VN ở mục 2.4, không phải overfit.
+1. **Model gần như chưa từng thấy chữ thường hay chữ có dấu khi train.** Nhãn train gần như toàn chữ HOA (99,99%) và gần như không dấu (0,49%, phần lớn là dấu Latin như É). Đây là **một nguyên nhân chính (giả thuyết)** của mức sụt US→VN ở mục 2.4, không phải overfit. Số liệu hiện có chưa đủ để gọi đây là nguyên nhân *lớn nhất*: theo bảng nguyên nhân sai ở mục 2.4, với `parseq_ft` trên VN, hai nhóm sai hoa/thường và sai dấu cộng lại chiếm 18,2%, ít hơn nhóm quá dài (21,2%) và nhóm sai khác (32,0%). Chữ thường và chữ có dấu cũng góp một phần chưa tách được vào nhóm sai khác.
 2. **Ngôn ngữ nhãn chưa đo được trực tiếp.** Dữ liệu không có cột ngôn ngữ, nên dấu là chỉ báo tự động duy nhất:
-   - 27,9% nhãn VN chắc chắn là tiếng Việt có dấu.
+   - 27,9% nhãn VN có ít nhất một ký tự có dấu, nhưng con số này đếm cả dấu dùng chung với tiếng nước khác (É, Á, Ê, Â…). Phần **chắc chắn là tiếng Việt là 24,55% (491/2.000 nhãn)**: nhãn chứa ký tự chỉ tiếng Việt mới có (ă, đ, ơ, ư, ĩ, ũ hoặc nguyên âm mang dấu thanh như ạ, ả, ế). 67 nhãn có dấu còn lại chỉ dùng dấu chung nên chưa chắc (đếm trên cột `gt` của `reports/parseq_ft_vn.csv`, 04/12/2026).
    - 72,1% còn lại lẫn tên riêng, tiếng Anh, viết tắt và tiếng Việt viết không dấu, chưa tách được.
    - Muốn có tỉ lệ ngôn ngữ thật thì phải gán nhãn tay một mẫu (khoảng 200 nhãn), làm cùng đợt duyệt tay nhãn VN.
 3. **Dữ liệu train chỉ trải trong 2 tuần công bố** (3 số Gazette). Kiểu chữ và loại nhãn hiệu có thể kém đa dạng hơn so với lấy rải nhiều năm.
@@ -138,6 +138,8 @@ Thu thập bằng scraper **WIPO Publish** (nhánh 11), đã được cải thi�
 | Phân trang (GET AJAX) | `GET <navigator-next URL>` với cùng header AJAX → tải trang kế tiếp |
 | Ảnh thumbnail (GET) | `GET https://wipopublish.ipvietnam.gov.vn/wopublish-search/service/trademarks/application/{id}/thumbnail?noLogo=true&disclaimer=Combined` → JPEG |
 
+> **Nhãn VN chưa duyệt tay:** nhãn chữ `rs-MK` là nhãn đã đăng ký, chưa được đối chiếu tay với chữ hiển thị trên ảnh. **Mọi số liệu VN đều chịu rủi ro nhãn nhiễu**, gồm bảng zero-shot 2.000 mẫu ở mục 2.4 lẫn bảng A/B/C theo thiết kế 1b ở mục 1.4. Tỉ lệ nhãn nhiễu (`label_noise_rate`) chưa được đo.
+
 ### 1.3 Định dạng LMDB dùng để huấn luyện/đánh giá
 
 Toàn bộ dữ liệu đưa về định dạng **LMDB** theo layout của parseq (nhánh 05). Đã sửa bug quan trọng ở nhánh `16-fix-review` (16.1): quản lý transaction thủ công, commit đúng batch cuối + ghi `num-samples` (trước đây bị lỗi khi >=1000 mẫu).
@@ -187,11 +189,11 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 | Nhánh đề xuất | Git / trạng thái | Train | Validation | Test | Trả lời câu hỏi | Cấu hình / lệnh chạy |
 |---|---|---|---|---|---|---|
 | A (hiện tại) | Kết quả baseline đã có trên nhánh báo cáo (không phải nhánh thí nghiệm mới) | 51.230 US | 2.846 US | 2.847 US + 2.000 VN | zero-shot domain shift | `crnn_ft/trba_ft/parseq_ft/svtrctc` với `configs/hydra/tm_*_ft.yaml` (hoặc `tm_svtrctc.yaml`), train bằng `scripts/05_train.sh`/`09_full_pipeline_cpu.sh`, chấm bằng `scripts/06_eval.sh`. Baseline from-scratch E1 nằm ở nhánh `18-baseline-scratch`: `bash scripts/10_train_scratch_50ep.sh --data-root ... --lmdb ... --epochs 50 --batch-size 64 --num-workers 2`. |
-| B (trộn VN) | Đề xuất gốc trong bảng này; **nhánh `19-train-vn` triển khai biến thể không rò rỉ** (pool VN crawl riêng, test VN giữ 2.000) | 51.230 US + 1.000 VN | 2.846 US | 2.847 US + 1.000 VN | trộn có cải thiện VN không, US có tụt không | Biến thể 19-train-vn/E2: dựng `lmdb_vn` theo `docs/p3_train_vn.md`, rồi `bash scripts/11_train_crnn_mix.sh --data-root data --epochs 50 --batch-size 64 --num-workers 2` (CRNN mix, `tm_crnn` + `data.root_dir=lmdb_vn data.train_dir=mix`). Hoặc PARSeq mix: `configs/hydra/tm_parseq_mix.yaml` (`model=parseq_mix`). |
+| B (trộn VN) | Đề xuất gốc trong bảng này. Nhánh `19-train-vn` có code cho biến thể pool VN crawl riêng (giữ test 2.000), nhưng **lượt chạy thực tế E2 dùng thiết kế 1b**, xong ngày 03/12/2026 (run `2026-12-03_12-00-03`); kết quả ở bảng supervised in-domain VN bên dưới. | 51.230 US + 1.000 VN (1b, VN×2) | 2.846 US + 500 VN (val 1b) | 2.847 US + 500 VN (test 1b) | trộn có cải thiện VN không, US có tụt không | Biến thể 19-train-vn/E2: dựng `lmdb_vn` theo `docs/p3_train_vn.md`, rồi `bash scripts/11_train_crnn_mix.sh --data-root data --epochs 50 --batch-size 64 --num-workers 2` (CRNN mix, `tm_crnn` + `data.root_dir=lmdb_vn data.train_dir=mix`). Hoặc PARSeq mix: `configs/hydra/tm_parseq_mix.yaml` (`model=parseq_mix`). Lượt chạy E2 thực tế: **30 epoch**, `lmdb_vn/train/mix` = US + VN×2 dựng từ dữ liệu 1b. |
 | C (fine-tune 2 giai đoạn) | Có nhánh/code: `20-finetune-vn` (`scripts/12_finetune_vn.sh`, `docs/p4_finetune_vn.md`). **Đã chạy xong** trên máy admin3t, 17:56–18:43 ngày 03/12/2026 (run `parseq_ft_vn_c/2026-12-03_17-56-38`); kết quả ở bảng supervised in-domain VN bên dưới. | 51.230 US → fine-tune 1.000 VN (1b) | chỉ 500 VN (val 1b) | 2.847 US + 500 VN (test 1b) | adaptation 2 giai đoạn có tốt hơn trộn không | PARSeq có pretrained. Giai đoạn 1 = `parseq_ft` run `2026-11-05_20-59-08` (`last.ckpt`), đúng checkpoint PARSeq-FT của báo cáo. Giai đoạn 2 fine-tune 30 epoch trên 1.000 VN 1b, chọn checkpoint theo val VN; lr 1,4e-4 (giả định chưa dò, PARSeq nhân batch/256). Cùng bộ test 1b với B. |
 
 - Chia 2.000 mẫu VN **stratified** theo có dấu / không dấu, dài ≤25 / >25, viết hoa toàn bộ / hỗn hợp để hai nửa cùng phân bố.
-- **Bản triển khai thực tế (nhánh 19)** tương ứng nhánh B nhưng thay 1.000 mẫu lấy từ test bằng **pool crawl VN riêng**, nên validation vẫn là US + val VN và test vẫn đủ 2.000 mẫu. **Nhánh C** có code trên `20-finetune-vn` và đã chạy theo thiết kế 1b (500 test VN in-domain); kết quả ở bảng dưới.
+- **Nhánh 19** có sẵn biến thể pool crawl VN riêng (giữ test 2.000 mẫu), nhưng **lượt chạy thực tế của B/E2 dùng thiết kế 1b** (tách `test_vn` 2.000, không crawl), nên B và C chấm trên cùng 500 mẫu test VN. **Nhánh C** có code trên `20-finetune-vn` và đã chạy theo thiết kế 1b (500 test VN in-domain); kết quả ở bảng dưới.
 - Cách tiết kiệm dữ liệu nhất là **2-fold chéo** trên 2.000 mẫu VN (train 1.000 → test 1.000, rồi đảo lại), lấy trung bình: vừa dùng hết dữ liệu vừa giữ test sạch.
 - **Chính sách độ dài:** hoặc nâng `max_label_length` lên 32 (trần thời gian CTC của đầu vào 32×128 là 32 bước) và áp dụng cùng chính sách cho train lẫn test; hoặc loại nhãn >25 khỏi cả hai và báo coverage — không để test phạt oan những mẫu train không học được.
 - Báo **hai bảng riêng**: “zero-shot US→VN” (bảng cũ) và “supervised in-domain VN” (thí nghiệm mới). Với test 1b **500 mẫu**, khoảng tin cậy 95% xấp xỉ **±4,4 điểm %** ở tỷ lệ ~50% (nhỏ hơn ở tỷ lệ rất cao/thấp); chênh A/B/C nhỏ hơn biên này chưa kết luận được.
@@ -220,6 +222,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 - **Khác kiến trúc/khởi tạo:** C dùng PARSeq pretrained; A/B dùng CRNN từ đầu. Chênh C so với B gồm cả kiến trúc, pretrained, và cách dùng dữ liệu VN — **không tách riêng** được nếu không chạy thêm biến thể cùng kiến trúc.
 - **Ngân sách tiếp xúc VN khác nhau:** ở C mỗi mẫu VN được thấy **30 lần** (30 epoch). Ở B/E2 (1b hiện tại) mỗi mẫu VN được thấy **60 lần** (30 epoch × VN×2); thiết kế B gốc 50 epoch × VN×2 sẽ là 100 lần — cần ghi đúng theo run thực tế khi điền.
 - **`lr` 1,4e-4 của C là giả định chưa dò** (1/5 lr giai đoạn 1, PARSeq nhân batch/256); chưa có sweep.
+- **Nhãn VN chưa duyệt tay: mọi số liệu VN đều chịu rủi ro nhãn nhiễu.** Ở thiết kế 1b, nhãn nhiễu có thể nằm ở cả 1.000 mẫu train, 500 mẫu val (dùng để chọn checkpoint của C) và 500 mẫu test.
 - **Khác ngân sách epoch giữa A và B:** E1 50 epoch, E2 30 epoch; so A với B lẫn cả tác động của số epoch.
 - **Mốc của C đã chấm trực tiếp (04/12/2026):** `PYTHONPATH=src:third_party/parseq python -m trademark_ocr.evaluate --ckpt data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt --subset test_vn --data-root <thư mục có lmdb/test/test_vn 500 mẫu> --out reports/parseq_ft_vn500.csv --device cpu --batch-size 16 --num-workers 0` cho acc 26,60%, char 34,85%, coverage 77,8%, trùng số lọc từ lượt chấm 2.000 mẫu. Có 24 mẫu khác chuỗi dự đoán giữa hai lượt, nhưng cả 24 đều sai ở cả hai lượt, có độ tin cậy rất thấp (trung bình 0,027), và tổng số lỗi ký tự bằng nhau; nguyên nhân chưa kiểm chứng.
 - **Test 500 mẫu:** 95% CI ~±4,4 điểm %; không so số test 500 với bảng zero-shot 2.000 mẫu.
@@ -268,7 +271,7 @@ Repo tích hợp với **[baudm/parseq](https://github.com/baudm/parseq)** (clon
 - **PARSeq (Permuted Autoregressive Sequence)** — mô hình **Transformer encoder-decoder** đại diện SOTA trong 4 mô hình, dùng permutation language modeling để học ngữ cảnh hai chiều khi train. Vai trò kép: (1) **ứng viên được kỳ vọng** cho kết quả tốt nhất; (2) kho trọng số pretrained của `baudm/parseq` cung cấp bản tương ứng từng kiến trúc (`crnn`, `trba`, `parseq`) để khởi tạo `crnn_ft` / `trba_ft` / `parseq_ft` — chỉ nạp các tensor cùng tên và cùng kích thước, bỏ phần head phụ thuộc charset (DESIGN 16.6).
 - **CRNN** là baseline tối giản (CNN + BiLSTM + CTC); **SVTR-CTC** là nhánh CTC hiện đại (Vision Transformer) để kiểm chứng CTC vẫn cạnh tranh khi kiến trúc encoder tốt hơn. Cả 4 mô hình dùng **cùng đầu vào ảnh nhãn hiệu, cùng đầu ra chuỗi `word_mark`, cùng charset 217 ký tự**; khác nhau ở kiến trúc, loss và cách giải mã. Các biến thể `*_ft` không phải kiến trúc mới mà là **cùng mô hình, khởi tạo từ pretrained** để so sánh công bằng giữa "train từ đầu" và "fine-tune".  
 - **SVTR-CTC** là kiến trúc tự viết thêm trong `src/trademark_ocr/svtr_ctc.py`, chỉ dùng chung framework train/data của parseq.
-- Các biến thể `*_ft` **không phải kiến trúc mới** và là **run riêng**, không nối tiếp checkpoint train-from-scratch: nạp pretrained weights tương ứng (`crnn`/`trba`/`parseq` của parseq, huấn luyện trên REBU-SynText/COCO-Text), bỏ head phụ thuộc charset rồi fine-tune trên dữ liệu nhãn hiệu.
+- Các biến thể `*_ft` **không phải kiến trúc mới** và là **run riêng**, không nối tiếp checkpoint train-from-scratch: nạp pretrained weights tương ứng (`crnn`/`trba`/`parseq` phát hành kèm repo parseq; bộ dữ liệu huấn luyện của các trọng số này chưa đối chiếu với tài liệu gốc nên không nêu tên ở đây), bỏ head phụ thuộc charset rồi fine-tune trên dữ liệu nhãn hiệu.
 
 **Bảng ký tự:** Tiếng Việt Unicode NFC, cấu hình tại `configs/charset/charset_vi.yaml` và `src/trademark_ocr/charset.py`. Đã đảm bảo `charset_test == charset_train` và xử lý đúng 2 bẫy parseq: `normalize_unicode: false`, `remove_whitespace: false`.
 
@@ -325,7 +328,7 @@ python third_party/parseq/train.py --config-dir configs/hydra --config-name tm_c
 
 Các cờ hay dùng: `--batch-size 64` → `model.batch_size=64`; `--max-epochs 20` → `trainer.max_epochs=20`; `--num-workers 0` → `data.num_workers=0`; `--lr 7e-4` → `model.lr=7e-4`; `--devices 1` → `trainer.devices=1`.
 
-Checkpoint được lưu tại: `$DATA_ROOT/runs/<model>/<YYYY-MM-DD_HH-MM-SS>/checkpoints/last.ckpt` (hoặc `data/runs/...` nếu không đặt `DATA_ROOT`), kèm `config/config.yaml`. Riêng các run parseq chỉ lưu `config/hydra.yaml` + `config/overrides.yaml`; `evaluate.py` vẫn nhận đúng lớp PARSeq qua tên thư mục nên **không cần** `config.yaml`.
+Checkpoint được lưu tại: `$DATA_ROOT/runs/<model>/<YYYY-MM-DD_HH-MM-SS>/checkpoints/last.ckpt` (hoặc `data/runs/...` nếu không đặt `DATA_ROOT`), kèm `config/config.yaml`, `config/hydra.yaml`, `config/overrides.yaml` do Hydra lưu; run parseq cũng vậy (ví dụ `data/runs/parseq_ft/2026-11-05_20-59-08/config/`). `evaluate.py` đọc lớp model từ `config/config.yaml` (`model._target_`); chỉ khi không có file này mới đoán theo tên đường dẫn (`evaluate.resolve_model_class`).
 
 ### 2.3 Kết quả huấn luyện hiện tại
 
@@ -346,7 +349,7 @@ Cả 7 cấu hình ở mục 2.1 đọc chung `data/lmdb/train/trademark` (**51.
 - **Vì sao CRNN:** nhẹ nhất trong ba cấu hình from-scratch — **8,4 M tham số**, checkpoint ~**135 MB** — phù hợp máy hiện tại chỉ có CPU (i3-10105, 4 nhân/8 luồng), **7,6 GB RAM** và ổ repo chỉ còn **~3,5 GB**. TRBA (50 M, ~800 MB/checkpoint) cần ~3,2 GB cho top-3 + `last.ckpt`, gần kín dung lượng trống; PARSeq (24 M, ~383 MB/checkpoint) cũng nặng hơn CRNN đáng kể.
 - **Vì sao không chọn SVTR-CTC:** đã có kết quả from-scratch 10 epoch (US 69,4%, VN 11,4%); chạy lại không trả lời thêm câu hỏi nào. CRNN còn tạo cặp so sánh sạch với `crnn_ft` — **cùng kiến trúc, khác điểm khởi tạo** (from-scratch vs fine-tune) — nên tách được lợi ích của pretrained/fine-tune khỏi khác biệt kiến trúc.
 - **Đã chạy:** 50 epoch, batch 64, `num_workers=2`, CPU i3-10105; checkpoint ghi ra ổ ngoài `/media/zaibachkhoa/AC84-F995/`, ~28–30 phút/epoch (~24 giờ wall, có resume sau các lần mất điện). Kết quả: `val_accuracy` **82,33%** (checkpoint epoch 50, model sau SWA), US **80,96%** exact / 89,16% char, VN zero-shot 2.000 **20,00%** exact / 24,42% char.
-- **So với `crnn_ft` (cùng kiến trúc, fine-tune 20 epoch):** E1 from-scratch 50 epoch **cao hơn trên US** (80,96% vs 74,9%) và tương đương VN (20,0% vs 19,4%) — ở quy mô này **ngân sách epoch quan trọng hơn điểm khởi tạo**; kết luận “fine-tune luôn thắng” không đúng.
+- **So với `crnn_ft` (cùng kiến trúc, fine-tune 20 epoch):** E1 from-scratch 50 epoch **cao hơn trên US** (80,96% vs 74,9%) và tương đương VN (20,0% vs 19,4%) — hai run khác cả số epoch (50 so với 20) lẫn điểm khởi tạo, nên **chưa tách được yếu tố nào quyết định**. Điều nói được là ở quy mô này, fine-tune 20 epoch không tự động thắng train từ đầu 50 epoch.
 - **Kỳ vọng:** baseline **không vượt** TRBA/PARSeq-FT (84,2% / 88,7% US). Mục tiêu là **minh hoạ/đối chứng**, không phải thay model tốt nhất; kết quả thấp hơn cũng là thông tin hợp lệ nếu báo trung thực.
 - **Đồ thị accuracy:** `src/trademark_ocr/train_curves.py` hiện chỉ vẽ `loss`, `val_loss`, `val_accuracy`, `val_NED`, **chưa có train accuracy**. Đồ thị sẽ có **`val_accuracy` theo epoch** và **test US/VN tại cuối run**. Muốn có train accuracy thật cần thêm callback tính accuracy trên một **subset train cố định** mỗi epoch (không chấm toàn bộ 51.230 mẫu vì quá tốn thời gian); phần này bổ sung khi có code.
 - **Trạng thái:** đã điền kết quả thực 50 epoch (xem Bảng 4 và khối “Kết quả thực E1/E2” ngay trước mục 2).
@@ -478,9 +481,10 @@ Các cột `strict`, `bỏ hoa/thường`, `bỏ dấu` **không phải 3 bộ t
 
 Bản trước gộp mọi model và mọi tập vào chung một hình. Hai bảng dưới tách riêng **từng model trên từng tập**:
 
-1. **Nguyên nhân sai.** Mỗi mẫu thuộc đúng một nhóm, xét theo thứ tự: đúng → quá dài (> 25 ký tự) → ngoài bảng ký tự → chỉ sai hoa/thường → chỉ sai dấu → sai khác.
+1. **Nguyên nhân sai.** Mỗi mẫu thuộc đúng một nhóm, xét theo thứ tự: đúng → quá dài (> 25 ký tự) → ngoài bảng ký tự → chỉ sai hoa/thường → sai dấu (có thể kèm hoa/thường) → sai khác.
+   - Nhóm "sai dấu" dùng mức so khớp bỏ dấu **và** bỏ hoa/thường, nên có thể gồm cả mẫu vừa sai dấu vừa sai hoa/thường. Công cụ `error_analysis` hiện in tên nhóm này là "chỉ sai dấu".
    - Hai nhóm "quá dài" và "ngoài bảng ký tự" là giới hạn của model: không đọc được dù nhìn tốt đến đâu.
-   - Hai nhóm "chỉ sai hoa/thường" và "chỉ sai dấu" đến từ quy ước ghi nhãn và việc thiếu dữ liệu có dấu.
+   - Hai nhóm "chỉ sai hoa/thường" và "sai dấu" đến từ quy ước ghi nhãn và việc thiếu dữ liệu có dấu.
    - Chỉ nhóm cuối ("sai khác") mới là lỗi nhận dạng hình ảnh thật.
 2. **Recall theo loại ký tự** (HOA / thường / có dấu / số / khoảng trắng / khác): đo trực tiếp model đọc đúng bao nhiêu phần trăm chữ có dấu.
 
@@ -491,7 +495,7 @@ python -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figu
 
 **Bảng 1 — Nguyên nhân sai (mỗi mẫu thuộc đúng một nhóm):**
 
-| model | tập | n | đúng | quá dài (> 25 ký tự) | ngoài bảng ký tự | chỉ sai hoa/thường | chỉ sai dấu | sai khác |
+| model | tập | n | đúng | quá dài (> 25 ký tự) | ngoài bảng ký tự | chỉ sai hoa/thường | sai dấu (có thể kèm hoa/thường) | sai khác |
 |---|---|---|---|---|---|---|---|---|
 | crnn_ft | US | 2847 | 2132 (74,9%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 4 (0,1%) | 711 (25,0%) |
 | crnn_ft | VN | 2000 | 388 (19,4%) | 425 (21,2%) | 19 (0,9%) | 183 (9,2%) | 36 (1,8%) | 949 (47,5%) |
@@ -519,7 +523,7 @@ python -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figu
 
 1. **Trên US, gần như toàn bộ lỗi là lỗi nhận dạng hình ảnh** ("sai khác" 11,1–30,5%); sai hoa/thường bằng 0 vì nhãn USPTO luôn viết hoa. Vì vậy bảng này xác nhận kết luận ở mục 2.4: khoảng cách giữa các model trên US đến từ khả năng đọc ảnh, không phải quy ước nhãn.
 2. **Trên VN, 22,1% mẫu không thể đọc đúng do giới hạn của model** (21,2% quá dài + 0,9% ngoài bảng ký tự) — phần này không phản ánh chất lượng nhận dạng. Trong 1.556 mẫu còn lại, lỗi "sai khác" vẫn là 41,1% với `parseq_ft`, 48,8% `trba_ft`, 61,0% `crnn_ft`, 78,0% `svtrctc`.
-3. **Hai nhóm lỗi do quy ước/thiếu dữ liệu cũng đáng kể trên VN**: chỉ sai hoa/thường 5,0–13,4%, chỉ sai dấu 0,8–4,8%. Nếu bỏ qua hai nhóm này (mức "bỏ hoa/thường" ở mục 2.4), `parseq_ft` tăng từ 27,6% lên 41,1%.
+3. **Hai nhóm lỗi do quy ước/thiếu dữ liệu cũng đáng kể trên VN**: chỉ sai hoa/thường 5,0–13,4%, sai dấu (có thể kèm hoa/thường) 0,8–4,8%. Nếu bỏ qua hai nhóm này (mức "bỏ hoa/thường" ở mục 2.4), `parseq_ft` tăng từ 27,6% lên 41,1%.
 4. **Recall chữ thường và chữ có dấu trên VN gần bằng 0** (thường: 0,0% ở cả 4 model; có dấu: 0–0,1%). Đây là bằng chứng trực tiếp cho nguyên nhân "dữ liệu train gần như không có chữ thường/dấu" ở mục 1.0: model không chỉ yếu, mà gần như **chưa từng học** hai loại ký tự này.
 5. **Recall chữ HOA trên VN vẫn giảm mạnh so với US** (56,7% so với 95,7% ở `parseq_ft`), dù chữ HOA là loại duy nhất model được học. Phần sụt này mới là khác biệt **hình ảnh/domain** (font, bố cục, chất lượng ảnh) — lớn hơn nhiều so với chênh lệch giữa các model trên US.
 6. **Recall chữ số và khoảng trắng trên VN cũng thấp** (số 2,1–18,6%, khoảng trắng 6,2–34,6%). Một phần do căn nhãn trên chuỗi dài bị đọc thiếu/đọc thừa, nên nên đọc con số này cùng bảng nguyên nhân sai, không tách riêng.
