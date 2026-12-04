@@ -188,13 +188,29 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 |---|---|---|---|---|---|---|
 | A (hiện tại) | Kết quả baseline đã có trên nhánh báo cáo (không phải nhánh thí nghiệm mới) | 51.230 US | 2.846 US | 2.847 US + 2.000 VN | zero-shot domain shift | `crnn_ft/trba_ft/parseq_ft/svtrctc` với `configs/hydra/tm_*_ft.yaml` (hoặc `tm_svtrctc.yaml`), train bằng `scripts/05_train.sh`/`09_full_pipeline_cpu.sh`, chấm bằng `scripts/06_eval.sh`. Baseline from-scratch E1 nằm ở nhánh `18-baseline-scratch`: `bash scripts/10_train_scratch_50ep.sh --data-root ... --lmdb ... --epochs 50 --batch-size 64 --num-workers 2`. |
 | B (trộn VN) | Đề xuất gốc trong bảng này; **nhánh `19-train-vn` triển khai biến thể không rò rỉ** (pool VN crawl riêng, test VN giữ 2.000) | 51.230 US + 1.000 VN | 2.846 US | 2.847 US + 1.000 VN | trộn có cải thiện VN không, US có tụt không | Biến thể 19-train-vn/E2: dựng `lmdb_vn` theo `docs/p3_train_vn.md`, rồi `bash scripts/11_train_crnn_mix.sh --data-root data --epochs 50 --batch-size 64 --num-workers 2` (CRNN mix, `tm_crnn` + `data.root_dir=lmdb_vn data.train_dir=mix`). Hoặc PARSeq mix: `configs/hydra/tm_parseq_mix.yaml` (`model=parseq_mix`). |
-| C (fine-tune 2 giai đoạn) | Chưa có nhánh/code triển khai | 51.230 US → fine-tune 1.000 VN | 500 VN (tách từ train) | 2.847 US + 1.000 VN | adaptation 2 giai đoạn có tốt hơn trộn không | Dự kiến: fine-tune từ checkpoint US tốt nhất bằng `configs/hydra/tm_parseq_ft_vn.yaml` (`model=parseq_ft_vn`, `data.root_dir=data/lmdb_vn`, `train_dir=vn`), sau khi chuẩn bị split/val VN; cần bổ sung script/chính sách chọn checkpoint. |
+| C (fine-tune 2 giai đoạn) | Có nhánh/code: `20-finetune-vn` (`scripts/12_finetune_vn.sh`, `docs/p4_finetune_vn.md`). Đã chạy trên máy khác (admin3t) 17:56 03/12/2026; **kết quả chưa mang sang máy này** (sẽ có `nhanh_c_ketqua.tgz`: CSV, summary, `pick_ckpt.json`). | 51.230 US → fine-tune 1.000 VN (1b) | chỉ 500 VN (val 1b) | 2.847 US + 500 VN (test 1b) | adaptation 2 giai đoạn có tốt hơn trộn không | PARSeq có pretrained. Giai đoạn 1 = `parseq_ft` run `2026-11-05_20-59-08` (`last.ckpt`), đúng checkpoint PARSeq-FT của báo cáo. Giai đoạn 2 fine-tune 30 epoch trên 1.000 VN 1b, chọn checkpoint theo val VN; lr 1,4e-4 (giả định chưa dò, PARSeq nhân batch/256). Cùng bộ test 1b với B. |
 
 - Chia 2.000 mẫu VN **stratified** theo có dấu / không dấu, dài ≤25 / >25, viết hoa toàn bộ / hỗn hợp để hai nửa cùng phân bố.
-- **Bản triển khai thực tế (nhánh 19)** tương ứng nhánh B nhưng thay 1.000 mẫu lấy từ test bằng **pool crawl VN riêng**, nên validation vẫn là US + val VN và test vẫn đủ 2.000 mẫu. Nhánh C (fine-tune 2 giai đoạn) chưa triển khai.
+- **Bản triển khai thực tế (nhánh 19)** tương ứng nhánh B nhưng thay 1.000 mẫu lấy từ test bằng **pool crawl VN riêng**, nên validation vẫn là US + val VN và test vẫn đủ 2.000 mẫu. **Nhánh C** đã có code trên `20-finetune-vn` và chạy theo thiết kế 1b (500 test VN in-domain); kết quả C chờ gói `nhanh_c_ketqua.tgz` mang sang.
 - Cách tiết kiệm dữ liệu nhất là **2-fold chéo** trên 2.000 mẫu VN (train 1.000 → test 1.000, rồi đảo lại), lấy trung bình: vừa dùng hết dữ liệu vừa giữ test sạch.
 - **Chính sách độ dài:** hoặc nâng `max_label_length` lên 32 (trần thời gian CTC của đầu vào 32×128 là 32 bước) và áp dụng cùng chính sách cho train lẫn test; hoặc loại nhãn >25 khỏi cả hai và báo coverage — không để test phạt oan những mẫu train không học được.
-- Báo **hai bảng riêng**: “zero-shot US→VN” (bảng cũ) và “supervised in-domain VN” (thí nghiệm mới), kèm bootstrap CI — 1.000 mẫu test cho CI khoảng ±3 điểm %.
+- Báo **hai bảng riêng**: “zero-shot US→VN” (bảng cũ) và “supervised in-domain VN” (thí nghiệm mới). Với test 1b **500 mẫu**, khoảng tin cậy 95% xấp xỉ **±4,4 điểm %** ở tỷ lệ ~50% (nhỏ hơn ở tỷ lệ rất cao/thấp); chênh A/B/C nhỏ hơn biên này chưa kết luận được.
+
+**Bảng supervised in-domain VN (A/B/C, thiết kế 1b — cùng bộ test 500 VN):**
+
+| Nhánh | Kiến trúc / khởi tạo | Train VN | Val | Test US (2.847) exact / char | Test VN 1b (500) exact / char | Ghi chú |
+|---|---|---|---|---|---|---|
+| A / E1 | CRNN từ đầu | 0 (US-only) | 2.846 US | 80,96% / 89,16% | 19,40% / 24,27% (zero-shot, cùng 500 mẫu 1b) | Tham khảo zero-shot trên split 1b; **không phải supervised VN**. |
+| B / E2 | CRNN từ đầu | 1.000 VN trộn US (VN×2, hiệu dụng 788 sau lọc >25) | 2.846 US + 500 VN | *chờ eval* | *chờ eval* | `19-train-vn`, 30 epoch, chọn theo val trộn US+VN. |
+| C | PARSeq pretrained (`baudm/parseq` → `parseq_ft`) | 1.000 VN, fine-tune 2 giai đoạn | chỉ 500 VN | *chờ kết quả từ admin3t* | *chờ kết quả từ admin3t* | `20-finetune-vn`, giai đoạn 1 = `parseq_ft` `2026-11-05_20-59-08/last.ckpt`; giai đoạn 2 30 epoch; chọn checkpoint theo val VN (`pick_ckpt.json`). |
+
+**Ghi chú bắt buộc khi so sánh A/B/C:**
+
+- **Khác kiến trúc/khởi tạo:** C dùng PARSeq pretrained; A/B dùng CRNN từ đầu. Chênh C so với B gồm cả kiến trúc, pretrained, và cách dùng dữ liệu VN — **không tách riêng** được nếu không chạy thêm biến thể cùng kiến trúc.
+- **Ngân sách tiếp xúc VN khác nhau:** ở C mỗi mẫu VN được thấy **30 lần** (30 epoch). Ở B/E2 (1b hiện tại) mỗi mẫu VN được thấy **60 lần** (30 epoch × VN×2); thiết kế B gốc 50 epoch × VN×2 sẽ là 100 lần — cần ghi đúng theo run thực tế khi điền.
+- **`lr` 1,4e-4 của C là giả định chưa dò** (1/5 lr giai đoạn 1, PARSeq nhân batch/256); chưa có sweep.
+- **Test 500 mẫu:** 95% CI ~±4,4 điểm %; không so số test 500 với bảng zero-shot 2.000 mẫu.
+- **Không chia lại VN, không ghi đè `test_vn`, không push nhánh `backup-*`.**
 
 > **Điều kiện dữ liệu (cập nhật 1b, 02/12/2026):** bộ VN 2.000 gốc đã có trên máy; sau khi chốt 1b đã được tách thành 1000 train / 500 val VN / 500 test VN. `data/lmdb/test/test_vn` hiện là **500 mẫu** (holdout 1b), bản gốc 2.000 backup tại `data/lmdb/test/test_vn_full2000_backup`. `lmdb_vn/train/vn`, `lmdb_vn/val/vn`, `lmdb_vn/train/mix` (US+VN×2), và `lmdb_vn/val/us` đã dựng xong. US train/val/test vẫn nguyên. Thư mục `data/` bị `.gitignore`.
 
@@ -204,7 +220,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 | Thí nghiệm | Dữ liệu train | Epoch | val tốt nhất | Test US (2.847): exact / char | Test VN: exact / char | Run |
 |---|---|---|---|---|---|---|
 | **E1** — CRNN from-scratch | 51.230 US | 50 | **82,33% (epoch 50)** | **80,96%** / 89,16% | **20,00%** / 24,42% (zero-shot, n=2000, coverage 77,80%) | `2026-12-02_01-41-04` |
-| **E2** — CRNN mix US+VN (1b) | 51.230 US + 1.000 VN (788 sau lọc >25 ký tự) | 30 | — | — | — | **đang chạy / chờ summary** |
+| **E2** — CRNN mix US+VN (1b) | 51.230 US + 1.000 VN (788 sau lọc >25 ký tự) | 30 | **74,14% (epoch 30)** | **74,53%** / 85,64% | **17,80%** / 18,37% (in-domain, n=500, coverage 77,80%) | `2026-12-03_12-00-03` |
 
 - E1 chấm trên **2.000 mẫu VN gốc** (zero-shot, so được với Bảng 1b). E2 chấm trên **500 mẫu VN in-domain** (holdout của thiết kế 1b), không so trực tiếp với cột zero-shot 2.000.
 - `char` = char-accuracy = `max(0, 1 − CER)`; exact = đúng toàn bộ chuỗi (strict, phân biệt hoa/thường).
@@ -212,6 +228,9 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 - E2 dùng chung siêu tham số với E1; val của E2 trộn **2.846 US + 500 VN** (VN hiệu dụng 394/500 sau lọc >25 ký tự), nên `val_accuracy` chủ yếu phản ánh tập US; VN in-domain được chấm riêng ở cột Test VN.
 - **Xu hướng E1** — đỉnh **82,33%**; 10 lần đo cuối 80,71%–82,33%, trung bình 81,56% → đỉnh rơi vào lần đo cuối — đúng hành vi SWA: PL chuyển trọng số trung bình và chạy thêm epoch cập nhật BatchNorm ở cuối train.
 - **E1 — checkpoint được chọn:** `epoch=50` là **model sau SWA**: PL lấy trung bình trọng số các epoch cuối rồi chạy thêm một epoch cập nhật BatchNorm, nên val cuối (82,33%) cao hơn đỉnh trước SWA (82,26% @ epoch 34). Đây đúng là ý nghĩa “val (sau SWA)” đã giải thích ở §2.4.
+- **Xu hướng E2** — đỉnh **74,14%**; 10 lần đo cuối 72,81%–74,14%, trung bình 73,48% → đỉnh rơi vào lần đo cuối — đúng hành vi SWA: PL chuyển trọng số trung bình và chạy thêm epoch cập nhật BatchNorm ở cuối train.
+- **Cùng 500 mẫu VN in-domain:** E1 zero-shot 19,40% → E2 17,80% (-1,60 điểm exact); char 24,27% → 18,37% (-5,90 điểm).
+- **Test US:** E1 80,96% → E2 74,53% (-6,43 điểm exact); char 89,16% → 85,64% (-3,52 điểm) — thêm VN đổi chất lượng US thế nào.
 <!-- E1E2-RESULTS:END -->
 
 ## 2. Quá trình huấn luyện
@@ -301,7 +320,7 @@ Cả 7 cấu hình ở mục 2.1 đọc chung `data/lmdb/train/trademark` (**51.
 
 | # | Cấu hình | Đã train trên bản đầy đủ | Epoch | val_accuracy tốt nhất | Test US | Test VN (bỏ hoa/thường) | Ghi chú |
 |---|---|---|---|---|---|---|---|
-| 1 | **CRNN** (chọn baseline) | Có | 50 | 82,33% | 80,96% | 29,25% | From-scratch 50 epoch, 8,4 M tham số (`2026-12-02_01-41-04`); VN zero-shot 2.000 mẫu; chấm bằng checkpoint val tốt nhất (epoch 50) |
+| 1 | **CRNN** (chọn baseline) | Có | 50 | 82,33% | 80,96% | 20,00% (29,25%) | From-scratch 50 epoch, 8,4 M tham số (`2026-12-02_01-41-04`); VN zero-shot 2.000 mẫu; chấm bằng checkpoint val tốt nhất (epoch 50) |
 | 2 | **TRBA** | Chưa | — | — | — | — | Chỉ có checkpoint cũ 16/10 trên bản 500 mẫu |
 | 3 | **PARSeq** | Chưa | — | — | — | — | Chỉ có checkpoint cũ 16/10 trên bản 500 mẫu |
 | 4 | **SVTR-CTC** | Có | 10 | 71,82% | 69,4% | 11,4% (16,4%) | Train từ đầu; checkpoint chấm test là model sau SWA (`data/runs/svtrctc/2026-11-06_04-21-57/`) |
@@ -423,7 +442,7 @@ Các cột `strict`, `bỏ hoa/thường`, `bỏ dấu` **không phải 3 bộ t
 | # | Thí nghiệm | Train / validation | Test US | Test VN | Trạng thái |
 |---|---|---|---|---|---|
 | E1 | **CRNN from-scratch, 50 epoch** (#1 baseline) | 51.230 US / 2.846 US; `val_accuracy` tốt nhất **82,33%** (epoch 50) | 2.847 ảnh: **80,96% exact / 89,16% char** | 2.000 ảnh (zero-shot): **20,00% exact / 24,42% char**, coverage 77,80% | **Xong** (`2026-12-02_01-41-04`) |
-| E2 | **CRNN from-scratch US+VN mix, 30 epoch (thiết kế 1b)** — tách `test_vn` 2.000 thành 1000 train / 500 val VN / 500 test VN (seed 1111, stratified), không crawl | 51.230 US + 1.000 VN / 2.846 US + 500 VN | 2.847 ảnh | 500 ảnh VN (in-domain, tách từ test_vn 2.000) | **Đang chạy** từ 12:00 03/12 (30 epoch, ~15 giờ) |
+| E2 | **CRNN from-scratch US+VN mix, 30 epoch (thiết kế 1b)** — tách `test_vn` 2.000 thành 1000 train / 500 val VN / 500 test VN (seed 1111, stratified), không crawl | 51.230 US + 1.000 VN (hiệu dụng 788 VN sau lọc >25 ký tự) / val VN 394 / 2.846 US + 500 VN | 2.847 ảnh: **74,53% exact / 85,64% char** | 500 ảnh VN (in-domain): **17,80% exact / 18,37% char**, coverage 77,80% | **Xong** (`2026-12-03_12-00-03`, val tốt nhất 74,14% @ epoch 30) |
 
 - **E1** giữ nguyên bộ test US/VN như Bảng 1a–1b để so sánh trực tiếp; mục tiêu là baseline/đối chứng, **không kỳ vọng vượt** các model `*_ft`. Kết quả E1 sẽ báo **cả accuracy exact và char-accuracy**.
 - **E2 (1b, chốt 02/12/2026)** chạy trên cùng CRNN baseline, cùng ngân sách epoch, để tách ảnh hưởng của dữ liệu VN khỏi kiến trúc. Theo lựa chọn 1b, `test_vn` 2.000 được tách 1000 train / 500 val VN / 500 test VN (seed 1111, stratified; backup gốc tại `data/lmdb/test/test_vn_full2000_backup`, `data/processed/split_vn_*_1b.csv`). Vì vậy kết quả E2 **không so trực tiếp** với cột VN zero-shot 2.000 mẫu ở Bảng 1b; báo riêng như in-domain VN 500 mẫu, kèm exact + char-accuracy, và nêu rõ tradeoff mất bộ test zero-shot sạch.
