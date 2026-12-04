@@ -1,0 +1,40 @@
+{
+  "n": 500.0,
+  "accuracy": 0.266,
+  "ned": 0.460435776532793,
+  "one_minus_ned": 0.539564223467207,
+  "cer": 0.6514840798704803,
+  "char_accuracy": 0.3485159201295197,
+  "mean_label_len": 18.53,
+  "mean_pred_len": 11.486,
+  "accuracy_nocase": 0.408,
+  "one_minus_ned_nocase": 0.6955731476633178,
+  "accuracy_base": 0.454,
+  "one_minus_ned_base": 0.7148053949264968,
+  "coverage": 0.778,
+  "n_too_long": 107,
+  "n_unsupported_char": 22,
+  "in_scope": {
+    "n": 389.0,
+    "accuracy": 0.34190231362467866,
+    "ned": 0.371817677487519,
+    "one_minus_ned": 0.628182322512481,
+    "cer": 0.4437250996015936,
+    "char_accuracy": 0.5562749003984064,
+    "mean_label_len": 10.323907455012854,
+    "mean_pred_len": 9.904884318766067,
+    "accuracy_nocase": 0.5244215938303342,
+    "one_minus_ned_nocase": 0.8162215536089131,
+    "accuracy_base": 0.583547557840617,
+    "one_minus_ned_base": 0.8356516724272118
+  },
+  "ckpt": "data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt",
+  "subset": "test_vn",
+  "report": "reports/parseq_ft_vn500.csv",
+  "model_class": "strhub.models.parseq.system.PARSeq",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}

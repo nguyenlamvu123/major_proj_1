@@ -202,7 +202,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 |---|---|---|---|---|---|---|
 | A / E1 | CRNN từ đầu | 0 (US-only) | 2.846 US | 80,96% / 89,16% | 19,40% / 24,27% (zero-shot, cùng 500 mẫu 1b) | Tham khảo zero-shot trên split 1b; **không phải supervised VN**. |
 | B / E2 | CRNN từ đầu | 1.000 VN trộn US (VN×2, hiệu dụng 788 sau lọc >25) | 2.846 US + 500 VN | 74,53% / 85,64% | 17,80% / 18,37% | `19-train-vn`, 30 epoch, chọn theo val trộn US+VN (val tốt nhất 74,14% @ epoch 30); run `2026-12-03_12-00-03`, số lấy từ khối “Kết quả thực E1/E2” bên dưới. |
-| Mốc của C: `parseq_ft` gốc | PARSeq pretrained, chưa thấy VN (giai đoạn 1) | 0 (US-only) | 2.846 US | 88,69% / 94,18% | 26,60% / 34,85% (zero-shot, cùng 500 mẫu 1b) | US: `reports/parseq_ft_us.summary.json`. VN: lọc 500 mẫu test 1b từ `reports/parseq_ft_vn.csv` (lượt chấm 2.000 mẫu) theo `serial_number`, ghép đủ 500/500, nhãn khớp 500/500; **chưa chấm lại trực tiếp trên LMDB 1b**. |
+| Mốc của C: `parseq_ft` gốc | PARSeq pretrained, chưa thấy VN (giai đoạn 1) | 0 (US-only) | 2.846 US | 88,69% / 94,18% | 26,60% / 34,85% (zero-shot, cùng 500 mẫu 1b) | US: `reports/parseq_ft_us.summary.json`. VN: chấm trực tiếp trên LMDB test 1b ngày 04/12/2026 (`reports/parseq_ft_vn500.summary.json`); khớp với số lọc từ lượt chấm 2.000 mẫu `reports/parseq_ft_vn.csv` (500/500 mẫu cùng kết quả đúng/sai). |
 | **C** (best, epoch 9) | PARSeq pretrained (`baudm/parseq` → `parseq_ft`) | 1.000 VN, fine-tune 2 giai đoạn | chỉ 500 VN | **84,44%** / 93,27% | **26,40%** / 34,83% | **Kết quả chính.** `20-finetune-vn`, giai đoạn 1 = `parseq_ft` `2026-11-05_20-59-08/last.ckpt`; giai đoạn 2 30 epoch; checkpoint chọn theo val VN (37,56% @ epoch 9, `pick_ckpt.json`). |
 | C (last, epoch 29) | như trên | như trên | như trên | 82,44% / 93,03% | 27,20% / 35,64% | Đối chiếu: checkpoint cuối, sau SWA. |
 
@@ -221,7 +221,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 - **Ngân sách tiếp xúc VN khác nhau:** ở C mỗi mẫu VN được thấy **30 lần** (30 epoch). Ở B/E2 (1b hiện tại) mỗi mẫu VN được thấy **60 lần** (30 epoch × VN×2); thiết kế B gốc 50 epoch × VN×2 sẽ là 100 lần — cần ghi đúng theo run thực tế khi điền.
 - **`lr` 1,4e-4 của C là giả định chưa dò** (1/5 lr giai đoạn 1, PARSeq nhân batch/256); chưa có sweep.
 - **Khác ngân sách epoch giữa A và B:** E1 50 epoch, E2 30 epoch; so A với B lẫn cả tác động của số epoch.
-- **Mốc của C suy từ CSV:** số `parseq_ft` trên 500 mẫu lấy từ lượt chấm 2.000 mẫu (cùng checkpoint, ghép theo `serial_number`). Muốn chắc chắn thì chấm lại trực tiếp: `python -m trademark_ocr.evaluate --ckpt data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt --subset test_vn --data-root <thư mục có lmdb/test/test_vn 500 mẫu> --out reports/parseq_ft_vn500.csv --device cpu`.
+- **Mốc của C đã chấm trực tiếp (04/12/2026):** `PYTHONPATH=src:third_party/parseq python -m trademark_ocr.evaluate --ckpt data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt --subset test_vn --data-root <thư mục có lmdb/test/test_vn 500 mẫu> --out reports/parseq_ft_vn500.csv --device cpu --batch-size 16 --num-workers 0` cho acc 26,60%, char 34,85%, coverage 77,8%, trùng số lọc từ lượt chấm 2.000 mẫu. Có 24 mẫu khác chuỗi dự đoán giữa hai lượt, nhưng cả 24 đều sai ở cả hai lượt, có độ tin cậy rất thấp (trung bình 0,027), và tổng số lỗi ký tự bằng nhau; nguyên nhân chưa kiểm chứng.
 - **Test 500 mẫu:** 95% CI ~±4,4 điểm %; không so số test 500 với bảng zero-shot 2.000 mẫu.
 - **Không chia lại VN, không ghi đè `test_vn`, không push nhánh `backup-*`.**
 
@@ -1016,7 +1016,7 @@ Cột cuối ghi code và hướng dẫn đã chuẩn bị trên nhánh riêng; 
 | ~~Chạy nhánh 18: baseline `crnn`~~ **đã xong** E1 50 epoch (`2026-12-02_01-41-04`); phần kiểm tra trên tập train chưa có kết quả trong báo cáo | người chạy thí nghiệm | — |
 | ~~Chạy nhánh 19: train B/E2~~ **đã xong** theo thiết kế 1b (`2026-12-03_12-00-03`); duyệt tay nhãn VN chưa có kết quả trong báo cáo | người chạy thí nghiệm | — |
 | ~~Chạy nhánh 20: C fine-tune 2 giai đoạn~~ **đã xong** 03/12/2026 (`parseq_ft_vn_c/2026-12-03_17-56-38`) | người chạy thí nghiệm | — |
-| Chấm lại trực tiếp `parseq_ft` trên LMDB test VN 500 mẫu để xác nhận mốc của C (khoảng 3 phút CPU) | người chạy thí nghiệm | trước checkpoint 2 |
+| ~~Chấm lại trực tiếp `parseq_ft` trên LMDB test VN 500 mẫu để xác nhận mốc của C~~ **đã xong 04/12/2026**, khớp số đã điền | người chạy thí nghiệm | — |
 | Quyết định có dò `lr`/epoch cho C và chạy lại E2 50 epoch cho cùng ngân sách với E1 hay không; nếu dò thì chỉ nhìn val VN, không nhìn test | nhóm đồ án | trước checkpoint 2 |
 
 **Tài liệu tham khảo:** `README.md`, `DESIGN.md` (mục 01–16), `ACCEPTANCE.md` (mục 01–16), `REVIEW.md`, `docs/colab/*.ipynb`, [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md), `reports/final_summary.md`, `reports/figures/train_curves.md`.
