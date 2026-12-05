@@ -1,4 +1,6 @@
-# Bộ 20 câu hỏi – đáp án bảo vệ đồ án
+# Bộ 28 câu hỏi – đáp án bảo vệ đồ án
+
+> 20 câu đầu là bộ chung; **câu 21–28** bổ sung trả lời trực tiếp 7 góp ý trong `checkpoint1` (buổi checkpoint 1). Góp ý #4 được tách thành 2 câu (LMDB/số mẫu và thị trường/ngôn ngữ); góp ý #6 gộp val/train + SWA trong 1 câu.
 
 > Tài liệu ôn vấn đáp, bám theo số liệu trong `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md` và bản đọc nhanh `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN4person.md`. Nguyên tắc trả lời: **nêu dữ kiện trước, nhận định sau**, không nói mạnh hơn số liệu. Trước khi bảo vệ nên mở lại báo cáo đối chiếu từng con số.
 
@@ -103,6 +105,75 @@ Exact thấp hơn char nhiều là bình thường: một chuỗi dài 15 ký t�
 **Trả lời:** Đóng góp: (1) pipeline **tái lập được** từ dữ liệu → train → eval → báo cáo; (2) so sánh **nhiều kiến trúc trên cùng bộ dữ liệu**; (3) bộ test VN + **thiết kế 1b** tách in-domain; (4) phân tích val/train bằng `train_sample`; (5) báo cáo **trung thực về hạn chế**, không overclaim SOTA.
 
 Về dữ liệu: USPTO Text Trademark là dữ liệu **công khai** dùng cho nghiên cứu; cần ghi nguồn và **không dùng thương mại** khi chưa rõ giấy phép. Ảnh logo có thể chứa nhãn hiệu đã đăng ký; chỉ dùng nội bộ phục vụ đồ án, không phát hành lại ảnh gốc.
+
+## Phần E — 8 câu về góp ý buổi checkpoint 1 (câu 21–28)
+
+> Nguồn góp ý: file `checkpoint1` (7 ý). Mỗi đáp án nêu việc đã làm, số liệu và chỗ xem trong báo cáo.
+
+### Câu 21 (góp ý #1). Vì sao nên trộn US+VN hoặc fine-tune trên VN? Đồ án đã làm gì, kết quả?
+
+**Trả lời:** Vì tập train US gần như **không có chữ thường và chữ có dấu**: 99,99% nhãn train không có chữ thường, chỉ 0,49% có dấu. Trong khi test VN có **38,60%** nhãn có chữ thường và **27,90%** có dấu (24,55% chắc chắn là tiếng Việt). Học thêm VN là cách bổ sung đúng phần thiếu này.
+
+Đồ án đã làm **cả hai hướng** trong thiết kế 1b (tách `test_vn` 2.000 thành 1.000 train / 500 val / 500 test, không crawl):
+- **B/E2 — trộn:** CRNN from-scratch train 51.230 US + 1.000 VN (VN×2), 30 epoch.
+- **C — fine-tune 2 giai đoạn:** PARSeq pretrained (`parseq_ft`) → fine-tune 1.000 VN, 30 epoch.
+
+Kết quả (exact / char):
+- E2: US **74,53% / 85,64%**; VN 500 **17,80% / 18,37%**. E1 zero-shot cùng 500 mẫu: US 80,96% / 89,16%; VN **19,40% / 24,27%**.
+- C best: US **84,44% / 93,27%**; VN 500 **26,40% / 34,83%**. Mốc `parseq_ft` gốc: US 88,69% / 94,18%; VN **26,60% / 34,85%**.
+
+**Nhận định:** ở quy mô hiện tại, cả trộn lẫn fine-tune **chưa cải thiện exact trên VN** và đều **tụt US**. Giả thuyết: 1.000 VN quá ít (~2% tập train), nhãn VN chưa duyệt, coverage test chỉ 77,8%, `lr` của C chưa dò. **Không** kết luận "trộn VN vô ích"; cần thêm dữ liệu/nhãn sạch trước khi kết luận.
+
+### Câu 22 (góp ý #2). EDA đã làm gì, phát hiện gì? Phân tích lỗi chỉ ra điều gì?
+
+**Trả lời:** Đã chạy `label_stats` (mục 1.0) và `error_analysis --no-plot` (mục 2.4), gồm **thành phần nhãn** và **nguyên nhân sai + recall theo loại ký tự**.
+
+Dữ kiện chính:
+- **Thành phần nhãn:** train US 99,99% không chữ thường, 0,49% có dấu, 99,39% ASCII; test VN 38,60% có chữ thường, 27,90% có dấu, 71,90% ASCII.
+- **Nguyên nhân sai trên VN:** 21,2% nhãn quá dài (>25 ký tự) + 0,9% ngoài bảng ký tự = **22,1% không thể đúng** ở mọi model; phần còn lại mới phản ánh chất lượng nhận dạng.
+- **Recall trên VN gần bằng 0 với chữ thường (0,0%) và chữ có dấu (0–0,1%)** ở cả 4 model — khớp với việc train thiếu hai loại này.
+- **Recall chữ HOA trên VN vẫn giảm mạnh** so với US (ví dụ `parseq_ft`: 56,7% vs 95,7%), cho thấy còn phần sụt do **khác miền ảnh** (font, bố cục, chất lượng ảnh).
+
+**Nhận định:** EDA + phân tích lỗi giúp tách "lỗi do giới hạn model/quy ước nhãn" khỏi "lỗi nhận dạng thật", tránh quy mọi chênh lệch US–VN cho overfit.
+
+### Câu 23 (góp ý #3). Vì sao cần một kiến trúc train từ đầu làm baseline? E1 cho thấy gì?
+
+**Trả lời:** Trước đây kết luận "fine-tune thắng train từ đầu" dựa vào so `svtrctc` (10 epoch) với `crnn_ft` (20 epoch) — khác cả **kiến trúc** lẫn **số epoch**, chưa đủ căn cứ. Cần một baseline **cùng kiến trúc, cùng cấu hình**, chỉ khác khởi tạo.
+
+E1 là **CRNN from-scratch**, 50 epoch, batch 64, CPU (run `2026-12-02_01-41-04`, có resume sau mất điện): val **82,33%** (SWA epoch 50; đỉnh trước SWA 82,26%), test US **80,96% / 89,16%**, test VN 2.000 zero-shot **20,00% / 24,42%** (coverage 77,8%).
+
+**Nhận định:** from-scratch đạt ~81% US, không cách quá xa fine-tune pretrained; thậm chí cao hơn `crnn_ft` 20 epoch (74,89%) trên US — nhưng **khác số epoch** nên không quy cho kiến trúc. Muốn kết luận công bằng phải chạy cùng ngân sách epoch.
+
+### Câu 24 (góp ý #4a). Các LMDB trong bảng có phải "bản đầy đủ 56.923 US + 2.000 VN" không?
+
+**Trả lời:** **Không phải một LMDB gộp "56.923 US + 2.000 VN".** Con số **56.923** là tổng **ba tập US**: train 51.230 + val 2.846 + test_us 2.847. LMDB train chỉ có **51.230 mẫu US**; val/test là LMDB riêng. Bộ VN 2.000 là **tập test riêng**, không nằm trong 56.923; sau thiết kế 1b được tách 1.000 train / 500 val / 500 test.
+
+Các run gốc (`parseq_ft`, `trba_ft`, `crnn_ft`, `svtrctc`) train trên **51.230 mẫu US**. Một số lần chạy ngày 16/10 chỉ là **bản thử 500 mẫu**, checkpoint không còn trong repo — cần phân biệt "bản thử" với "bản đầy đủ". E2 dùng 51.230 US + 1.000 VN; C dùng 51.230 US rồi fine-tune 1.000 VN.
+
+### Câu 25 (góp ý #4b). "Thị trường đăng ký" là gì? "Ngôn ngữ nhãn" trả lời thế nào?
+
+**Trả lời:** **"Thị trường đăng ký"** là **nơi nhãn hiệu được bảo hộ**, không phải quốc tịch chủ sở hữu: tập chính là USPTO (Hoa Kỳ); bộ VN là nhãn nộp đơn/đăng ký tại Việt Nam (Cục SHTT, WIPO Publish). Một nhãn USPTO vẫn có thể thuộc doanh nghiệp nước ngoài và ngược lại.
+
+**Ngôn ngữ nhãn:** dữ liệu **không có cột ngôn ngữ**. Dấu là chỉ báo tự động duy nhất: 27,90% nhãn VN có ít nhất một ký tự có dấu, trong đó **24,55% (491/2.000) chắc chắn là tiếng Việt** (có ký tự riêng như ă, đ, ơ, ư hoặc dấu thanh); **72,1% còn lại** lẫn tên riêng, tiếng Anh, viết tắt và tiếng Việt không dấu nên **chưa tách được**. Muốn có tỉ lệ ngôn ngữ thật phải **gán nhãn tay ~200 mẫu** — đây là việc của nhóm (góp ý #4), chưa làm; không tự suy đoán.
+
+### Câu 26 (góp ý #5). Vì sao phải báo accuracy theo nhãn **và** theo chữ?
+
+**Trả lời:** Hai thước đo trả lời hai câu hỏi khác nhau:
+- **exact (cấp nhãn):** đúng **toàn bộ chuỗi**, sai 1 ký tự là 0 — khắt khe, phù hợp để so "đọc đúng cả nhãn".
+- **char accuracy = 1−CER (cấp ký tự):** phản ánh mức gần đúng; một chuỗi dài sai 1 ký tự vẫn ~93%.
+- **1−NED** là thước mềm ở cấp chuỗi, nằm giữa hai cách trên.
+
+Ví dụ E1 trên VN: **20,00% exact** nhưng **24,42% char**; C best: **26,40% exact** / **34,83% char**. Báo cả hai để không đánh giá sai: chỉ nhìn exact dễ bỏ qua model đọc gần đúng; chỉ nhìn char dễ che việc đọc sai cả nhãn. Báo cáo còn thêm **recall theo loại ký tự** (HOA/thường/dấu/số/khoảng trắng) để biết yếu ở đâu (mục 2.4).
+
+### Câu 27 (góp ý #6). "CRNN: val tốt hơn train?" và SWA — trả lời thế nào?
+
+**Trả lời:** **(a) "Val tốt hơn train" là hiểu nhầm từ đường loss.** `loss train` đo trên ảnh **augment**, ở **train mode** (BatchNorm batch, dropout), trung bình cả epoch; `val_loss` đo ảnh **gốc**, **eval mode**, sau epoch. Hai số không so trị tuyệt đối. Trước đây **chưa từng đo accuracy trên tập train**; nay đã đo trên 2.846 mẫu `train_sample` (seed 1111): **6/6 checkpoint cho train_sample ≥ val**, E1 **90,06%** vs val 82,33%. Vậy train không "kém" val.
+
+**(b) SWA** (Stochastic Weight Averaging) lấy trung bình trọng số các epoch cuối rồi cập nhật BatchNorm. Nó **không luôn tốt hơn**: `svtrctc` 70,52% so với 71,82% (−1,30 điểm); `crnn_ft` bản 8 epoch 72,59% so với 74,07% (−1,48 điểm). Với E1, sau SWA 82,33% cao hơn đỉnh trước SWA 82,26%. Vì vậy phải chấm **cả** epoch thường và model SWA, ghi rõ đang chấm model nào.
+
+### Câu 28 (góp ý #7). Góp ý #7 ghi "cần bổ sung" và bị cắt — xử lý thế nào?
+
+**Trả lời:** Nội dung góp ý #7 trong `checkpoint1` chỉ còn **"cần bổ sung"** và đã bị cắt, nên **chưa biết người góp ý muốn bổ sung gì**. Cách xử lý đúng là **ghi nhận là việc mở**, hỏi lại người góp ý trước checkpoint 2, **không tự suy đoán** rồi "trả lời khống". Việc này đã được đưa vào bảng "Bước tiếp theo" mục 4 của báo cáo. Nếu bị hỏi trong buổi bảo vệ, có thể nói thẳng: đây là điểm chưa có đủ thông tin, nhóm sẽ làm rõ với người góp ý.
 
 ---
 
