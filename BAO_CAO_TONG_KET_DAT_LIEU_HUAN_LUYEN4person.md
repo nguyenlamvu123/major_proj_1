@@ -41,11 +41,11 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 | A / E1 (CRNN từ đầu, US-only) | 0 | 80,96% / 89,16% | 19,40% / 24,27% | Zero-shot trên cùng 500 mẫu 1b |
 | B / E2 (CRNN mix US+VN) | 1.000 VN | 74,53% / 85,64% | 17,80% / 18,37% | In-domain; cùng kiến trúc với A |
 | Mốc `parseq_ft` gốc (chưa thấy VN) | 0 | 88,69% / 94,18% | 26,60% / 34,85% | Chấm trực tiếp 04/12/2026 |
-| **C best** (epoch 9) | 1.000 VN | 84,44% / 92,68% | 26,40% / 34,39% | Val chỉ VN |
-| C last (epoch 29) | 1.000 VN | 82,44% / 91,71% | 27,20% / 35,67% | |
+| **C best** (epoch 9) | 1.000 VN | 84,44% / 93,27% | 26,40% / 34,83% | Val chỉ VN |
+| C last (epoch 29) | 1.000 VN | 82,44% / 93,03% | 27,20% / 35,64% | |
 
 **Đọc số (dữ kiện):**
-- C (best) so với mốc `parseq_ft` gốc trên cùng 500 VN: exact gần như không đổi (26,40% vs 26,60%), char giảm nhẹ (34,39% vs 34,85%), US giảm 4,25 điểm.
+- C (best) so với mốc `parseq_ft` gốc trên cùng 500 VN: exact gần như không đổi (26,40% vs 26,60%), char gần như ngang (34,83% vs 34,85%), US giảm 4,25 điểm.
 - B (E2) so với A (E1) trên cùng 500 VN: exact giảm 1,60 điểm; US giảm 6,43 điểm.
 - C dùng val chỉ VN (394 mẫu dùng được) và chọn checkpoint theo `val_accuracy`; `val_loss` giảm nhưng `val_accuracy` gần phẳng — cần đọc thận trọng.
 
