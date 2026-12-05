@@ -243,7 +243,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 - Nguồn: `eval_best_*.summary.json` trong thư mục run; checkpoint được chọn theo `val_accuracy` cao nhất.
 - E2 dùng chung siêu tham số với E1; val của E2 trộn **2.846 US + 500 VN** (VN hiệu dụng 394/500 sau lọc >25 ký tự), nên `val_accuracy` chủ yếu phản ánh tập US; VN in-domain được chấm riêng ở cột Test VN.
 - **Xu hướng E1** — đỉnh **82,33%**; 10 lần đo cuối 80,71%–82,33%, trung bình 81,56% → đỉnh rơi vào lần đo cuối — đúng hành vi SWA: PL chuyển trọng số trung bình và chạy thêm epoch cập nhật BatchNorm ở cuối train.
-- **E1 — checkpoint được chọn:** `epoch=50` là **model sau SWA**: PL lấy trung bình trọng số các epoch cuối rồi chạy thêm một epoch cập nhật BatchNorm, nên val cuối (82,33%) cao hơn đỉnh trước SWA (82,26% @ epoch 34). Đây đúng là ý nghĩa “val (sau SWA)” đã giải thích ở §2.4.
+- **E1 — checkpoint được chọn:** `epoch=50` là **model sau SWA**: PL lấy trung bình trọng số các epoch cuối rồi chạy thêm một epoch cập nhật BatchNorm, nên val cuối (82,33%) cao hơn đỉnh trước SWA (82,26% @ epoch 35). Đây đúng là ý nghĩa “val (sau SWA)” đã giải thích ở §2.4.
 - **Xu hướng E2** — đỉnh **74,14%**; 10 lần đo cuối 72,81%–74,14%, trung bình 73,48% → đỉnh rơi vào lần đo cuối — đúng hành vi SWA: PL chuyển trọng số trung bình và chạy thêm epoch cập nhật BatchNorm ở cuối train.
 - **Cùng 500 mẫu VN in-domain:** E1 zero-shot 19,40% → E2 17,80% (-1,60 điểm exact); char 24,27% → 18,37% (-5,90 điểm).
 - **Test US:** E1 80,96% → E2 74,53% (-6,43 điểm exact); char 89,16% → 85,64% (-3,52 điểm) — thêm VN đổi chất lượng US thế nào.
