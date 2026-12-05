@@ -1,0 +1,40 @@
+{
+  "n": 2846.0,
+  "accuracy": 0.8689388615600844,
+  "ned": 0.061529100401923095,
+  "one_minus_ned": 0.938470899598077,
+  "cer": 0.09945625308947108,
+  "char_accuracy": 0.900543746910529,
+  "mean_label_len": 10.662333099086437,
+  "mean_pred_len": 10.705551651440619,
+  "accuracy_nocase": 0.8689388615600844,
+  "one_minus_ned_nocase": 0.938470899598077,
+  "accuracy_base": 0.8710470836261419,
+  "one_minus_ned_base": 0.9387725626446114,
+  "coverage": 1.0,
+  "n_too_long": 0,
+  "n_unsupported_char": 0,
+  "in_scope": {
+    "n": 2846.0,
+    "accuracy": 0.8689388615600844,
+    "ned": 0.061529100401923095,
+    "one_minus_ned": 0.938470899598077,
+    "cer": 0.09945625308947108,
+    "char_accuracy": 0.900543746910529,
+    "mean_label_len": 10.662333099086437,
+    "mean_pred_len": 10.705551651440619,
+    "accuracy_nocase": 0.8689388615600844,
+    "one_minus_ned_nocase": 0.938470899598077,
+    "accuracy_base": 0.8710470836261419,
+    "one_minus_ned_base": 0.9387725626446114
+  },
+  "ckpt": "data/runs/trba_ft/2026-11-05_08-28-47/checkpoints/last.ckpt",
+  "subset": "train_sample",
+  "report": "reports/train_sample/trba_ft_last.csv",
+  "model_class": "strhub.models.trba.system.TRBA",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}

@@ -332,7 +332,7 @@ Checkpoint được lưu tại: `$DATA_ROOT/runs/<model>/<YYYY-MM-DD_HH-MM-SS>/c
 
 ### 2.3 Kết quả huấn luyện hiện tại
 
-Cả 7 cấu hình ở mục 2.1 đọc chung `data/lmdb/train/trademark` (**51.230** mẫu); `val` (2.846) và `test_us` (2.847) chỉ dùng để theo dõi/đánh giá, **không** đưa vào train. `test_vn` gốc 2.000 mẫu (từ 02/12 tách theo thiết kế 1b: 1.000 train / 500 val / 500 test in-domain; bản 2.000 backup tại `test_vn_full2000_backup`). Trạng thái kết quả tới **15/11/2026**; lựa chọn baseline cập nhật **02/12/2026**:
+Cả 7 cấu hình ở mục 2.1 đọc chung `data/lmdb/train/trademark` (**51.230** mẫu); `val` (2.846) và `test_us` (2.847) chỉ dùng để theo dõi/đánh giá, **không** đưa vào train. `test_vn` gốc 2.000 mẫu (từ 02/12 tách theo thiết kế 1b: 1.000 train / 500 val / 500 test in-domain; bản 2.000 backup tại `test_vn_full2000_backup`). Trạng thái kết quả cập nhật **04/12/2026** (bổ sung E1/E2/C; mốc 4 model cũ giữ nguyên 15/11/2026); lựa chọn baseline cập nhật **02/12/2026**:
 
 | # | Cấu hình | Đã train trên bản đầy đủ | Epoch | val_accuracy tốt nhất | Test US | Test VN (bỏ hoa/thường) | Ghi chú |
 |---|---|---|---|---|---|---|---|
@@ -611,6 +611,27 @@ Chênh lệch nhỏ như vậy nghĩa là **tập val đại diện tốt cho te
 val bị "dễ" hay bị rò rỉ. Còn khoảng cách lớn giữa US và VN (mục 2.4) là **khác miền dữ liệu**,
 không phải overfit: overfit chỉ đo được trên dữ liệu **cùng phân bố** với tập train.
 
+**Kiểm tra thực nghiệm trên tập con train (`train_sample`, 04/12/2026).** Để trả lời trực tiếp góp ý #6,
+đã lấy 2.846 mẫu ngẫu nhiên từ `data/lmdb/train/trademark` (seed 1111, cùng cỡ val) bằng
+`python -m trademark_ocr.build_lmdb --subset train_sample --sample-from data/lmdb/train/trademark --n 2846 --seed 1111`
+(theo `docs/p2_baseline_scratch.md`, nhánh `18-baseline-scratch`), rồi chấm checkpoint đem chấm test
+(chế độ eval, không augment) trên tập con này. Kết quả lưu tại `reports/train_sample/*.summary.json`.
+
+| Model (checkpoint chấm) | Val của checkpoint chấm | Train-sample (2.846, không augment) exact / char | Chênh train-sample − val |
+|---|---:|---:|---:|
+| `crnn` E1 (`last.ckpt`, SWA epoch 50) | 82,33% | **90,06%** / 92,40% | +7,73 điểm |
+| `crnn_mix` E2 1b (`last.ckpt`, SWA epoch 30) | 74,14% | **86,54%** / 90,14% | +12,40 điểm |
+| `crnn_ft` (`last.ckpt`, epoch 20) | 76,35% | **78,39%** / 86,47% | +2,04 điểm |
+| `parseq_ft` (`last.ckpt`, epoch 6) | 89,46% | **91,25%** / 95,11% | +1,79 điểm |
+| `trba_ft` (`last.ckpt`, epoch 20) | 86,47% | **86,89%** / 90,05% | +0,42 điểm |
+| `svtrctc` (`last.ckpt`, SWA) | 70,52% | **70,70%** / 82,29% | +0,18 điểm |
+
+Dữ kiện: với cùng cách chấm (eval, không augment), 6/6 checkpoint cho `train_sample >= val` (chênh từ
++0,18 đến +12,40 điểm). Riêng E1 cho 90,06% trên train-sample so với 82,33% trên val. Nhận định: kết
+quả này phù hợp với giải thích ở điểm 2 (loss train cao hơn val_loss do augment/BatchNorm/thời điểm đo),
+và không cho thấy val "dễ hơn" train. Trường hợp `svtrctc` gần sát (70,70% vs 70,52%) cũng cho thấy
+chênh lệch có thể nhỏ tùy model/checkpoint; cần đọc cùng ngữ cảnh SWA của run này (mục 2.5, tiểu mục SWA).
+
 > **Tóm lại:** chỉ đọc **xu hướng** của hai đường loss (cùng giảm → còn học; val_loss quay đầu tăng
 > trong khi train vẫn giảm → chớm overfit) và đọc **`val_accuracy`** để chọn checkpoint. Không so
 > trị tuyệt đối giữa loss train và val_loss, càng không so loss với accuracy.
@@ -709,7 +730,7 @@ epoch 20.
 > Chi tiết từng epoch của cả 4 run (kèm bản CRNN 8 epoch có SWA) ở các mục dưới; phần trên chỉ đọc
 > những gì **nhìn thấy trên ảnh**.
 
-#### Tổng hợp các model đã train (cập nhật 15/11/2026)
+#### Tổng hợp các model đã train (cập nhật 15/11/2026; bổ sung E1/E2/C 04/12/2026)
 
 | Model | Train | val tốt nhất | Checkpoint đem chấm test | Test US | Test VN (bỏ hoa/thường) | Đường cong |
 |---|---|---|---|---|---|---|
@@ -718,8 +739,39 @@ epoch 20.
 | `crnn_ft` | 20 epoch, CPU, train lại từ đầu (epoch 16–20 batch 8) | **76,35%** (epoch 20) | epoch 20 (val 76,35%) | **74,9%** | **19,4%** (28,6%) | chưa overfit, còn học được |
 | `crnn_ft` (bản 8 epoch, 04/11) | 8 epoch, CPU, 2,5 giờ | 74,07% (epoch 8) | epoch 8 (val 74,07%) | 73,0% | 18,3% (27,0%) | chưa overfit; giữ để so sánh với bản 20 epoch |
 | `svtrctc` | 10 epoch, CPU, 2,7 giờ, train từ đầu | 71,82% (epoch 10) | model sau SWA (val 70,52%) | 69,4% | 11,4% (16,4%) | chưa overfit, còn học được |
+| `crnn` E1 (`2026-12-02_01-41-04`) | 50 epoch, CPU, from-scratch (có resume sau mất điện) | **82,33%** (epoch 50, sau SWA; đỉnh trước SWA 82,26%) | epoch 50 model sau SWA (val 82,33%) | **80,96%** | **20,00%** (29,25%), zero-shot n=2.000 | gần bão hoà, chưa rõ overfit; val đi ngang sau ~epoch 32 |
+| `crnn_mix` E2 1b (`2026-12-03_12-00-03`) | 30 epoch, CPU, from-scratch US+VN mix | **74,14%** (epoch 30, sau SWA; đỉnh trước SWA 73,98% @ epoch 24) | epoch 30 model sau SWA (val 74,14%) | **74,53%** | **17,80%** (25,00%), in-domain VN 500 mẫu 1b | gần bão hoà, chưa rõ overfit; val trộn 2.846 US + 500 VN |
+| `parseq_ft_vn_c` (nhánh C) | 30 epoch, PARSeq pretrained fine-tune trên 1.000 VN 1b | **37,56%** (epoch 9, val chỉ VN) | best theo val VN: epoch 9 (37,56%); last: epoch 29 (36,55%) | 84,44% (best) / 82,44% (last) | 26,40% (39,20% nocase, best) / 27,20% (39,60%, last), in-domain 500 | gần như phẳng; `val_loss` giảm đều nhưng `val_accuracy` không tăng rõ (xem mục 1.4) |
 
 Test US: 2.847 ảnh. Test VN: 2.000 ảnh, **chưa duyệt tay** nhãn.
+
+#### Đường cong E1 / E2 / C (bổ sung 04/12/2026)
+
+Các hình dưới đây sinh từ log TensorBoard bằng `python -m trademark_ocr.train_curves --runs <thư mục run> --models crnn,crnn_mix,parseq_ft_vn_c --out-dir reports/figures/e1_e2_c` (số liệu đi kèm: `reports/figures/e1_e2_c/train_curves.md`). Đây là hình bổ sung; các hình/bảng cũ ở mục 2.5 giữ nguyên.
+
+**E1 — `crnn` from-scratch (`2026-12-02_01-41-04`, 50 epoch, 51 điểm đo).**
+
+![Đường cong huấn luyện E1 crnn](reports/figures/e1_e2_c/train_curves_crnn.png)
+
+- Dữ kiện: run có 4 file TensorBoard event (có resume sau mất điện). `train_curves` nối các điểm theo thứ tự bước; bảng số liệu cho thấy vùng bước lặp lại quanh epoch 43–49 trước điểm cuối epoch 50 (dấu vết của lần resume), nên đường cong cần được đọc có lưu ý đó.
+- Dữ kiện: `val_accuracy` tăng nhanh ở các epoch đầu rồi đi ngang sau khoảng epoch 32 (đỉnh trước SWA 82,26%; sau SWA epoch 50 đạt 82,33%). `val_loss` thấp nhất ở epoch 32 (0,3669), epoch cuối 0,3770 (+2,7%) — chưa vượt ngưỡng 5%.
+- Nhận định: xu hướng phù hợp với "gần bão hoà, chưa rõ overfit"; điểm cuối cao hơn là do bước SWA cuối (cập nhật BatchNorm), không phải do học thêm bình thường.
+
+**E2 — `crnn_mix` US+VN 1b (`2026-12-03_12-00-03`, 30 epoch, 31 điểm đo).**
+
+![Đường cong huấn luyện E2 crnn_mix](reports/figures/e1_e2_c/train_curves_crnn_mix.png)
+
+- Dữ kiện: `val` của E2 là tập trộn **2.846 US + 500 VN** (VN hiệu dụng 394/500 sau lọc >25 ký tự), nên `val_loss`/`val_accuracy` trên hình phản ánh chủ yếu phần US của tập val; chất lượng VN in-domain được chấm riêng ở bảng test 500 mẫu.
+- Dữ kiện: `val_accuracy` 0% ở epoch 1–2 rồi tăng dần, đỉnh trước SWA 73,98% (epoch 24), sau SWA epoch 30 đạt 74,14%. `val_loss` thấp nhất ở epoch 22 (0,6725), epoch cuối 0,7141 (+6,2%).
+- Nhận định: đường cong cho thấy mô hình vẫn cải thiện trên val trộn đến cuối run, nhưng mức val (≈74%) thấp hơn E1 (≈82%) trên cùng kiểu val (chủ yếu US); đây là dữ kiện phù hợp với việc pha VN và đổi phân phối train, chưa đủ để kết luận nguyên nhân đơn lẻ.
+
+**C — `parseq_ft_vn_c` fine-tune VN 1b (`2026-12-03_17-56-38`, 30 epoch, 30 điểm đo).**
+
+![Đường cong huấn luyện C parseq_ft_vn_c](reports/figures/e1_e2_c/train_curves_parseq_ft_vn_c.png)
+
+- Dữ kiện: tập val của C chỉ gồm mẫu VN dùng được (**394 mẫu** sau lọc độ dài/ký tự). `val_accuracy` gần phẳng: 36,04% (epoch 1) → 37,56% (epoch 9, đỉnh) → 36,55% (epoch 30, sau SWA). `val_loss` giảm từ 4,5234 xuống 3,1917 (thấp nhất 3,1848 ở epoch 28).
+- Dữ kiện: điểm "sau SWA" xuất hiện từ khoảng epoch 22 (hình thoi trên ảnh), nhưng không tạo bước nhảy rõ trên `val_accuracy`.
+- Nhận định: `val_loss` giảm trong khi `val_accuracy` không tăng rõ là dấu hiệu cần đọc thận trọng (loss và exact-match đo hai thứ khác nhau; val VN nhỏ 394 mẫu nên dao động nhỏ cũng khó diễn giải). Không suy ra overfit hay cải thiện chỉ từ một trong hai đường.
 
 **Checkpoint đem chấm test** là file `checkpoints/last.ckpt` của run. Với Lightning 2.6, file này chỉ
 được ghi lại ở epoch có checkpoint lọt **top-3 theo val_accuracy**, nên nó là "epoch gần nhất lọt
@@ -1009,7 +1061,7 @@ Cột cuối ghi code và hướng dẫn đã chuẩn bị trên nhánh riêng; 
 | 3 | Thử một kiến trúc train từ đầu làm baseline | Viết lại nhận xét 2 ở mục 2.4; bảng 2.3 ghi rõ `svtrctc` là train từ đầu | Nhánh `18-baseline-scratch`, hướng dẫn `docs/p2_baseline_scratch.md`: `crnn` từ đầu 8 epoch, batch 64, so cặp với `crnn_ft` 8 epoch. **Đã chạy** E1 `crnn` từ đầu **50 epoch** (mục 2.3, Bảng 4) |
 | 4 | LMDB bản đầy đủ gồm những gì? Thị trường đăng ký? Ngôn ngữ nhãn? | Mục 1.0 (mới); sửa câu gây hiểu nhầm ở mục 1.3 | Gán nhãn ngôn ngữ cho một mẫu tay (khoảng 200 nhãn VN), làm cùng đợt duyệt tay |
 | 5 | Accuracy theo nhãn hoặc theo chữ | Bảng 1 mục 2.4: cột cấp nhãn và cấp ký tự (1−CER); định nghĩa ba cách đo | **Đã chạy** recall theo loại ký tự (mục 2.4) |
-| 6 | CRNN: val tốt hơn train? SWA? | Mục 2.5: giải thích loss train > val_loss và SWA; bỏ câu "có dropout" với CRNN | Chấm checkpoint trên 2.846 ảnh train (`build_lmdb --subset train_sample`, nhánh `18-baseline-scratch`) |
+| 6 | CRNN: val tốt hơn train? SWA? | Mục 2.5: giải thích loss train > val_loss và SWA; bỏ câu "có dropout" với CRNN | **Đã chạy** (04/12/2026): chấm checkpoint trên 2.846 ảnh train (`train_sample`, seed 1111, `build_lmdb` nhánh `18-baseline-scratch`); kết quả ở mục 2.5 "Kiểm tra thực nghiệm trên tập con train" và `reports/train_sample/` |
 | 7 | "cần bổ sung" (góp ý bị cắt) | — | Cần hỏi lại người góp ý |
 
 **Bước tiếp theo:**
@@ -1017,10 +1069,12 @@ Cột cuối ghi code và hướng dẫn đã chuẩn bị trên nhánh riêng; 
 | Việc | Người làm | Thời điểm |
 |---|---|---|
 | ~~Chạy `label_stats` và `error_analysis --no-plot`, dán bảng vào mục 1.0 và 2.4 (vài phút)~~ **đã xong 02/12/2026** | người viết báo cáo | — |
-| ~~Chạy nhánh 18: baseline `crnn`~~ **đã xong** E1 50 epoch (`2026-12-02_01-41-04`); phần kiểm tra trên tập train chưa có kết quả trong báo cáo | người chạy thí nghiệm | — |
+| ~~Chạy nhánh 18: baseline `crnn` + kiểm tra train_sample~~ **đã xong** E1 50 epoch (`2026-12-02_01-41-04`); đã chấm 6 checkpoint trên `train_sample` (2.846 mẫu, seed 1111) và ghi mục 2.5 / `reports/train_sample/` (04/12/2026) | người chạy thí nghiệm | — |
 | ~~Chạy nhánh 19: train B/E2~~ **đã xong** theo thiết kế 1b (`2026-12-03_12-00-03`); duyệt tay nhãn VN chưa có kết quả trong báo cáo | người chạy thí nghiệm | — |
 | ~~Chạy nhánh 20: C fine-tune 2 giai đoạn~~ **đã xong** 03/12/2026 (`parseq_ft_vn_c/2026-12-03_17-56-38`) | người chạy thí nghiệm | — |
 | ~~Chấm lại trực tiếp `parseq_ft` trên LMDB test VN 500 mẫu để xác nhận mốc của C~~ **đã xong 04/12/2026**, khớp số đã điền | người chạy thí nghiệm | — |
+| ~~Vẽ đường cong E1/E2/C cho mục 2.5~~ **đã xong 04/12/2026** (`reports/figures/e1_e2_c/`) | người chạy thí nghiệm | — |
 | Quyết định có dò `lr`/epoch cho C và chạy lại E2 50 epoch cho cùng ngân sách với E1 hay không; nếu dò thì chỉ nhìn val VN, không nhìn test | nhóm đồ án | trước checkpoint 2 |
+| Duyệt tay nhãn VN (góp ý #4) và hỏi lại góp ý #7 | nhóm đồ án | trước checkpoint 2 |
 
 **Tài liệu tham khảo:** `README.md`, `DESIGN.md` (mục 01–16), `ACCEPTANCE.md` (mục 01–16), `REVIEW.md`, `docs/colab/*.ipynb`, [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md), `reports/final_summary.md`, `reports/figures/train_curves.md`.

@@ -1,0 +1,40 @@
+{
+  "n": 2846.0,
+  "accuracy": 0.7839072382290935,
+  "ned": 0.09801900769731318,
+  "one_minus_ned": 0.9019809923026868,
+  "cer": 0.13531059482616575,
+  "char_accuracy": 0.8646894051738343,
+  "mean_label_len": 10.662333099086437,
+  "mean_pred_len": 9.511595221363317,
+  "accuracy_nocase": 0.7839072382290935,
+  "one_minus_ned_nocase": 0.9019809923026868,
+  "accuracy_base": 0.7842586085734364,
+  "one_minus_ned_base": 0.9021095739145136,
+  "coverage": 1.0,
+  "n_too_long": 0,
+  "n_unsupported_char": 0,
+  "in_scope": {
+    "n": 2846.0,
+    "accuracy": 0.7839072382290935,
+    "ned": 0.09801900769731318,
+    "one_minus_ned": 0.9019809923026868,
+    "cer": 0.13531059482616575,
+    "char_accuracy": 0.8646894051738343,
+    "mean_label_len": 10.662333099086437,
+    "mean_pred_len": 9.511595221363317,
+    "accuracy_nocase": 0.7839072382290935,
+    "one_minus_ned_nocase": 0.9019809923026868,
+    "accuracy_base": 0.7842586085734364,
+    "one_minus_ned_base": 0.9021095739145136
+  },
+  "ckpt": "data/runs/crnn_ft/2026-11-07_20-44-52/checkpoints/last.ckpt",
+  "subset": "train_sample",
+  "report": "reports/train_sample/crnn_ft_last.csv",
+  "model_class": "strhub.models.crnn.system.CRNN",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}

@@ -1,0 +1,40 @@
+{
+  "n": 2846.0,
+  "accuracy": 0.9005621925509487,
+  "ned": 0.04876203553087544,
+  "one_minus_ned": 0.9512379644691246,
+  "cer": 0.07602570439940683,
+  "char_accuracy": 0.9239742956005932,
+  "mean_label_len": 10.662333099086437,
+  "mean_pred_len": 10.044975404075895,
+  "accuracy_nocase": 0.9005621925509487,
+  "one_minus_ned_nocase": 0.9512379644691246,
+  "accuracy_base": 0.9012649332396345,
+  "one_minus_ned_base": 0.951332081525645,
+  "coverage": 1.0,
+  "n_too_long": 0,
+  "n_unsupported_char": 0,
+  "in_scope": {
+    "n": 2846.0,
+    "accuracy": 0.9005621925509487,
+    "ned": 0.04876203553087544,
+    "one_minus_ned": 0.9512379644691246,
+    "cer": 0.07602570439940683,
+    "char_accuracy": 0.9239742956005932,
+    "mean_label_len": 10.662333099086437,
+    "mean_pred_len": 10.044975404075895,
+    "accuracy_nocase": 0.9005621925509487,
+    "one_minus_ned_nocase": 0.9512379644691246,
+    "accuracy_base": 0.9012649332396345,
+    "one_minus_ned_base": 0.951332081525645
+  },
+  "ckpt": "/media/zaibachkhoa/AC84-F995/trademark_scratch/runs/crnn/2026-12-02_01-41-04/checkpoints/last.ckpt",
+  "subset": "train_sample",
+  "report": "reports/train_sample/crnn_e1_last.csv",
+  "model_class": "strhub.models.crnn.system.CRNN",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}
