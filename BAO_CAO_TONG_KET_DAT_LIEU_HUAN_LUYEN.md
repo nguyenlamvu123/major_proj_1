@@ -137,7 +137,7 @@ Phần này làm rõ các file CSV trung gian vì có lúc trên máy chỉ còn
 - `clean.csv` 56.923 dòng được sinh ở một lần chạy bản đầy đủ (nơi có đủ raw metadata+ảnh). Bộ đầy đủ hiện được dùng lại qua LMDB (`data/lmdb/train|val|test_us`, tổng 56.923 mẫu) — LMDB đã chứa bytes ảnh + nhãn.
 - `notebooks/01_eda_us.ipynb` (Fig 4) đã được chỉnh để đọc kích thước ảnh từ LMDB thay cho raw; nếu muốn đọc raw thì dùng symlink `data/raw/images_us` tới thư mục AC84 ở trên.
 
-**Placeholder Git:** `clean.csv` thật nặng (~4,5 MB) và nằm trong `data/` (bị `.gitignore`), nên không commit file dữ liệu; repo chỉ có placeholder `data/processed/clean.csv.empt` (cần `git add -f`) để đánh dấu file được giải thích trong báo cáo.
+**Placeholder Git:** `clean.csv` thật nặng (~4,5 MB) và nằm trong `data/` (bị `.gitignore`), nên không commit file dữ liệu; repo chỉ có placeholder `data/processed/clean.csv.empt` (cần `git add -f`) để đánh dấu file được giải thích trong báo cáo. Tương tự, các báo cáo eval `*_us.csv/*_vn.csv` nặng/không phải lúc nào cũng có trên máy mới clone (ví dụ `reports/archive/2026-11-15_23-20-58/*.csv`, `reports/svtrctc_us.csv`) được đánh dấu bằng `*.csv.empt`; muốn chạy `02_error_analysis.ipynb` đầy đủ cần đặt file CSV thật đúng tên (hoặc trỏ `reports_dir` tới thư mục chứa chúng). Riêng `01_eda_us.ipynb` cần thêm `clean.csv` thật và các LMDB (`data/lmdb/train|val|test_us`) để chạy đủ các cell.
 
 ### 1.2 Tập đánh giá mới - Việt Nam (IP Vietnam / WIPO Publish)
 
