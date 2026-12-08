@@ -1,0 +1,3 @@
+Placeholder: file clean.csv thật (~4.5M) không commit vì nặng.
+Sinh bởi: python -m trademark_ocr.clean (xem BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md mục 1.3).
+Nguồn: data/raw/meta/us_marks.csv + data/raw/images_us/index.csv + ảnh raw.

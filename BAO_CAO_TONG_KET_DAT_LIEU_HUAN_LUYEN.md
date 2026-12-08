@@ -114,6 +114,31 @@ Kết quả: **giữ 4840/5000** (`keep_ratio = 0.968`), chỉ rớt **160 `dupl
 | Chia tập | `processed/split_train.csv` (4356), `split_val.csv` (242), `split_test_us.csv` (242) | 90/5/5 theo nhóm nhãn, seed 1111, overlap = 0 |
 | EDA | `processed/eda_figures/` (`fig_*.png`) | Nhánh 06 |
 
+#### Ghi chú về file CSV trung gian (`data/processed/`) (bổ sung 09/12/2026)
+
+Phần này làm rõ các file CSV trung gian vì có lúc trên máy chỉ còn một phần dữ liệu (LMDB/CSV), còn ảnh raw đầy đủ không còn trên đĩa.
+
+**Hai vị trí từng xuất hiện trên máy:**
+
+| Vị trí | Nội dung | Ghi chú |
+|---|---|---|
+| `data/processed/` (bản khôi phục từ Google Drive, phục vụ `notebooks/01_eda_us.ipynb`) | `clean.csv` (56.923 dòng), `split_train.csv` (51.230), `split_val.csv` (2.846), `split_test_us.csv` (2.847), `split_test_vn.csv` (2.000), `clean_report.json`, `split_report.json`, `test_vn.txt`, `eda_figures/` | Đầu ra pipeline US đầy đủ; `clean.csv` có schema `serial_number,image_path,word_mark,n_chars,drawing_kind,mark_drawing_cd,publication_date`. |
+| `data/processed.bak/` (thư mục đổi tên cục bộ) | `split_vn_train_1b.csv` (1.000), `split_vn_val_1b.csv` (500), `split_vn_test_1b.csv` (500), `eda_figures/` | **Khác nội dung**: chỉ là 3 split VN của thiết kế 1b (schema `word_mark,drawing_kind`), không thay thế `processed/` ở trên. |
+
+**`clean.csv` sinh từ đâu và quan hệ với LMDB:**
+
+- `clean.csv` được sinh bởi `python -m trademark_ocr.clean` (`src/trademark_ocr/clean.py`) từ `raw/meta/us_marks.csv` + `raw/images_us/index.csv` + ảnh raw; sau đó `python -m trademark_ocr.split` (`src/trademark_ocr/split.py`) chia thành `split_train/val/test_us.csv` (seed 1111, 90/5/5).
+- `clean_report.json`: đầu vào 60.000, giữ 56.923 (`keep_ratio=0,948717`), loại `duplicate_label=3.064`, `missing_image=13` (có `require_image/check_image=True` khi sinh).
+- `clean.csv` là **superset metadata US sạch** (56.923 = 51.230 + 2.846 + 2.847). **LMDB train** (`data/lmdb/train/trademark`, `num-samples=51.230`) chỉ tương ứng `split_train.csv`; val/test_us có LMDB riêng. Vì vậy muốn biết mẫu nào nằm trong LMDB train thì dùng `split_train.csv`, không phải toàn bộ `clean.csv`.
+
+**Về ảnh raw trên máy:**
+
+- Trên máy hiện chỉ còn bộ ảnh raw thử nghiệm ~5.000 ảnh tại `/media/zaibachkhoa/AC84-F995/trademark_data/raw/images_us/` (5.002 file, index 5.000 dòng) — không phải bộ raw đầy đủ dùng lúc sinh `clean.csv`.
+- `clean.csv` 56.923 dòng được sinh ở một lần chạy bản đầy đủ (nơi có đủ raw metadata+ảnh). Bộ đầy đủ hiện được dùng lại qua LMDB (`data/lmdb/train|val|test_us`, tổng 56.923 mẫu) — LMDB đã chứa bytes ảnh + nhãn.
+- `notebooks/01_eda_us.ipynb` (Fig 4) đã được chỉnh để đọc kích thước ảnh từ LMDB thay cho raw; nếu muốn đọc raw thì dùng symlink `data/raw/images_us` tới thư mục AC84 ở trên.
+
+**Placeholder Git:** `clean.csv` thật nặng (~4,5 MB) và nằm trong `data/` (bị `.gitignore`), nên không commit file dữ liệu; repo chỉ có placeholder `data/processed/clean.csv.empt` (cần `git add -f`) để đánh dấu file được giải thích trong báo cáo.
+
 ### 1.2 Tập đánh giá mới - Việt Nam (IP Vietnam / WIPO Publish)
 
 Thu thập bằng scraper **WIPO Publish** (nhánh 11), đã được cải thiện ở nhánh `16-fix-review` (§16.5: crawl qua trang trống, dedupe, lọc `registered-only`, công cụ duyệt tay).
@@ -243,7 +268,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 - Nguồn: `eval_best_*.summary.json` trong thư mục run; checkpoint được chọn theo `val_accuracy` cao nhất.
 - E2 dùng chung siêu tham số với E1; val của E2 trộn **2.846 US + 500 VN** (VN hiệu dụng 394/500 sau lọc >25 ký tự), nên `val_accuracy` chủ yếu phản ánh tập US; VN in-domain được chấm riêng ở cột Test VN.
 - **Xu hướng E1** — đỉnh **82,33%**; 10 lần đo cuối 80,71%–82,33%, trung bình 81,56% → đỉnh rơi vào lần đo cuối — đúng hành vi SWA: PL chuyển trọng số trung bình và chạy thêm epoch cập nhật BatchNorm ở cuối train.
-- **E1 — checkpoint được chọn:** `epoch=50` là **model sau SWA**: PL lấy trung bình trọng số các epoch cuối rồi chạy thêm một epoch cập nhật BatchNorm, nên val cuối (82,33%) cao hơn đỉnh trước SWA (82,26% @ epoch 35). Đây đúng là ý nghĩa “val (sau SWA)” đã giải thích ở §2.4.
+- **E1 — checkpoint được chọn:** `epoch=50` là **model sau SWA**: PL lấy trung bình trọng số các epoch cuối rồi chạy thêm một epoch cập nhật BatchNorm, nên val cuối (82,33%) cao hơn đỉnh trước SWA (82,26% @ epoch 34). Đây đúng là ý nghĩa “val (sau SWA)” đã giải thích ở §2.4.
 - **Xu hướng E2** — đỉnh **74,14%**; 10 lần đo cuối 72,81%–74,14%, trung bình 73,48% → đỉnh rơi vào lần đo cuối — đúng hành vi SWA: PL chuyển trọng số trung bình và chạy thêm epoch cập nhật BatchNorm ở cuối train.
 - **Cùng 500 mẫu VN in-domain:** E1 zero-shot 19,40% → E2 17,80% (-1,60 điểm exact); char 24,27% → 18,37% (-5,90 điểm).
 - **Test US:** E1 80,96% → E2 74,53% (-6,43 điểm exact); char 89,16% → 85,64% (-3,52 điểm) — thêm VN đổi chất lượng US thế nào.
