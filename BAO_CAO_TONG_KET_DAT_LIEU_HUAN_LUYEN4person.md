@@ -69,7 +69,26 @@ Hình lưu tại `reports/figures/e1_e2_c/` (sinh từ TensorBoard, không ghi �
 - **E2 (CRNN mix US+VN, 30 epoch):** val trộn (chủ yếu US) đạt 74,14% sau SWA; thấp hơn E1 trên cùng kiểu val. Chưa đủ căn cứ kết luận nguyên nhân đơn lẻ.
 - **C (PARSeq fine-tune VN, 30 epoch):** val chỉ VN 394 mẫu; accuracy gần phẳng 36,04%→37,56%→36,55% dù val_loss giảm 4,52→3,19. Cần đọc thận trọng (loss và exact-match khác nhau; val nhỏ).
 
+## 4b. Vì sao VN dưới 30% (bổ sung 10/12/2026, từ CSV có sẵn)
+
+*Không chạy lại model; không trích nhãn VN.*
+
+- **Nhóm đọc được rất hẹp:** trên 2.000 mẫu VN zero-shot, `parseq_ft` đúng 27,6% nhưng 551/552 mẫu đúng nằm ở nhóm "trong phạm vi, toàn HOA, không dấu" (874/2.000 mẫu; đúng 63,0% trong nhóm). Các nhóm còn lại gần như không đúng strict: quá dài >25 (425), ngoài charset (19), có chữ thường không dấu (415, strict 0% nhưng nocase 64,6%), có dấu (267, strict 0,4%).
+- **Không phải lỗi charset thiếu chữ thường:** model gần như không sinh chữ thường; nguyên nhân chính là quy ước nhãn USPTO viết HOA, còn ảnh/nhãn VN giữ hoa/thường (mâu thuẫn quy ước nhãn/đánh giá).
+- **US cao vì nhiều chữ đánh máy:** test US 80,4% là `standard_character` (parseq_ft 98,3%), nhưng logo (`design_with_words`) chỉ 40,9%; chữ cách điệu/logo khó hơn rõ rệt. VN chủ yếu giống nhóm khó này.
+- **B/E2 và C (500 mẫu 1b):** chưa vượt mốc zero-shot cùng họ trên cùng 500 mẫu. C sinh dấu nhiều hơn (3 → 18/22 dự đoán có dấu) nhưng accuracy/nocase không cải thiện rõ; B/E2 giảm.
+
+## 4c. Hướng cải thiện tiếp theo (ưu tiên)
+
+1. **Không cần train (làm trước):** đổi thước đo chính sang *không phân biệt hoa/thường* (giữ strict phụ) + giải thích bằng bằng chứng; thêm bảng `drawing_kind`/phân nhóm VN; sửa lỗi số liệu/bảng trong báo cáo.
+2. **Cần người duyệt:** duyệt tay 500 nhãn VN, báo `label_noise_rate`.
+3. **Cần train (khi có lệnh):** chạy lại C với nhãn VN chuẩn hóa HOA (giữ dấu) + nhiều bước hơn; cân nhắc trộn lại một phần US.
+4. **Cần train dài:** bổ sung dữ liệu logo US và/hoặc dữ liệu tiếng Việt có dấu.
+5. **Không ưu tiên:** nâng giới hạn 25 ký tự.
+
 ## 5. Việc còn mở
+
+- Đã sửa trong báo cáo chính (10/12/2026): C last nocase 39,60% -> 39,00% (theo summary.json); bỏ nhận định "sau SWA" cho C vì `train_curves.json` không có điểm SWA cho C.
 
 - Quyết định có dò `lr`/epoch cho C và có chạy lại E2 50 epoch (cùng ngân sách E1) hay không; nếu dò thì chỉ nhìn val VN, không nhìn test.
 - Duyệt tay nhãn VN (góp ý #4) và hỏi lại góp ý #7.

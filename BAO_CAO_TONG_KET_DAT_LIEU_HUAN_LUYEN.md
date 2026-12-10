@@ -234,7 +234,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 | B / E2 | CRNN từ đầu | 1.000 VN trộn US (VN×2, hiệu dụng 788 sau lọc >25) | 2.846 US + 500 VN | 74,53% / 85,64% | 17,80% / 18,37% | `19-train-vn`, 30 epoch, chọn theo val trộn US+VN (val tốt nhất 74,14% @ epoch 30); run `2026-12-03_12-00-03`, số lấy từ khối “Kết quả thực E1/E2” bên dưới. |
 | Mốc của C: `parseq_ft` gốc | PARSeq pretrained, chưa thấy VN (giai đoạn 1) | 0 (US-only) | 2.846 US | 88,69% / 94,18% | 26,60% / 34,85% (zero-shot, cùng 500 mẫu 1b) | US: `reports/parseq_ft_us.summary.json`. VN: chấm trực tiếp trên LMDB test 1b ngày 04/12/2026 (`reports/parseq_ft_vn500.summary.json`); khớp với số lọc từ lượt chấm 2.000 mẫu `reports/parseq_ft_vn.csv` (500/500 mẫu cùng kết quả đúng/sai). |
 | **C** (best, epoch 9) | PARSeq pretrained (`baudm/parseq` → `parseq_ft`) | 1.000 VN, fine-tune 2 giai đoạn | chỉ 500 VN | **84,44%** / 93,27% | **26,40%** / 34,83% | **Kết quả chính.** `20-finetune-vn`, giai đoạn 1 = `parseq_ft` `2026-11-05_20-59-08/last.ckpt`; giai đoạn 2 30 epoch; checkpoint chọn theo val VN (37,56% @ epoch 9, `pick_ckpt.json`). |
-| C (last, epoch 29) | như trên | như trên | như trên | 82,44% / 93,03% | 27,20% / 35,64% | Đối chiếu: checkpoint cuối, sau SWA. |
+| C (last, epoch 29) | như trên | như trên | như trên | 82,44% / 93,03% | 27,20% / 35,64% | Đối chiếu: checkpoint cuối (last.ckpt epoch 29). `train_curves.json` không có điểm SWA cho C (PARSeq không có BatchNorm trong cơ chế vẽ SWA của `train_curves`). |
 
 **Kết quả nhánh C và so sánh (03–04/12/2026):**
 
@@ -567,6 +567,45 @@ python -m trademark_ocr.error_analysis --reports reports/error_analysis --out-di
 6. **E1/E2 (bổ sung 10/12/2026):** `crnn_e1` (scratch, US-only) cải thiện rõ trên US so với `crnn_ft` (81,0% vs 74,9%, "sai khác" giảm 18,9% vs 25,0%) và VN zero-shot cũng tăng nhẹ (20,0% vs 19,4%), nhưng recall thường/có dấu trên VN vẫn 0,0%. `crnn_mix_e2` (1b, có VN train) cho US 74,5% (gần `crnn_ft`) và VN 500 in-domain 17,8% — **không so trực tiếp** với các dòng VN 2.000 zero-shot; dòng này chủ yếu xác nhận pipeline mix chạy và cho thấy lỗi VN của E2 vẫn bị chi phối bởi thường/dấu/ngoài phạm vi (7,2% chỉ sai hoa/thường, 0,8% sai dấu, 21,4% quá dài trên tập 500).
 6. **Recall chữ số và khoảng trắng trên VN cũng thấp** (số 2,1–18,6%, khoảng trắng 6,2–34,6%). Một phần do căn nhãn trên chuỗi dài bị đọc thiếu/đọc thừa, nên nên đọc con số này cùng bảng nguyên nhân sai, không tách riêng.
 
+
+#### Bổ sung phân tích VN (10/12/2026, từ CSV có sẵn — không chạy lại model)
+
+> Nguồn: `docs/hand_off_phan_tich_vn_2026-12-10.md`, tính lại từ `reports/error_analysis/*_vn.csv`, `reports/parseq_ft_vn500.csv` (file local, bị gitignore), `reports/nhanh_c/parseq_ft_vn_c/2026-12-03_17-56-38/eval_*_test_vn*.summary.json`, và `data/processed/split_train.csv`. Không trích nguyên văn nhãn VN.
+
+**Bảng A — Chia 2.000 mẫu VN theo khả năng đọc đúng (zero-shot, cùng test VN 2.000):**
+
+| Nhóm nhãn | Số mẫu (tỷ lệ) | `parseq_ft` đúng | E1 (`crnn` scratch) đúng | Ghi chú |
+|---|---:|---:|---:|---|
+| Dài hơn 25 ký tự | 425 (21,2%) | 0 (0%) | 0 (0%) | Ngoài giới hạn decode 25 ký tự |
+| Ngoài charset (≤25 ký tự) | 19 (0,9%) | 0 (0%) | 0 (0%) | Ký tự không thuộc charset 217 |
+| Trong phạm vi, có chữ thường, không dấu | 415 (20,8%) | 0 (0,0%; nocase 64,6%) | 0 (0,0%; nocase 44,6%) | Model không sinh chữ thường; nocase cho thấy đọc đúng phần chữ ở mức đáng kể |
+| Trong phạm vi, có dấu | 267 (13,4%) | 1 (0,4%; bỏ dấu+hoa/thường 36,3%) | 1 (0,4%; bỏ dấu+hoa/thường 12,4%) | Gần như chưa học dấu |
+| Trong phạm vi, toàn HOA, không dấu | 874 (43,7%) | 551 (63,0%) | 399 (45,7%) | Nhóm model hiện đọc được |
+
+*Đọc bảng:* 551/552 mẫu đúng của `parseq_ft` nằm ở nhóm cuối; 27,6% ≈ 43,7% × 63,0%. Cột nocase/base là chỉ số tham khảo để tách lỗi quy ước hoa/thường-dấu khỏi lỗi đọc ảnh; không dùng làm số chính thay exact-match trừ khi báo cáo nêu rõ.
+
+**Bảng B — Test US theo `drawing_kind` (từ `reports/error_analysis/*_us.csv`, n=2.847) và thành phần train:**
+
+| Loại hình | Train (51.230) | Test US | `parseq_ft` | `trba_ft` | E1 | `crnn_ft` | `svtrctc` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `standard_character` (chữ đánh máy) | 40.693 (79,4%) | 2.288 | 98,3% | 96,4% | 95,1% | 87,0% | 83,9% |
+| `design_with_words` (logo/chữ kèm hình) | 7.347 (14,3%) | 418 | 40,9% | 23,7% | 14,4% | 15,6% | 3,3% |
+| `stylized_words` (chữ cách điệu) | 2.496 (4,9%) | 112 | 67,9% | 58,0% | 35,7% | 42,9% | 13,4% |
+| `typeset_old` (đánh máy kiểu cũ) | 694 (1,4%) | 29 | 96,6% | 96,6% | 96,6% | 96,6% | 89,7% |
+
+*Nhận định (cần thận trọng):* US cao chủ yếu nhờ nhóm chữ đánh máy (79,4% train, 80,4% test US). Logo/chữ cách điệu khó hơn rõ rệt ở mọi model. VN không có cột `drawing_kind`, nhưng quan sát ảnh cho thấy phần lớn là logo; nhóm VN “đọc được” (63,0% với `parseq_ft`) vẫn thấp hơn chữ đánh máy US nhưng cao hơn logo US.
+
+**Bảng C — B/E2/C trên test VN 1b (500 mẫu, in-domain cho B/C; mốc gốc zero-shot):**
+
+| Model | Accuracy | Nocase | HOA không dấu (n=218) | Có chữ thường, nocase (n=104) | Có dấu, bỏ dấu+hoa/thường (n=67) | Số pred có dấu |
+|---|---:|---:|---:|---:|---:|---:|
+| `parseq_ft` gốc (mốc) | 26,60% | 40,80% | 61,0% (133) | 68,3% | 34,3% | 3 |
+| C best (epoch 9) | 26,40% | 39,20% | 60,6% (132) | 61,5% | 31,3% | 18 |
+| C last (epoch 29) | 27,20% | 39,00% | 62,4% (136) | 56,7% | 29,9% | 22 |
+| B / E2 (`crnn_mix`) | 17,80% | 25,00% | 40,8% (89) | 34,6% | 6,0% | 0 |
+
+*Đọc bảng:* C chưa vượt mốc gốc trên 500 mẫu (chênh vài mẫu, trong biên 95% ~±3,9 điểm). Dấu hiệu duy nhất là số dự đoán có dấu tăng (3 → 18/22), nhưng nhóm có dấu vẫn yếu. Không suy ra C/B cải thiện VN từ bảng này.
+
 ### 2.5 Đường cong huấn luyện và kiểm tra overfit
 
 **Mục đích.** Xem model còn học thêm được hay đã bắt đầu học thuộc tập train (overfit), để quyết
@@ -780,7 +819,7 @@ epoch 20.
 | `svtrctc` | 10 epoch, CPU, 2,7 giờ, train từ đầu | 71,82% (epoch 10) | model sau SWA (val 70,52%) | 69,4% | 11,4% (16,4%) | chưa overfit, còn học được |
 | `crnn` E1 (`2026-12-02_01-41-04`) | 50 epoch, CPU, from-scratch (có resume sau mất điện) | **82,33%** (epoch 50, sau SWA; đỉnh trước SWA 82,26%) | epoch 50 model sau SWA (val 82,33%) | **80,96%** | **20,00%** (29,25%), zero-shot n=2.000 | gần bão hoà, chưa rõ overfit; val đi ngang sau ~epoch 32 |
 | `crnn_mix` E2 1b (`2026-12-03_12-00-03`) | 30 epoch, CPU, from-scratch US+VN mix | **74,14%** (epoch 30, sau SWA; đỉnh trước SWA 73,98% @ epoch 24) | epoch 30 model sau SWA (val 74,14%) | **74,53%** | **17,80%** (25,00%), in-domain VN 500 mẫu 1b | gần bão hoà, chưa rõ overfit; val trộn 2.846 US + 500 VN |
-| `parseq_ft_vn_c` (nhánh C) | 30 epoch, PARSeq pretrained fine-tune trên 1.000 VN 1b | **37,56%** (epoch 9, val chỉ VN) | best theo val VN: epoch 9 (37,56%); last: epoch 29 (36,55%) | 84,44% (best) / 82,44% (last) | 26,40% (39,20% nocase, best) / 27,20% (39,60%, last), in-domain 500 | gần như phẳng; `val_loss` giảm đều nhưng `val_accuracy` không tăng rõ (xem mục 1.4) |
+| `parseq_ft_vn_c` (nhánh C) | 30 epoch, PARSeq pretrained fine-tune trên 1.000 VN 1b | **37,56%** (epoch 9, val chỉ VN) | best theo val VN: epoch 9 (37,56%); last: epoch 29 (36,55%) | 84,44% (best) / 82,44% (last) | 26,40% (39,20% nocase, best) / 27,20% (39,00% nocase, last), in-domain 500 | gần như phẳng; `val_loss` giảm đều nhưng `val_accuracy` không tăng rõ (xem mục 1.4) |
 
 Test US: 2.847 ảnh. Test VN: 2.000 ảnh, **chưa duyệt tay** nhãn.
 
@@ -808,8 +847,8 @@ Các hình dưới đây sinh từ log TensorBoard bằng `python -m trademark_o
 
 ![Đường cong huấn luyện C parseq_ft_vn_c](reports/figures/e1_e2_c/train_curves_parseq_ft_vn_c.png)
 
-- Dữ kiện: tập val của C chỉ gồm mẫu VN dùng được (**394 mẫu** sau lọc độ dài/ký tự). `val_accuracy` gần phẳng: 36,04% (epoch 1) → 37,56% (epoch 9, đỉnh) → 36,55% (epoch 30, sau SWA). `val_loss` giảm từ 4,5234 xuống 3,1917 (thấp nhất 3,1848 ở epoch 28).
-- Dữ kiện: điểm "sau SWA" xuất hiện từ khoảng epoch 22 (hình thoi trên ảnh), nhưng không tạo bước nhảy rõ trên `val_accuracy`.
+- Dữ kiện: tập val của C chỉ gồm mẫu VN dùng được (**394 mẫu** sau lọc độ dài/ký tự). `val_accuracy` gần phẳng: 36,04% (epoch 1) → 37,56% (epoch 9, đỉnh) → 36,55% (epoch 30, last). `val_loss` giảm từ 4,5234 xuống 3,1917 (thấp nhất 3,1848 ở epoch 28).
+- Dữ kiện: `reports/figures/e1_e2_c/train_curves.json` **không có điểm SWA nào cho C** (`swa_true_count=0/30`); E1/E2 mới có điểm SWA cuối. Do đó không kết luận hành vi "sau SWA" cho C từ hình/JSON hiện có.
 - Nhận định: `val_loss` giảm trong khi `val_accuracy` không tăng rõ là dấu hiệu cần đọc thận trọng (loss và exact-match đo hai thứ khác nhau; val VN nhỏ 394 mẫu nên dao động nhỏ cũng khó diễn giải). Không suy ra overfit hay cải thiện chỉ từ một trong hai đường.
 
 **Checkpoint đem chấm test** là file `checkpoints/last.ckpt` của run. Với Lightning 2.6, file này chỉ
