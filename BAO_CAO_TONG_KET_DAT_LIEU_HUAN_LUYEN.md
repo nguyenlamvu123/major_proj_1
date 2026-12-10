@@ -264,7 +264,7 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 | Thí nghiệm | Dữ liệu train | Epoch | val tốt nhất | Test US (2.847): exact / char | Test VN: exact / char | Run |
 |---|---|---|---|---|---|---|
 | **E1** — CRNN from-scratch | 51.230 US | 50 | **82,33% (epoch 50)** | **80,96%** / 89,16% | **20,00%** / 24,42% (zero-shot, n=2000, coverage 77,80%) | `2026-12-02_01-41-04` |
-| **E2** — CRNN mix US+VN (1b) | 51.230 US + 1.000 VN (788 sau lọc >25 ký tự) | 30 | **74,14% (epoch 30)** | **74,53%** / 85,64% | **17,80%** / 18,37% (in-domain, n=500, coverage 77,80%) | `2026-12-03_12-00-03` |
+| **E2** — CRNN mix US+VN (1b) | 51.230 US + 1.000 VN | 30 | **74,14% (epoch 30)** | **74,53%** / 85,64% | **17,80%** / 18,37% (in-domain, n=500, coverage 77,80%) | `2026-12-03_12-00-03` |
 
 - E1 chấm trên **2.000 mẫu VN gốc** (zero-shot, so được với Bảng 1b). E2 chấm trên **500 mẫu VN in-domain** (holdout của thiết kế 1b), không so trực tiếp với cột zero-shot 2.000.
 - `char` = char-accuracy = `max(0, 1 − CER)`; exact = đúng toàn bộ chuỗi (strict, phân biệt hoa/thường).
@@ -486,7 +486,7 @@ Các cột `strict`, `bỏ hoa/thường`, `bỏ dấu` **không phải 3 bộ t
 | # | Thí nghiệm | Train / validation | Test US | Test VN | Trạng thái |
 |---|---|---|---|---|---|
 | E1 | **CRNN from-scratch, 50 epoch** (#1 baseline) | 51.230 US / 2.846 US; `val_accuracy` tốt nhất **82,33%** (epoch 50) | 2.847 ảnh: **80,96% exact / 89,16% char** | 2.000 ảnh (zero-shot): **20,00% exact / 24,42% char**, coverage 77,80% | **Xong** (`2026-12-02_01-41-04`) |
-| E2 | **CRNN from-scratch US+VN mix, 30 epoch (thiết kế 1b)** — tách `test_vn` 2.000 thành 1000 train / 500 val VN / 500 test VN (seed 1111, stratified), không crawl | 51.230 US + 1.000 VN (hiệu dụng 788 VN sau lọc >25 ký tự) / val VN 394 / 2.846 US + 500 VN | 2.847 ảnh: **74,53% exact / 85,64% char** | 500 ảnh VN (in-domain): **17,80% exact / 18,37% char**, coverage 77,80% | **Xong** (`2026-12-03_12-00-03`, val tốt nhất 74,14% @ epoch 30) |
+| E2 | **CRNN from-scratch US+VN mix, 30 epoch (thiết kế 1b)** — tách `test_vn` 2.000 thành 1000 train / 500 val VN / 500 test VN (seed 1111, stratified), không crawl | 51.230 US + 1.000 VN / 2.846 US + 500 VN | 2.847 ảnh: **74,53% exact / 85,64% char** | 500 ảnh VN (in-domain): **17,80% exact / 18,37% char**, coverage 77,80% | **Xong** (`2026-12-03_12-00-03`, val tốt nhất 74,14% @ epoch 30) |
 
 - **E1** giữ nguyên bộ test US/VN như Bảng 1a–1b để so sánh trực tiếp; mục tiêu là baseline/đối chứng, **không kỳ vọng vượt** các model `*_ft`. Kết quả E1 sẽ báo **cả accuracy exact và char-accuracy**.
 - **E2 (1b, chốt 02/12/2026)** chạy trên cùng CRNN baseline, cùng ngân sách epoch, để tách ảnh hưởng của dữ liệu VN khỏi kiến trúc. Theo lựa chọn 1b, `test_vn` 2.000 được tách 1000 train / 500 val VN / 500 test VN (seed 1111, stratified; backup gốc tại `data/lmdb/test/test_vn_full2000_backup`, `data/processed/split_vn_*_1b.csv`). Vì vậy kết quả E2 **không so trực tiếp** với cột VN zero-shot 2.000 mẫu ở Bảng 1b; báo riêng như in-domain VN 500 mẫu, kèm exact + char-accuracy, và nêu rõ tradeoff mất bộ test zero-shot sạch.
@@ -517,16 +517,22 @@ Bản trước gộp mọi model và mọi tập vào chung một hình. Hai b�
 2. **Recall theo loại ký tự** (HOA / thường / có dấu / số / khoảng trắng / khác): đo trực tiếp model đọc đúng bao nhiêu phần trăm chữ có dấu.
 
 ```bash
-python -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figures --no-plot
-# -> reports/figures/err_summary.md (bảng dưới lấy từ lần chạy trên archive 2026-11-15_23-20-58)
+# Bộ 4 model cũ (bản gốc trong báo cáo): --reports reports/archive/2026-11-15_23-20-58
+# Bộ đầy đủ (4 model cũ + E1 + E2, có commit CSV): --reports reports/error_analysis
+python -m trademark_ocr.error_analysis --reports reports/error_analysis --out-dir reports/error_analysis/figures --no-plot
+# -> reports/error_analysis/figures/err_summary.md (bảng dưới cập nhật 10/12/2026; gồm E1/E2)
 ```
 
 **Bảng 1 — Nguyên nhân sai (mỗi mẫu thuộc đúng một nhóm):**
 
 | model | tập | n | đúng | quá dài (> 25 ký tự) | ngoài bảng ký tự | chỉ sai hoa/thường | sai dấu (có thể kèm hoa/thường) | sai khác |
 |---|---|---|---|---|---|---|---|---|
+| crnn_e1 (scratch) | US | 2847 | 2305 (81,0%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 3 (0,1%) | 539 (18,9%) |
+| crnn_e1 (scratch) | VN 2000 zero-shot | 2000 | 400 (20,0%) | 425 (21,2%) | 19 (0,9%) | 185 (9,2%) | 32 (1,6%) | 939 (47,0%) |
 | crnn_ft | US | 2847 | 2132 (74,9%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 4 (0,1%) | 711 (25,0%) |
 | crnn_ft | VN | 2000 | 388 (19,4%) | 425 (21,2%) | 19 (0,9%) | 183 (9,2%) | 36 (1,8%) | 949 (47,5%) |
+| crnn_mix_e2 (1b) | US | 2847 | 2122 (74,5%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 5 (0,2%) | 720 (25,3%) |
+| crnn_mix_e2 (1b) | VN 500 in-domain (1b) | 500 | 89 (17,8%) | 107 (21,4%) | 4 (0,8%) | 36 (7,2%) | 4 (0,8%) | 260 (52,0%) |
 | parseq_ft | US | 2847 | 2525 (88,7%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 6 (0,2%) | 316 (11,1%) |
 | parseq_ft | VN | 2000 | 552 (27,6%) | 425 (21,2%) | 19 (0,9%) | 269 (13,4%) | 95 (4,8%) | 640 (32,0%) |
 | svtrctc | US | 2847 | 1975 (69,4%) | 0 (0,0%) | 0 (0,0%) | 0 (0,0%) | 4 (0,1%) | 868 (30,5%) |
@@ -538,8 +544,12 @@ python -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figu
 
 | model | tập | HOA | thường | có dấu | số | khoảng trắng | khác |
 |---|---|---|---|---|---|---|---|
+| crnn_e1 (scratch) | US | 90,5% (28.105) | – | 30,0% (10) | 66,0% (141) | 85,7% (1.963) | 60,6% (289) |
+| crnn_e1 (scratch) | VN 2000 zero-shot | 39,7% (19.722) | 0,0% (8.094) | 0,0% (3.004) | 7,5% (387) | 23,8% (5.170) | 7,2% (809) |
 | crnn_ft | US | 87,5% (28.105) | – | 10,0% (10) | 61,7% (141) | 76,7% (1.963) | 51,2% (289) |
 | crnn_ft | VN | 33,5% (19.722) | 0,0% (8.094) | 0,0% (3.004) | 5,9% (387) | 10,6% (5.170) | 6,8% (809) |
+| crnn_mix_e2 (1b) | US | 87,0% (28.105) | – | 10,0% (10) | 56,7% (141) | 77,7% (1.963) | 43,9% (289) |
+| crnn_mix_e2 (1b) | VN 500 in-domain (1b) | 31,0% (4.927) | 0,0% (2.054) | 0,0% (703) | 0,0% (109) | 12,6% (1.251) | 2,7% (221) |
 | parseq_ft | US | 95,7% (28.105) | – | 20,0% (10) | 78,7% (141) | 91,2% (1.963) | 77,5% (289) |
 | parseq_ft | VN | 56,7% (19.722) | 0,0% (8.094) | 0,1% (3.004) | 18,6% (387) | 34,6% (5.170) | 11,4% (809) |
 | svtrctc | US | 83,6% (28.105) | – | 0,0% (10) | 41,1% (141) | 75,5% (1.963) | 43,3% (289) |
@@ -550,10 +560,11 @@ python -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/figu
 **Nhận xét:**
 
 1. **Trên US, gần như toàn bộ lỗi là lỗi nhận dạng hình ảnh** ("sai khác" 11,1–30,5%); sai hoa/thường bằng 0 vì nhãn USPTO luôn viết hoa. Vì vậy bảng này xác nhận kết luận ở mục 2.4: khoảng cách giữa các model trên US đến từ khả năng đọc ảnh, không phải quy ước nhãn.
-2. **Trên VN, 22,1% mẫu không thể đọc đúng do giới hạn của model** (21,2% quá dài + 0,9% ngoài bảng ký tự) — phần này không phản ánh chất lượng nhận dạng. Trong 1.556 mẫu còn lại, lỗi "sai khác" vẫn là 41,1% với `parseq_ft`, 48,8% `trba_ft`, 61,0% `crnn_ft`, 78,0% `svtrctc`.
+2. **Trên VN, 22,1% mẫu không thể đọc đúng do giới hạn của model** (21,2% quá dài + 0,9% ngoài bảng ký tự trên bộ VN 2.000 zero-shot) — phần này không phản ánh chất lượng nhận dạng. Trong 1.556 mẫu còn lại, lỗi "sai khác" vẫn là 41,1% với `parseq_ft`, 48,8% `trba_ft`, 61,0% `crnn_ft`, 78,0% `svtrctc`.
 3. **Hai nhóm lỗi do quy ước/thiếu dữ liệu cũng đáng kể trên VN**: chỉ sai hoa/thường 5,0–13,4%, sai dấu (có thể kèm hoa/thường) 0,8–4,8%. Nếu bỏ qua hai nhóm này (mức "bỏ hoa/thường" ở mục 2.4), `parseq_ft` tăng từ 27,6% lên 41,1%.
-4. **Recall chữ thường và chữ có dấu trên VN gần bằng 0** (thường: 0,0% ở cả 4 model; có dấu: 0–0,1%). Đây là bằng chứng trực tiếp cho nguyên nhân "dữ liệu train gần như không có chữ thường/dấu" ở mục 1.0: model không chỉ yếu, mà gần như **chưa từng học** hai loại ký tự này.
+4. **Recall chữ thường và chữ có dấu trên VN gần bằng 0** (thường: 0,0% ở cả 6 model; có dấu: 0–0,1%). Đây là bằng chứng trực tiếp cho nguyên nhân "dữ liệu train gần như không có chữ thường/dấu" ở mục 1.0: model không chỉ yếu, mà gần như **chưa từng học** hai loại ký tự này.
 5. **Recall chữ HOA trên VN vẫn giảm mạnh so với US** (56,7% so với 95,7% ở `parseq_ft`), dù chữ HOA là loại duy nhất model được học. Phần sụt này mới là khác biệt **hình ảnh/domain** (font, bố cục, chất lượng ảnh) — lớn hơn nhiều so với chênh lệch giữa các model trên US.
+6. **E1/E2 (bổ sung 10/12/2026):** `crnn_e1` (scratch, US-only) cải thiện rõ trên US so với `crnn_ft` (81,0% vs 74,9%, "sai khác" giảm 18,9% vs 25,0%) và VN zero-shot cũng tăng nhẹ (20,0% vs 19,4%), nhưng recall thường/có dấu trên VN vẫn 0,0%. `crnn_mix_e2` (1b, có VN train) cho US 74,5% (gần `crnn_ft`) và VN 500 in-domain 17,8% — **không so trực tiếp** với các dòng VN 2.000 zero-shot; dòng này chủ yếu xác nhận pipeline mix chạy và cho thấy lỗi VN của E2 vẫn bị chi phối bởi thường/dấu/ngoài phạm vi (7,2% chỉ sai hoa/thường, 0,8% sai dấu, 21,4% quá dài trên tập 500).
 6. **Recall chữ số và khoảng trắng trên VN cũng thấp** (số 2,1–18,6%, khoảng trắng 6,2–34,6%). Một phần do căn nhãn trên chuỗi dài bị đọc thiếu/đọc thừa, nên nên đọc con số này cùng bảng nguyên nhân sai, không tách riêng.
 
 ### 2.5 Đường cong huấn luyện và kiểm tra overfit
