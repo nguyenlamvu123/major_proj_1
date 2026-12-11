@@ -1,0 +1,4 @@
+{
+  "code": 2,
+  "stderr_contains": "--us-mix phải là số nguyên ≥ 0: abc"
+}

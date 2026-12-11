@@ -1,0 +1,4 @@
+Mục đích: --us-n mà không có --us-lmdb thì dừng ngay.
+Đầu vào: train/vn, val/vn hợp lệ; --us-n 2, không truyền --us-lmdb.
+Kỳ vọng: SystemExit nêu "--us-n cần --us-lmdb"; không tạo thư mục đích.
+Vì sao quan trọng: không được tự đoán nguồn US; nhầm nguồn (ví dụ lấy từ val hay test US) là rò rỉ dữ liệu chấm.

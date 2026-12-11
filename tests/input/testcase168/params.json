@@ -1,0 +1,23 @@
+{
+  "kind": "ft_prepare",
+  "desc": "prepare --us-n lớn hơn số mẫu US dùng được -> dừng, không ghi gì",
+  "src": {
+    "train/vn": [
+      "ABC"
+    ],
+    "val/vn": [
+      "Trà"
+    ]
+  },
+  "us_src": [
+    "ALPHA",
+    "GAMMA LONG LABEL THAT IS TOO LONG",
+    "BETA"
+  ],
+  "args": [
+    "--us-lmdb",
+    "<WORK>/lmdb_us",
+    "--us-n",
+    "3"
+  ]
+}

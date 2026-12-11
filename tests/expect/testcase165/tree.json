@@ -1,0 +1,13 @@
+{
+  "layout_ft.json": "json",
+  "train/vn/data.mdb": [
+    "ABC",
+    "CÀ PHÊ TRUNG NGUYÊN",
+    "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+    "ĐẶC SẢN ĐƯỜNG PHỐ"
+  ],
+  "val/vn/data.mdb": [
+    "TRÀ",
+    "NHÃN HIỆU RẤT DÀI VƯỢT QUÁ HAI MƯƠI LĂM KÝ TỰ"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "source": "<WORK>/lmdb_vn",
+  "out": "<WORK>/lmdb_ft_vn",
+  "max_len": 25,
+  "upper": true,
+  "train": {
+    "n": 4,
+    "usable": 4,
+    "too_long": 0,
+    "upper_changed": 3
+  },
+  "val": {
+    "n": 1,
+    "usable": 1,
+    "too_long": 0,
+    "upper_changed": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "kind": "ft_prepare",
+  "desc": "prepare --us-n thiếu --us-lmdb -> dừng",
+  "src": {
+    "train/vn": [
+      "ABC"
+    ],
+    "val/vn": [
+      "Trà"
+    ]
+  },
+  "args": [
+    "--us-n",
+    "2"
+  ]
+}

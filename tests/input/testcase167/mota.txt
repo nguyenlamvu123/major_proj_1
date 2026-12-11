@@ -1,0 +1,4 @@
+Mục đích: tuỳ chọn --us-lmdb/--us-n của prepare trộn lại N mẫu US vào train để model không quên US khi fine-tune VN.
+Đầu vào: train/vn 2 nhãn VN, val/vn 1 nhãn; LMDB US 6 mẫu (1 mẫu dài hơn 25 ký tự, 1 mẫu có meta); --us-n 2, seed mặc định 1111; không có --upper.
+Kỳ vọng: train/vn/us/data.mdb có đúng 2 mẫu chọn ngẫu nhiên (seed 1111) trong 5 mẫu dùng được, đánh số lại từ 1, ảnh và meta đi cùng nhãn (BETA và ZETA, tức chỉ số nguồn 2 và 6); nhãn VN giữ nguyên hoa/thường; val không có US; layout_ft.json có us_mix (nguồn, n, seed, pool, pool_usable, indices) và train_us.
+Vì sao quan trọng: parseq gom mọi data.mdb dưới train/vn nên mẫu US đặt ở train/vn/us được train cùng VN; val lẫn US thì chọn checkpoint sai tiêu chí; lấy mẫu dài thì parseq bỏ và số mẫu US thực tế ít hơn số đã khai.
