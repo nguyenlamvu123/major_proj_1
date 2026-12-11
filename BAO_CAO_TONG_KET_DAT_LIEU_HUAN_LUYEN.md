@@ -1206,8 +1206,9 @@ trên Colab ở [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md) mục "Việc ti�
 - Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). Chọn theo val VN.
 - Train: hoàn tất 30 epoch (best val_accuracy 52.2843%, epoch 28; run `data/runs/parseq_ft_vn_upper/2026-12-11_00-05-04/`).
 - Eval (best, epoch 28): test_us n=2847 acc 88,65% / nocase 88,65% / NED 95,66%; test_vn_1b_upper n=500 acc 40,40% / nocase 40,40% / NED 69,75% (in-scope 389: 51,93%). 
-- Đối chiếu cùng protocol (VN 500, bỏ hoa/thường): mốc `parseq_ft` gốc 40,80%, C2b best 41,40%, H3 best 40,40% → chưa vượt mốc/C2b (chênh nhỏ, trong biên nhiễu). US gần như giữ nguyên so với mốc.
-- Ghi chú: eval `last.ckpt` bị gián đoạn khi ổ đĩa đầy; cần chạy bổ sung `last` để chốt. Test là `test_vn_1b` 500 mẫu bản HOA hóa, không so với zero-shot 2.000.
+- Eval (last.ckpt): test_us n=2847 acc 88,65% / nocase 88,65% / NED 95,66%; test_vn_1b_upper n=500 acc 40,40% / nocase 40,40% / NED 69,75% (trùng best trên các chỉ số này).
+- Đối chiếu cùng protocol (VN 500, bỏ hoa/thường): mốc `parseq_ft` gốc 40,80%, C2b best 41,40%, H3 best/last 40,40% → chưa vượt mốc/C2b (chênh nhỏ, trong biên nhiễu). US gần như giữ nguyên so với mốc.
+- Ghi chú: test là `test_vn_1b` 500 mẫu bản HOA hóa, không so với zero-shot 2.000.
 
 ### Hướng 4 — Bổ sung ~5k logo US mới (USPTO) rồi fine-tune
 - Nhánh: `exp/huong4-logo-us-5k` (config `configs/hydra/tm_parseq_ft_logo5k.yaml`).

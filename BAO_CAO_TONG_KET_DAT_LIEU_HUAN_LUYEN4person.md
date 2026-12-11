@@ -93,7 +93,7 @@ Hình lưu tại `reports/figures/e1_e2_c/` (sinh từ TensorBoard, không ghi �
 
 ## 4. Kết quả hướng 3/4/5 (11/12/2026, bổ sung)
 
-- **H3 (VN-only, HOA giữ dấu, batch 16, 30ep, base parseq_ft gốc)** — nhánh `exp/huong3-vn-upper`: train xong (best val 52.28% ep28). Eval best: US 88,65% (nocase 88,65%, n=2847); VN1b_upper 40,40% (nocase 40,40%, n=500, in-scope 51,93%). So cùng protocol VN500 nocase: mốc 40,80%, C2b best 41,40%, H3 40,40% → chưa vượt mốc/C2b. Eval `last` bị gián đoạn do đầy ổ đĩa.
+- **H3 (VN-only, HOA giữ dấu, batch 16, 30ep, base parseq_ft gốc)** — nhánh `exp/huong3-vn-upper`: train xong (best val 52.28% ep28). Eval best/last: US 88,65% (nocase 88,65%, n=2847); VN1b_upper 40,40% (nocase 40,40%, n=500, in-scope 51,93%). So cùng protocol VN500 nocase: mốc 40,80%, C2b best 41,40%, H3 40,40% → chưa vượt mốc/C2b.
 - **H4 (thêm 5k logo US mới USPTO, 2024-01-01..2026-12-10, codes 3/5, seed 1111)** — nhánh `exp/huong4-logo-us-5k`: meta 5000 dòng, tải 3290 ảnh; build LMDB merge + train 15ep (timeout 10h) bị gián đoạn do đầy ổ đĩa, cần chạy lại.
 - **H5 (IP Vietnam crawl, lọc tự động, HOA giữ dấu, 30ep)** — nhánh `exp/huong5-vn-ip-1k`: crawl 3000, lọc còn 2330 (1864/233/233), LMDB `lmdb_vn_ip5` sẵn sàng; train bị crash do đầy ổ đĩa, cần chạy lại. Test là split IP Vietnam (233 mẫu), không phải VN 500 gốc.
 
