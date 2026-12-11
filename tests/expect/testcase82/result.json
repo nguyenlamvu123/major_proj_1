@@ -8,6 +8,11 @@
       "model": "crnn_ft",
       "domain": "VN",
       "n": 3,
+      "accuracy": {
+        "strict": 0,
+        "nocase": 3,
+        "base": 3
+      },
       "causes": {
         "correct": 0,
         "too_long": 1,
@@ -16,6 +21,39 @@
         "diacritics_only": 0,
         "other": 0
       },
+      "label_groups": {
+        "plain": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "lower": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 1,
+          "base": 1
+        },
+        "diacritics": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "too_long": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 1,
+          "base": 1
+        },
+        "out_of_charset": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 1,
+          "base": 1
+        }
+      },
+      "drawing_kind": {},
       "char_recall": {
         "upper": {
           "n": 27,

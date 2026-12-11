@@ -1,0 +1,62 @@
+{
+  "kind": "err_summary",
+  "desc": "Accuracy theo drawing_kind: cột xếp theo tổng số mẫu, '–' khi thiếu loại, bỏ báo cáo VN không có loại hình",
+  "reports": {
+    "parseq_ft_us.csv": [
+      {
+        "pred": "NOVAMED",
+        "gt": "NOVAMED",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "pred": "PODIUM",
+        "gt": "PODIUM",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "pred": "LOOFY",
+        "gt": "LOOFY",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "pred": "PEAK",
+        "gt": "PEAK",
+        "drawing_kind": "design_with_words"
+      },
+      {
+        "pred": "THE GLOBAL",
+        "gt": "THE GLOBAL CROWN",
+        "drawing_kind": "design_with_words"
+      },
+      {
+        "pred": "ZAVIO",
+        "gt": "ZAVIO",
+        "drawing_kind": "stylized_words"
+      }
+    ],
+    "parseq_ft_vn.csv": [
+      {
+        "pred": "MAI LINH",
+        "gt": "Mai Linh",
+        "drawing_kind": ""
+      },
+      {
+        "pred": "PHO",
+        "gt": "PHO",
+        "drawing_kind": ""
+      }
+    ],
+    "trba_ft_us.csv": [
+      {
+        "pred": "NOVAMED",
+        "gt": "NOVAMED",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "pred": "PEAR",
+        "gt": "PEAK",
+        "drawing_kind": "design_with_words"
+      }
+    ]
+  }
+}

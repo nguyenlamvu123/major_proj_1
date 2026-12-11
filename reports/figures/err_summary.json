@@ -1,20 +1,208 @@
 {
   "max_len": 25,
   "reports": [
-    "reports/archive/2026-11-15_23-20-58/crnn_ft_us.csv",
-    "reports/archive/2026-11-15_23-20-58/crnn_ft_vn.csv",
-    "reports/archive/2026-11-15_23-20-58/parseq_ft_us.csv",
-    "reports/archive/2026-11-15_23-20-58/parseq_ft_vn.csv",
-    "reports/archive/2026-11-15_23-20-58/svtrctc_us.csv",
-    "reports/archive/2026-11-15_23-20-58/svtrctc_vn.csv",
-    "reports/archive/2026-11-15_23-20-58/trba_ft_us.csv",
-    "reports/archive/2026-11-15_23-20-58/trba_ft_vn.csv"
+    "reports/error_analysis/crnn_e1_us.csv",
+    "reports/error_analysis/crnn_e1_vn.csv",
+    "reports/error_analysis/crnn_ft_us.csv",
+    "reports/error_analysis/crnn_ft_vn.csv",
+    "reports/error_analysis/crnn_mix_e2_us.csv",
+    "reports/error_analysis/crnn_mix_e2_vn.csv",
+    "reports/error_analysis/parseq_ft_us.csv",
+    "reports/error_analysis/parseq_ft_vn.csv",
+    "reports/error_analysis/svtrctc_us.csv",
+    "reports/error_analysis/svtrctc_vn.csv",
+    "reports/error_analysis/trba_ft_us.csv",
+    "reports/error_analysis/trba_ft_vn.csv"
   ],
   "rows": [
+    {
+      "model": "crnn_e1",
+      "domain": "US",
+      "n": 2847,
+      "accuracy": {
+        "strict": 2305,
+        "nocase": 2305,
+        "base": 2308
+      },
+      "causes": {
+        "correct": 2305,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 3,
+        "other": 539
+      },
+      "label_groups": {
+        "plain": {
+          "n": 2837,
+          "strict": 2303,
+          "nocase": 2303,
+          "base": 2303
+        },
+        "lower": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "diacritics": {
+          "n": 10,
+          "strict": 2,
+          "nocase": 2,
+          "base": 5
+        },
+        "too_long": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {
+        "standard_character": {
+          "n": 2288,
+          "strict": 2177,
+          "nocase": 2177,
+          "base": 2180
+        },
+        "stylized_words": {
+          "n": 112,
+          "strict": 40,
+          "nocase": 40,
+          "base": 40
+        },
+        "design_with_words": {
+          "n": 418,
+          "strict": 60,
+          "nocase": 60,
+          "base": 60
+        },
+        "typeset_old": {
+          "n": 29,
+          "strict": 28,
+          "nocase": 28,
+          "base": 28
+        }
+      },
+      "char_recall": {
+        "upper": {
+          "n": 28105,
+          "hit": 25422
+        },
+        "lower": {
+          "n": 0,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 10,
+          "hit": 3
+        },
+        "digit": {
+          "n": 141,
+          "hit": 93
+        },
+        "space": {
+          "n": 1963,
+          "hit": 1683
+        },
+        "other": {
+          "n": 289,
+          "hit": 175
+        }
+      }
+    },
+    {
+      "model": "crnn_e1",
+      "domain": "VN",
+      "n": 2000,
+      "accuracy": {
+        "strict": 400,
+        "nocase": 585,
+        "base": 617
+      },
+      "causes": {
+        "correct": 400,
+        "too_long": 425,
+        "out_of_charset": 19,
+        "case_only": 185,
+        "diacritics_only": 32,
+        "other": 939
+      },
+      "label_groups": {
+        "plain": {
+          "n": 874,
+          "strict": 399,
+          "nocase": 399,
+          "base": 399
+        },
+        "lower": {
+          "n": 415,
+          "strict": 0,
+          "nocase": 185,
+          "base": 185
+        },
+        "diacritics": {
+          "n": 267,
+          "strict": 1,
+          "nocase": 1,
+          "base": 33
+        },
+        "too_long": {
+          "n": 425,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 19,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {},
+      "char_recall": {
+        "upper": {
+          "n": 19722,
+          "hit": 7820
+        },
+        "lower": {
+          "n": 8094,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 3004,
+          "hit": 1
+        },
+        "digit": {
+          "n": 387,
+          "hit": 29
+        },
+        "space": {
+          "n": 5170,
+          "hit": 1232
+        },
+        "other": {
+          "n": 809,
+          "hit": 58
+        }
+      }
+    },
     {
       "model": "crnn_ft",
       "domain": "US",
       "n": 2847,
+      "accuracy": {
+        "strict": 2132,
+        "nocase": 2132,
+        "base": 2136
+      },
       "causes": {
         "correct": 2132,
         "too_long": 0,
@@ -22,6 +210,64 @@
         "case_only": 0,
         "diacritics_only": 4,
         "other": 711
+      },
+      "label_groups": {
+        "plain": {
+          "n": 2837,
+          "strict": 2131,
+          "nocase": 2131,
+          "base": 2131
+        },
+        "lower": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "diacritics": {
+          "n": 10,
+          "strict": 1,
+          "nocase": 1,
+          "base": 5
+        },
+        "too_long": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {
+        "standard_character": {
+          "n": 2288,
+          "strict": 1991,
+          "nocase": 1991,
+          "base": 1995
+        },
+        "stylized_words": {
+          "n": 112,
+          "strict": 48,
+          "nocase": 48,
+          "base": 48
+        },
+        "design_with_words": {
+          "n": 418,
+          "strict": 65,
+          "nocase": 65,
+          "base": 65
+        },
+        "typeset_old": {
+          "n": 29,
+          "strict": 28,
+          "nocase": 28,
+          "base": 28
+        }
       },
       "char_recall": {
         "upper": {
@@ -54,6 +300,11 @@
       "model": "crnn_ft",
       "domain": "VN",
       "n": 2000,
+      "accuracy": {
+        "strict": 388,
+        "nocase": 571,
+        "base": 607
+      },
       "causes": {
         "correct": 388,
         "too_long": 425,
@@ -62,6 +313,39 @@
         "diacritics_only": 36,
         "other": 949
       },
+      "label_groups": {
+        "plain": {
+          "n": 874,
+          "strict": 388,
+          "nocase": 388,
+          "base": 388
+        },
+        "lower": {
+          "n": 415,
+          "strict": 0,
+          "nocase": 183,
+          "base": 183
+        },
+        "diacritics": {
+          "n": 267,
+          "strict": 0,
+          "nocase": 0,
+          "base": 36
+        },
+        "too_long": {
+          "n": 425,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 19,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {},
       "char_recall": {
         "upper": {
           "n": 19722,
@@ -90,9 +374,193 @@
       }
     },
     {
+      "model": "crnn_mix_e2",
+      "domain": "US",
+      "n": 2847,
+      "accuracy": {
+        "strict": 2122,
+        "nocase": 2122,
+        "base": 2127
+      },
+      "causes": {
+        "correct": 2122,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 5,
+        "other": 720
+      },
+      "label_groups": {
+        "plain": {
+          "n": 2837,
+          "strict": 2121,
+          "nocase": 2121,
+          "base": 2121
+        },
+        "lower": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "diacritics": {
+          "n": 10,
+          "strict": 1,
+          "nocase": 1,
+          "base": 6
+        },
+        "too_long": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {
+        "standard_character": {
+          "n": 2288,
+          "strict": 2025,
+          "nocase": 2025,
+          "base": 2030
+        },
+        "stylized_words": {
+          "n": 112,
+          "strict": 33,
+          "nocase": 33,
+          "base": 33
+        },
+        "design_with_words": {
+          "n": 418,
+          "strict": 36,
+          "nocase": 36,
+          "base": 36
+        },
+        "typeset_old": {
+          "n": 29,
+          "strict": 28,
+          "nocase": 28,
+          "base": 28
+        }
+      },
+      "char_recall": {
+        "upper": {
+          "n": 28105,
+          "hit": 24461
+        },
+        "lower": {
+          "n": 0,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 10,
+          "hit": 1
+        },
+        "digit": {
+          "n": 141,
+          "hit": 80
+        },
+        "space": {
+          "n": 1963,
+          "hit": 1526
+        },
+        "other": {
+          "n": 289,
+          "hit": 127
+        }
+      }
+    },
+    {
+      "model": "crnn_mix_e2",
+      "domain": "VN",
+      "n": 500,
+      "accuracy": {
+        "strict": 89,
+        "nocase": 125,
+        "base": 129
+      },
+      "causes": {
+        "correct": 89,
+        "too_long": 107,
+        "out_of_charset": 4,
+        "case_only": 36,
+        "diacritics_only": 4,
+        "other": 260
+      },
+      "label_groups": {
+        "plain": {
+          "n": 218,
+          "strict": 89,
+          "nocase": 89,
+          "base": 89
+        },
+        "lower": {
+          "n": 104,
+          "strict": 0,
+          "nocase": 36,
+          "base": 36
+        },
+        "diacritics": {
+          "n": 67,
+          "strict": 0,
+          "nocase": 0,
+          "base": 4
+        },
+        "too_long": {
+          "n": 107,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 4,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {},
+      "char_recall": {
+        "upper": {
+          "n": 4927,
+          "hit": 1529
+        },
+        "lower": {
+          "n": 2054,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 703,
+          "hit": 0
+        },
+        "digit": {
+          "n": 109,
+          "hit": 0
+        },
+        "space": {
+          "n": 1251,
+          "hit": 158
+        },
+        "other": {
+          "n": 221,
+          "hit": 6
+        }
+      }
+    },
+    {
       "model": "parseq_ft",
       "domain": "US",
       "n": 2847,
+      "accuracy": {
+        "strict": 2525,
+        "nocase": 2525,
+        "base": 2531
+      },
       "causes": {
         "correct": 2525,
         "too_long": 0,
@@ -100,6 +568,64 @@
         "case_only": 0,
         "diacritics_only": 6,
         "other": 316
+      },
+      "label_groups": {
+        "plain": {
+          "n": 2837,
+          "strict": 2523,
+          "nocase": 2523,
+          "base": 2523
+        },
+        "lower": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "diacritics": {
+          "n": 10,
+          "strict": 2,
+          "nocase": 2,
+          "base": 8
+        },
+        "too_long": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {
+        "standard_character": {
+          "n": 2288,
+          "strict": 2250,
+          "nocase": 2250,
+          "base": 2255
+        },
+        "stylized_words": {
+          "n": 112,
+          "strict": 76,
+          "nocase": 76,
+          "base": 77
+        },
+        "design_with_words": {
+          "n": 418,
+          "strict": 171,
+          "nocase": 171,
+          "base": 171
+        },
+        "typeset_old": {
+          "n": 29,
+          "strict": 28,
+          "nocase": 28,
+          "base": 28
+        }
       },
       "char_recall": {
         "upper": {
@@ -132,6 +658,11 @@
       "model": "parseq_ft",
       "domain": "VN",
       "n": 2000,
+      "accuracy": {
+        "strict": 552,
+        "nocase": 821,
+        "base": 916
+      },
       "causes": {
         "correct": 552,
         "too_long": 425,
@@ -140,6 +671,39 @@
         "diacritics_only": 95,
         "other": 640
       },
+      "label_groups": {
+        "plain": {
+          "n": 874,
+          "strict": 551,
+          "nocase": 551,
+          "base": 551
+        },
+        "lower": {
+          "n": 415,
+          "strict": 0,
+          "nocase": 268,
+          "base": 268
+        },
+        "diacritics": {
+          "n": 267,
+          "strict": 1,
+          "nocase": 2,
+          "base": 97
+        },
+        "too_long": {
+          "n": 425,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 19,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {},
       "char_recall": {
         "upper": {
           "n": 19722,
@@ -171,6 +735,11 @@
       "model": "svtrctc",
       "domain": "US",
       "n": 2847,
+      "accuracy": {
+        "strict": 1975,
+        "nocase": 1975,
+        "base": 1979
+      },
       "causes": {
         "correct": 1975,
         "too_long": 0,
@@ -178,6 +747,64 @@
         "case_only": 0,
         "diacritics_only": 4,
         "other": 868
+      },
+      "label_groups": {
+        "plain": {
+          "n": 2837,
+          "strict": 1975,
+          "nocase": 1975,
+          "base": 1975
+        },
+        "lower": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "diacritics": {
+          "n": 10,
+          "strict": 0,
+          "nocase": 0,
+          "base": 4
+        },
+        "too_long": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {
+        "standard_character": {
+          "n": 2288,
+          "strict": 1920,
+          "nocase": 1920,
+          "base": 1924
+        },
+        "stylized_words": {
+          "n": 112,
+          "strict": 15,
+          "nocase": 15,
+          "base": 15
+        },
+        "design_with_words": {
+          "n": 418,
+          "strict": 14,
+          "nocase": 14,
+          "base": 14
+        },
+        "typeset_old": {
+          "n": 29,
+          "strict": 26,
+          "nocase": 26,
+          "base": 26
+        }
       },
       "char_recall": {
         "upper": {
@@ -210,6 +837,11 @@
       "model": "svtrctc",
       "domain": "VN",
       "n": 2000,
+      "accuracy": {
+        "strict": 228,
+        "nocase": 328,
+        "base": 343
+      },
       "causes": {
         "correct": 228,
         "too_long": 425,
@@ -218,6 +850,39 @@
         "diacritics_only": 15,
         "other": 1213
       },
+      "label_groups": {
+        "plain": {
+          "n": 874,
+          "strict": 228,
+          "nocase": 228,
+          "base": 228
+        },
+        "lower": {
+          "n": 415,
+          "strict": 0,
+          "nocase": 100,
+          "base": 100
+        },
+        "diacritics": {
+          "n": 267,
+          "strict": 0,
+          "nocase": 0,
+          "base": 15
+        },
+        "too_long": {
+          "n": 425,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 19,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {},
       "char_recall": {
         "upper": {
           "n": 19722,
@@ -249,6 +914,11 @@
       "model": "trba_ft",
       "domain": "US",
       "n": 2847,
+      "accuracy": {
+        "strict": 2398,
+        "nocase": 2398,
+        "base": 2407
+      },
       "causes": {
         "correct": 2398,
         "too_long": 0,
@@ -256,6 +926,64 @@
         "case_only": 0,
         "diacritics_only": 9,
         "other": 440
+      },
+      "label_groups": {
+        "plain": {
+          "n": 2837,
+          "strict": 2398,
+          "nocase": 2398,
+          "base": 2398
+        },
+        "lower": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "diacritics": {
+          "n": 10,
+          "strict": 0,
+          "nocase": 0,
+          "base": 9
+        },
+        "too_long": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {
+        "standard_character": {
+          "n": 2288,
+          "strict": 2206,
+          "nocase": 2206,
+          "base": 2214
+        },
+        "stylized_words": {
+          "n": 112,
+          "strict": 65,
+          "nocase": 65,
+          "base": 66
+        },
+        "design_with_words": {
+          "n": 418,
+          "strict": 99,
+          "nocase": 99,
+          "base": 99
+        },
+        "typeset_old": {
+          "n": 29,
+          "strict": 28,
+          "nocase": 28,
+          "base": 28
+        }
       },
       "char_recall": {
         "upper": {
@@ -288,6 +1016,11 @@
       "model": "trba_ft",
       "domain": "VN",
       "n": 2000,
+      "accuracy": {
+        "strict": 477,
+        "nocase": 721,
+        "base": 796
+      },
       "causes": {
         "correct": 477,
         "too_long": 425,
@@ -296,6 +1029,39 @@
         "diacritics_only": 75,
         "other": 760
       },
+      "label_groups": {
+        "plain": {
+          "n": 874,
+          "strict": 477,
+          "nocase": 477,
+          "base": 477
+        },
+        "lower": {
+          "n": 415,
+          "strict": 0,
+          "nocase": 244,
+          "base": 244
+        },
+        "diacritics": {
+          "n": 267,
+          "strict": 0,
+          "nocase": 0,
+          "base": 75
+        },
+        "too_long": {
+          "n": 425,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 19,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {},
       "char_recall": {
         "upper": {
           "n": 19722,

@@ -27,33 +27,33 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 
 ### 2.1. Bảng tổng hợp (test cuối)
 
-| Model | Train | Val tốt nhất (checkpoint chấm) | Test US exact | Test VN (exact / bỏ hoa-thường) | Ghi chú |
+| Model | Train | Val tốt nhất (checkpoint chấm) | Test US exact | Test VN: bỏ hoa/thường (strict) | Ghi chú |
 |---|---|---:|---:|---:|---|
-| `parseq_ft` | 7 epoch, CPU | 89,49% (chấm epoch 6, 89,46%) | **88,7%** | 27,6% / 41,1% (n=2.000, zero-shot) | Pretrained → fine-tune US |
-| `trba_ft` | 20 epoch, GPU T4 | 86,72% (chấm epoch 20, 86,47%) | 84,2% | 23,9% / 36,1% | Fine-tune US |
-| `crnn_ft` | 20 epoch, CPU | 76,35% (epoch 20) | 74,9% | 19,4% / 28,6% | Fine-tune US |
-| `crnn` E1 (from-scratch) | 50 epoch, CPU | 82,33% (SWA epoch 50; đỉnh trước SWA 82,26%) | 80,96% | 20,0% / 29,25% (n=2.000, zero-shot) | Baseline từ đầu |
-| `crnn_mix` E2 (1b, US+VN) | 30 epoch, CPU | 74,14% (SWA epoch 30) | 74,53% | 17,8% / 25,0% (n=500, in-domain 1b) | Val trộn 2.846 US + 500 VN |
-| `parseq_ft_vn` C (2 giai đoạn) | 30 epoch, fine-tune trên 1.000 VN | 37,56% (epoch 9, val chỉ VN) | 84,44% (best) / 82,44% (last) | 26,4% / 39,2% (best, n=500 in-domain) | Val VN 394 mẫu dùng được |
+| `parseq_ft` | 7 epoch, CPU | 89,49% (chấm epoch 6, 89,46%) | **88,7%** | **41,05%** (27,60%) (n=2.000, zero-shot) | Pretrained → fine-tune US |
+| `trba_ft` | 20 epoch, GPU T4 | 86,72% (chấm epoch 20, 86,47%) | 84,2% | 36,05% (23,85%) | Fine-tune US |
+| `crnn_ft` | 20 epoch, CPU | 76,35% (epoch 20) | 74,9% | 28,55% (19,40%) | Fine-tune US |
+| `crnn` E1 (from-scratch) | 50 epoch, CPU | 82,33% (SWA epoch 50; đỉnh trước SWA 82,26%) | 80,96% | 29,25% (20,00%) (n=2.000, zero-shot) | Baseline từ đầu |
+| `crnn_mix` E2 (1b, US+VN) | 30 epoch, CPU | 74,14% (SWA epoch 30) | 74,53% | 25,00% (17,80%) (n=500, in-domain 1b) | Val trộn 2.846 US + 500 VN |
+| `parseq_ft_vn` C (2 giai đoạn) | 30 epoch, fine-tune trên 1.000 VN | 37,56% (epoch 9, val chỉ VN) | 84,44% (best) / 82,44% (last) | 39,20% (26,40%) (best, n=500 in-domain) | Val VN 394 mẫu dùng được |
 
-*Số đo:* exact = đúng toàn bộ chuỗi (strict, phân biệt hoa/thường). Test US 2.847 mẫu. Test VN 2.000 là zero-shot chưa duyệt tay; test VN 500 (1b) là in-domain.
+*Số đo:* thước đo chính từ 11/12/2026 là accuracy exact **bỏ hoa/thường** (đúng toàn bộ chuỗi sau khi đưa về chữ HOA; dấu vẫn phải đúng), vì nhãn USPTO luôn viết HOA kể cả khi ảnh có chữ thường (bản đầy đủ, mục 2.4 "Chọn thước đo chính"). Số strict trong ngoặc. Trên US hai mức trùng nhau. Test US 2.847 mẫu. Test VN 2.000 là zero-shot chưa duyệt tay; test VN 500 (1b) là in-domain.
 
 ### 2.2. So sánh A/B/C trên cùng test VN 500 mẫu (thiết kế 1b)
 
-| Nhánh | Train VN | Test US exact / char | Test VN 500 exact / char | Ghi chú |
+| Nhánh | Train VN | Test US exact / char | Test VN 500: bỏ hoa/thường (strict) / char | Ghi chú |
 |---|---|---:|---:|---|
-| A / E1 (CRNN từ đầu, US-only) | 0 | 80,96% / 89,16% | 19,40% / 24,27% | Zero-shot trên cùng 500 mẫu 1b |
-| B / E2 (CRNN mix US+VN) | 1.000 VN | 74,53% / 85,64% | 17,80% / 18,37% | In-domain; cùng kiến trúc với A |
-| Mốc `parseq_ft` gốc (chưa thấy VN) | 0 | 88,69% / 94,18% | 26,60% / 34,85% | Chấm trực tiếp 04/12/2026 |
-| **C best** (epoch 9) | 1.000 VN | 84,44% / 93,27% | 26,40% / 34,83% | Val chỉ VN |
-| C last (epoch 29) | 1.000 VN | 82,44% / 93,03% | 27,20% / 35,64% | |
+| A / E1 (CRNN từ đầu, US-only) | 0 | 80,96% / 89,16% | 28,60% (19,40%) / 24,27% | Zero-shot trên cùng 500 mẫu 1b |
+| B / E2 (CRNN mix US+VN) | 1.000 VN | 74,53% / 85,64% | 25,00% (17,80%) / 18,37% | In-domain; cùng kiến trúc với A |
+| Mốc `parseq_ft` gốc (chưa thấy VN) | 0 | 88,69% / 94,18% | 40,80% (26,60%) / 34,85% | Chấm trực tiếp 04/12/2026 |
+| **C best** (epoch 9) | 1.000 VN | 84,44% / 93,27% | 39,20% (26,40%) / 34,83% | Val chỉ VN |
+| C last (epoch 29) | 1.000 VN | 82,44% / 93,03% | 39,00% (27,20%) / 35,64% | |
 
 **Đọc số (dữ kiện):**
-- C (best) so với mốc `parseq_ft` gốc trên cùng 500 VN: exact gần như không đổi (26,40% vs 26,60%), char gần như ngang (34,83% vs 34,85%), US giảm 4,25 điểm.
-- B (E2) so với A (E1) trên cùng 500 VN: exact giảm 1,60 điểm; US giảm 6,43 điểm.
+- C (best) so với mốc `parseq_ft` gốc trên cùng 500 VN: bỏ hoa/thường giảm nhẹ 40,80% → 39,20% (−1,60 điểm, trong biên CI 95% khoảng ±4,3 điểm; strict 26,60% → 26,40%), char gần như ngang (34,83% vs 34,85%), US giảm 4,25 điểm.
+- B (E2) so với A (E1) trên cùng 500 VN: bỏ hoa/thường giảm 3,60 điểm (28,60% → 25,00%; strict −1,60 điểm); US giảm 6,43 điểm. E2 chỉ train 30 epoch so với 50 của E1.
 - C dùng val chỉ VN (394 mẫu dùng được) và chọn checkpoint theo `val_accuracy`; `val_loss` giảm nhưng `val_accuracy` gần phẳng — cần đọc thận trọng.
 
-**Nhận định:** với thiết lập hiện tại, chưa thấy bằng chứng cho thấy fine-tune trên 1.000 mẫu VN cải thiện exact-match trên tập VN 500 mẫu; đồng thời có dấu hiệu giảm độ chính xác trên US. Chưa kết luận nguyên nhân đơn lẻ (có thể do quy mô VN, nhãn nhiễu, cách chọn checkpoint/siêu tham số).
+**Nhận định:** với thiết lập hiện tại, chưa thấy bằng chứng cho thấy fine-tune trên 1.000 mẫu VN cải thiện accuracy trên tập VN 500 mẫu (ở cả hai mức bỏ hoa/thường và strict); đồng thời có dấu hiệu giảm độ chính xác trên US. Chưa kết luận nguyên nhân đơn lẻ (có thể do quy mô VN, nhãn nhiễu, cách chọn checkpoint/siêu tham số).
 
 ## 3. Vì sao val_loss thường thấp hơn loss train?
 

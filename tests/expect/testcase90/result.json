@@ -1,0 +1,98 @@
+{
+  "max_len": 25,
+  "reports": [
+    "crnn_e1_us.csv"
+  ],
+  "rows": [
+    {
+      "model": "crnn_e1",
+      "domain": "US",
+      "n": 5,
+      "causes": {
+        "correct": 3,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 0,
+        "other": 2
+      },
+      "char_recall": {
+        "upper": {
+          "n": 25,
+          "hit": 23
+        },
+        "lower": {
+          "n": 0,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 0,
+          "hit": 0
+        },
+        "digit": {
+          "n": 0,
+          "hit": 0
+        },
+        "space": {
+          "n": 0,
+          "hit": 0
+        },
+        "other": {
+          "n": 0,
+          "hit": 0
+        }
+      },
+      "accuracy": {
+        "strict": 3,
+        "nocase": 3,
+        "base": 3
+      },
+      "label_groups": {
+        "plain": {
+          "n": 5,
+          "strict": 3,
+          "nocase": 3,
+          "base": 3
+        },
+        "lower": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "diacritics": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "too_long": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {
+        "": {
+          "n": 3,
+          "strict": 2,
+          "nocase": 2,
+          "base": 2
+        },
+        "standard_character": {
+          "n": 2,
+          "strict": 1,
+          "nocase": 1,
+          "base": 1
+        }
+      }
+    }
+  ]
+}

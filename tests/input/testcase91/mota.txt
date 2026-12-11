@@ -1,0 +1,17 @@
+testcase91 — Hai model, làm tròn 2 chữ số trong bảng Accuracy
+============================================================
+
+MỤC ĐÍCH
+    Bảng Accuracy dùng để chép số vào báo cáo, nên phải có đúng một dòng cho mỗi model × tập
+    và làm tròn 2 chữ số, dấu phẩy thập phân kiểu Việt (giống "41,05%" trong báo cáo).
+
+ĐẦU VÀO
+    crnn_ft_vn.csv 3 mẫu: "Mai Linh"→"MAI LINH", "ABC" đúng, "XY"→"XYZ".
+    parseq_ft_vn.csv 3 mẫu: "Mai Linh" đúng y hệt, "Đông Á"→"DONG A", "Q" đúng.
+
+KỲ VỌNG
+    crnn_ft VN: bỏ hoa/thường 2 (66,67%), strict 1 (33,33%), bỏ dấu 2 (66,67%).
+    parseq_ft VN: bỏ hoa/thường 2 (66,67%), strict 2 (66,67%), bỏ dấu 3 (100,00%).
+
+VÌ SAO QUAN TRỌNG
+    Làm tròn sai hoặc dùng dấu chấm thập phân thì số chép sang báo cáo lệch quy ước.

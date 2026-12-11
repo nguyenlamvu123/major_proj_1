@@ -8,6 +8,11 @@
       "model": "parseq_ft",
       "domain": "VN",
       "n": 6,
+      "accuracy": {
+        "strict": 1,
+        "nocase": 2,
+        "base": 3
+      },
       "causes": {
         "correct": 1,
         "too_long": 1,
@@ -16,6 +21,39 @@
         "diacritics_only": 1,
         "other": 1
       },
+      "label_groups": {
+        "plain": {
+          "n": 2,
+          "strict": 1,
+          "nocase": 1,
+          "base": 1
+        },
+        "lower": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 1,
+          "base": 1
+        },
+        "diacritics": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 0,
+          "base": 1
+        },
+        "too_long": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {},
       "char_recall": {
         "upper": {
           "n": 49,

@@ -1,6 +1,6 @@
-# Bộ 28 câu hỏi – đáp án bảo vệ đồ án
+# Bộ 29 câu hỏi – đáp án bảo vệ đồ án
 
-> 20 câu đầu là bộ chung; **câu 21–28** bổ sung trả lời trực tiếp 7 góp ý trong `checkpoint1` (buổi checkpoint 1). Góp ý #4 được tách thành 2 câu (LMDB/số mẫu và thị trường/ngôn ngữ); góp ý #6 gộp val/train + SWA trong 1 câu.
+> 20 câu đầu là bộ chung; **câu 21–28** bổ sung trả lời trực tiếp 7 góp ý trong `checkpoint1` (buổi checkpoint 1). Góp ý #4 được tách thành 2 câu (LMDB/số mẫu và thị trường/ngôn ngữ); góp ý #6 gộp val/train + SWA trong 1 câu. **Câu 29** (thêm 11/12/2026) giải thích việc lấy accuracy bỏ hoa/thường làm thước đo chính.
 
 > Tài liệu ôn vấn đáp, bám theo số liệu trong `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md` và bản đọc nhanh `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN4person.md`. Nguyên tắc trả lời: **nêu dữ kiện trước, nhận định sau**, không nói mạnh hơn số liệu. Trước khi bảo vệ nên mở lại báo cáo đối chiếu từng con số.
 
@@ -68,27 +68,32 @@
 
 Exact thấp hơn char nhiều là bình thường: một chuỗi dài 15 ký tự chỉ cần sai 1 ký tự là exact = 0, trong khi char vẫn ~93%. Vì vậy không nên chỉ nhìn một metric; báo cáo trình bày song song exact và char.
 
-### Câu 14. Vì sao accuracy trên VN thấp (khoảng 20–27%)?
+### Câu 14. Vì sao accuracy trên VN thấp (cao nhất 41,05% bỏ hoa/thường, 27,60% strict)?
 
-**Trả lời:** Đây là **nhiều nguyên nhân cộng gộp**, chưa tách riêng được: (1) **domain shift** US → VN (font, ngôn ngữ, cách trình bày); (2) **nhãn VN nhiễu**, chưa duyệt tay; (3) **coverage chỉ 77,8%** — nhiều nhãn quá dài hoặc chứa ký tự ngoài charset nên không thể đúng; (4) khác biệt dấu tiếng Việt. Vì vậy con số VN là **cận dưới**, và không nên so chênh lệch nhỏ giữa các mô hình trên VN để kết luận thắng/thua.
+**Trả lời:** Có ba tầng nguyên nhân, đã tách được bằng bảng accuracy theo loại nhãn (báo cáo mục 2.4, Bảng 5). Với `parseq_ft` trên VN 2.000 mẫu:
+1. **Giới hạn của model:** 444 nhãn (22,2%) dài hơn 25 ký tự hoặc có ký tự ngoài bảng, luôn sai.
+2. **Chữ có dấu:** 267 nhãn có dấu gần như luôn sai (0,7%), vì dữ liệu train US gần như không có dấu.
+3. **Đọc ảnh:** hai nhóm nhãn không dấu còn lại (1.289 mẫu) đúng 63–65%. So với US: chữ đánh máy US đúng 98,3%, logo US chỉ 40,9%; ảnh VN phần lớn là logo. Một phần lỗi ở đây là nhãn không khớp chữ trên ảnh (nhãn VN chưa duyệt tay).
+
+Vì vậy con số VN là **cận dưới**, và không nên so chênh lệch nhỏ giữa các mô hình trên VN để kết luận thắng/thua.
 
 ### Câu 15. Kết quả A/B/C trên cùng 500 mẫu VN nói lên điều gì?
 
-**Trả lời:** (Dữ kiện, exact / char trên 500 mẫu)
-- A/E1 (CRNN từ đầu, US-only, zero-shot): **19,40% / 24,27%**
-- B/E2 (CRNN mix US+VN): **17,80% / 18,37%**
-- Mốc `parseq_ft` gốc (chưa thấy VN): **26,60% / 34,85%**
-- C best (epoch 9): **26,40% / 34,83%**; C last (epoch 29): **27,20% / 35,64%**
+**Trả lời:** (Dữ kiện trên 500 mẫu: bỏ hoa/thường (strict) / char)
+- A/E1 (CRNN từ đầu, US-only, zero-shot): **28,60%** (19,40%) / 24,27%
+- B/E2 (CRNN mix US+VN): **25,00%** (17,80%) / 18,37%
+- Mốc `parseq_ft` gốc (chưa thấy VN): **40,80%** (26,60%) / 34,85%
+- C best (epoch 9): **39,20%** (26,40%) / 34,83%; C last (epoch 29): **39,00%** (27,20%) / 35,64%
 
-**Nhận định:** với 1.000 mẫu VN (788 hiệu dụng), cả **trộn (B)** lẫn **fine-tune 2 giai đoạn (C)** đều **chưa vượt mốc zero-shot cùng kiến trúc**, và cả hai đều **tụt US**. Kỳ vọng "học VN sẽ tăng mạnh accuracy VN" **chưa được xác nhận** ở quy mô/cấu hình hiện tại. Chênh lệch vài phần trăm nằm trong biên CI 95% (~±4,4 điểm với n=500), nên chưa kết luận được.
+**Nhận định:** với 1.000 mẫu VN (788 hiệu dụng), cả **trộn (B)** lẫn **fine-tune 2 giai đoạn (C)** đều **chưa vượt mốc zero-shot cùng kiến trúc**, và cả hai đều **tụt US**. Kỳ vọng "học VN sẽ tăng mạnh accuracy VN" **chưa được xác nhận** ở quy mô/cấu hình hiện tại. Chênh C so với mốc nằm trong biên CI 95% (khoảng ±4,3 điểm với n=500), nên chưa kết luận được. Riêng E2 so với E1, bỏ hoa/thường, E2 đúng thêm 9 mẫu nhưng sai thêm 27 (kiểm định dấu p ≈ 0,004), nhưng hai run khác số epoch (30 so với 50).
 
 ### Câu 16. Vì sao C (fine-tune VN) không cải thiện rõ so với baseline `parseq_ft`?
 
-**Trả lời:** Trên cùng 500 mẫu, C best 26,40% so với baseline 26,60% (**−0,20 điểm exact**), char gần như ngang (34,83% vs 34,85%), nhưng US giảm 4,25 điểm. Có mấy dữ kiện liên quan: val VN **chỉ 394 mẫu dùng được** và gần như phẳng (36,04% → 37,56% → 36,55%), nên chọn checkpoint theo val kém tin cậy; `lr` 1,4e-4 là **giả định chưa dò**; số bước ít. Vì vậy **chưa thể kết luận fine-tune VN vô ích** — cần thêm dữ liệu/nhãn sạch và dò siêu tham số. Điều có thể nói chắc: ở cấu hình hiện tại, C **không tạo bước nhảy** và **quên miền US**.
+**Trả lời:** Trên cùng 500 mẫu, C best 39,20% so với baseline 40,80% (**−1,60 điểm bỏ hoa/thường**; strict 26,40% so với 26,60%), char gần như ngang (34,83% vs 34,85%), nhưng US giảm 4,25 điểm. Có mấy dữ kiện liên quan: val VN **chỉ 394 mẫu dùng được** và gần như phẳng (36,04% → 37,56% → 36,55%), nên chọn checkpoint theo val kém tin cậy; `lr` 1,4e-4 là **giả định chưa dò**; số bước ít (chỉ 390 bước cập nhật: khoảng 13 bước mỗi epoch × 30 epoch). Ngoài ra nhãn VN giữ hoa/thường trong khi model đã học viết HOA từ nhãn USPTO, nên C phải học ngược quy ước cũ; sau fine-tune C vẫn không sinh ra chữ thường nào trên 500 mẫu test. Vì vậy **chưa thể kết luận fine-tune VN vô ích** — cần thêm dữ liệu/nhãn sạch và dò siêu tham số. Điều có thể nói chắc: ở cấu hình hiện tại, C **không tạo bước nhảy** và **quên miền US**.
 
 ### Câu 17. Vì sao E2 (trộn VN) lại kém hơn E1?
 
-**Trả lời:** E2 thêm 1.000 mẫu VN (788 hiệu dụng) vào train, **đổi phân phối** và chia sẻ capacity; val của E2 trộn 2.846 US + 500 VN nên chủ yếu phản ánh US. Kết quả: US 74,53% so với E1 80,96% (**−6,43 điểm**), VN 500 17,80% so với E1 zero-shot 19,40% (**−1,60 điểm**). Tuy nhiên E2 chạy **30 epoch** còn E1 **50 epoch**, nên một phần chênh có thể do **ít epoch hơn**, không quy hết cho việc trộn VN. Muốn tách bạch phải chạy cùng ngân sách epoch.
+**Trả lời:** E2 thêm 1.000 mẫu VN (788 hiệu dụng) vào train, **đổi phân phối** và chia sẻ capacity; val của E2 trộn 2.846 US + 500 VN nên chủ yếu phản ánh US. Kết quả: US 74,53% so với E1 80,96% (**−6,43 điểm**), VN 500 25,00% so với E1 zero-shot 28,60% (**−3,60 điểm** bỏ hoa/thường; strict 17,80% so với 19,40%). Tuy nhiên E2 chạy **30 epoch** còn E1 **50 epoch**, nên một phần chênh có thể do **ít epoch hơn**, không quy hết cho việc trộn VN. Muốn tách bạch phải chạy cùng ngân sách epoch.
 
 ## Phần D — Phản biện, hạn chế, mở rộng (câu 18–20)
 
@@ -118,11 +123,11 @@ Về dữ liệu: USPTO Text Trademark là dữ liệu **công khai** dùng cho 
 - **B/E2 — trộn:** CRNN from-scratch train 51.230 US + 1.000 VN (VN×2), 30 epoch.
 - **C — fine-tune 2 giai đoạn:** PARSeq pretrained (`parseq_ft`) → fine-tune 1.000 VN, 30 epoch.
 
-Kết quả (exact / char):
-- E2: US **74,53% / 85,64%**; VN 500 **17,80% / 18,37%**. E1 zero-shot cùng 500 mẫu: US 80,96% / 89,16%; VN **19,40% / 24,27%**.
-- C best: US **84,44% / 93,27%**; VN 500 **26,40% / 34,83%**. Mốc `parseq_ft` gốc: US 88,69% / 94,18%; VN **26,60% / 34,85%**.
+Kết quả (US: exact / char; VN 500: bỏ hoa/thường (strict) / char):
+- E2: US **74,53% / 85,64%**; VN 500 **25,00%** (17,80%) / 18,37%. E1 zero-shot cùng 500 mẫu: US 80,96% / 89,16%; VN **28,60%** (19,40%) / 24,27%.
+- C best: US **84,44% / 93,27%**; VN 500 **39,20%** (26,40%) / 34,83%. Mốc `parseq_ft` gốc: US 88,69% / 94,18%; VN **40,80%** (26,60%) / 34,85%.
 
-**Nhận định:** ở quy mô hiện tại, cả trộn lẫn fine-tune **chưa cải thiện exact trên VN** và đều **tụt US**. Giả thuyết: 1.000 VN quá ít (~2% tập train), nhãn VN chưa duyệt, coverage test chỉ 77,8%, `lr` của C chưa dò. **Không** kết luận "trộn VN vô ích"; cần thêm dữ liệu/nhãn sạch trước khi kết luận.
+**Nhận định:** ở quy mô hiện tại, cả trộn lẫn fine-tune **chưa cải thiện accuracy trên VN** và đều **tụt US**. Giả thuyết: 1.000 VN quá ít (~2% tập train), nhãn VN chưa duyệt, coverage test chỉ 77,8%, `lr` của C chưa dò. **Không** kết luận "trộn VN vô ích"; cần thêm dữ liệu/nhãn sạch trước khi kết luận.
 
 ### Câu 22 (góp ý #2). EDA đã làm gì, phát hiện gì? Phân tích lỗi chỉ ra điều gì?
 
@@ -131,7 +136,8 @@ Kết quả (exact / char):
 Dữ kiện chính:
 - **Thành phần nhãn:** train US 99,99% không chữ thường, 0,49% có dấu, 99,39% ASCII; test VN 38,60% có chữ thường, 27,90% có dấu, 71,90% ASCII.
 - **Nguyên nhân sai trên VN:** 21,2% nhãn quá dài (>25 ký tự) + 0,9% ngoài bảng ký tự = **22,1% không thể đúng** ở mọi model; phần còn lại mới phản ánh chất lượng nhận dạng.
-- **Recall trên VN gần bằng 0 với chữ thường (0,0%) và chữ có dấu (0–0,1%)** ở cả 4 model — khớp với việc train thiếu hai loại này.
+- **Recall trên VN gần bằng 0 với chữ thường (0,0%) và chữ có dấu (0–0,1%)** ở cả 4 model. Chữ thường: nhãn USPTO luôn viết HOA kể cả khi ảnh có chữ thường, nên model học viết HOA cho mọi chữ. Chữ có dấu: train gần như không có dấu.
+- **Accuracy theo loại hình trên US** (`parseq_ft`): chữ đánh máy 98,3% (80,4% test US), chữ cách điệu 67,9%, logo 40,9%. Con số 88,7% trên US chủ yếu đến từ chữ đánh máy.
 - **Recall chữ HOA trên VN vẫn giảm mạnh** so với US (ví dụ `parseq_ft`: 56,7% vs 95,7%), cho thấy còn phần sụt do **khác miền ảnh** (font, bố cục, chất lượng ảnh).
 
 **Nhận định:** EDA + phân tích lỗi giúp tách "lỗi do giới hạn model/quy ước nhãn" khỏi "lỗi nhận dạng thật", tránh quy mọi chênh lệch US–VN cho overfit.
@@ -140,7 +146,7 @@ Dữ kiện chính:
 
 **Trả lời:** Trước đây kết luận "fine-tune thắng train từ đầu" dựa vào so `svtrctc` (10 epoch) với `crnn_ft` (20 epoch) — khác cả **kiến trúc** lẫn **số epoch**, chưa đủ căn cứ. Cần một baseline **cùng kiến trúc, cùng cấu hình**, chỉ khác khởi tạo.
 
-E1 là **CRNN from-scratch**, 50 epoch, batch 64, CPU (run `2026-12-02_01-41-04`, có resume sau mất điện): val **82,33%** (SWA epoch 50; đỉnh trước SWA 82,26%), test US **80,96% / 89,16%**, test VN 2.000 zero-shot **20,00% / 24,42%** (coverage 77,8%).
+E1 là **CRNN from-scratch**, 50 epoch, batch 64, CPU (run `2026-12-02_01-41-04`, có resume sau mất điện): val **82,33%** (SWA epoch 50; đỉnh trước SWA 82,26%), test US **80,96% / 89,16%**, test VN 2.000 zero-shot **29,25%** bỏ hoa/thường (20,00% strict) / 24,42% char (coverage 77,8%).
 
 **Nhận định:** from-scratch đạt ~81% US, không cách quá xa fine-tune pretrained; thậm chí cao hơn `crnn_ft` 20 epoch (74,89%) trên US — nhưng **khác số epoch** nên không quy cho kiến trúc. Muốn kết luận công bằng phải chạy cùng ngân sách epoch.
 
@@ -163,7 +169,7 @@ Các run gốc (`parseq_ft`, `trba_ft`, `crnn_ft`, `svtrctc`) train trên **51.2
 - **char accuracy = 1−CER (cấp ký tự):** phản ánh mức gần đúng; một chuỗi dài sai 1 ký tự vẫn ~93%.
 - **1−NED** là thước mềm ở cấp chuỗi, nằm giữa hai cách trên.
 
-Ví dụ E1 trên VN: **20,00% exact** nhưng **24,42% char**; C best: **26,40% exact** / **34,83% char**. Báo cả hai để không đánh giá sai: chỉ nhìn exact dễ bỏ qua model đọc gần đúng; chỉ nhìn char dễ che việc đọc sai cả nhãn. Báo cáo còn thêm **recall theo loại ký tự** (HOA/thường/dấu/số/khoảng trắng) để biết yếu ở đâu (mục 2.4).
+Ví dụ E1 trên VN: **29,25% exact bỏ hoa/thường** (20,00% strict) nhưng **24,42% char**; C best: **39,20% exact bỏ hoa/thường** (26,40% strict) / **34,83% char**. Char-accuracy vẫn tính phân biệt hoa/thường nên có thể thấp hơn exact bỏ hoa/thường. Báo cả hai để không đánh giá sai: chỉ nhìn exact dễ bỏ qua model đọc gần đúng; chỉ nhìn char dễ che việc đọc sai cả nhãn. Báo cáo còn thêm **recall theo loại ký tự** (HOA/thường/dấu/số/khoảng trắng) để biết yếu ở đâu (mục 2.4).
 
 ### Câu 27 (góp ý #6). "CRNN: val tốt hơn train?" và SWA — trả lời thế nào?
 
@@ -175,10 +181,18 @@ Ví dụ E1 trên VN: **20,00% exact** nhưng **24,42% char**; C best: **26,40% 
 
 **Trả lời:** Nội dung góp ý #7 trong `checkpoint1` chỉ còn **"cần bổ sung"** và đã bị cắt, nên **chưa biết người góp ý muốn bổ sung gì**. Cách xử lý đúng là **ghi nhận là việc mở**, hỏi lại người góp ý trước checkpoint 2, **không tự suy đoán** rồi "trả lời khống". Việc này đã được đưa vào bảng "Bước tiếp theo" mục 4 của báo cáo. Nếu bị hỏi trong buổi bảo vệ, có thể nói thẳng: đây là điểm chưa có đủ thông tin, nhóm sẽ làm rõ với người góp ý.
 
+### Câu 29. Vì sao lấy accuracy bỏ hoa/thường làm thước đo chính? Có phải đổi luật cho đẹp số?
+
+**Trả lời:** Không phải đổi luật cho đẹp số; lý do nằm ở nhãn train.
+- **Dữ kiện:** nhãn USPTO luôn viết HOA, kể cả khi ảnh có chữ thường. Trong 16 ảnh chữ đánh máy test US chọn ngẫu nhiên, 7 ảnh có chữ thường nhưng nhãn vẫn HOA (`docs/hinh_phan_tich_vn/us_chu_danh_may.png`). Model được dạy viết HOA cho mọi chữ, và thực tế không sinh ra chữ thường nào trên VN.
+- **Hệ quả:** chấm phân biệt hoa/thường trên VN chỉ đo độ lệch giữa hai cách ghi nhãn (US luôn HOA, VN giữ hoa/thường), không đo khả năng đọc ảnh.
+- **Cách làm minh bạch:** báo cả hai số, strict làm số phụ; bỏ hoa/thường không bỏ dấu; char-accuracy vẫn phân biệt hoa/thường. Đổi thước đo không làm model tốt lên: `parseq_ft` VN từ 27,60% thành 41,05% chỉ do cách chấm.
+- Chấm không phân biệt hoa/thường cũng là mặc định của parseq (`charset_test` 36 ký tự chữ thường và số trong `configs/main.yaml`); mặc định đó còn nới hơn vì bỏ luôn dấu và ký hiệu.
+
 ---
 
 ## Phụ lục: ba câu "chốt" nếu bị hỏi nhanh
 
-1. **"Vì sao VN thấp?"** → Khác miền + nhãn nhiễu + coverage 77,8% (một phần không thể đúng); đọc là cận dưới.
+1. **"Vì sao VN thấp?"** → 22,2% nhãn model không thể đọc (quá dài/ký tự lạ), chữ có dấu chưa học, ảnh VN phần lớn là logo (logo US cũng chỉ 40,9%); nhãn chưa duyệt. Đọc là cận dưới.
 2. **"Vì sao val_loss < loss train?"** → Khác điều kiện đo (augment/BN/thời điểm), đã kiểm tra `train_sample`: train ≥ val.
 3. **"Kết quả có tốt hơn baseline chưa?"** → Trên US, fine-tune pretrained thắng rõ; trên VN, ở cấu hình hiện tại **chưa** vượt mốc zero-shot, chênh lệch nằm trong CI.
