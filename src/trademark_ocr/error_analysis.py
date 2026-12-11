@@ -10,7 +10,15 @@ Hàm thuần (test offline được):
 - ``char_confusions(pairs)``: các cặp ký tự hay bị thay thế (gt -> pred)
 - ``classify(pred, gt)``    : nguyên nhân sai của một mẫu (xem :data:`CAUSES`)
 - ``char_class_recall(pairs)``: recall theo loại ký tự (HOA/thường/có dấu/số/khoảng trắng/khác)
-- ``summarize(paths)``      : hai thứ trên cho TỪNG báo cáo (model × tập) -> ``err_summary.md/json``
+- ``label_group(gt)``       : loại nhãn thật (xem :data:`LABEL_GROUPS`)
+- ``tally(pairs)``          : số mẫu đúng ở 3 mức so khớp strict / nocase / base
+- ``summarize(paths)``      : accuracy, nguyên nhân sai, accuracy theo loại nhãn và theo
+  ``drawing_kind``, recall theo loại ký tự cho TỪNG báo cáo (model × tập)
+  -> ``err_summary.md/json``
+
+Thước đo chính (từ 11/12/2026) là accuracy **bỏ hoa/thường** (``nocase``): nhãn USPTO luôn viết
+HOA kể cả khi ảnh có chữ thường, nên model train trên US không thể học hoa/thường; strict vẫn
+được báo làm số phụ.
 
 Vẽ hình dùng backend ``Agg`` (headless), không phụ thuộc seaborn.
 
@@ -45,8 +53,21 @@ CAUSES: tuple[str, ...] = ("correct", "too_long", "out_of_charset", "case_only",
 CAUSE_LABELS: dict[str, str] = {
     "correct": "đúng", "too_long": "quá dài (> {max_len} ký tự)",
     "out_of_charset": "ngoài bảng ký tự", "case_only": "chỉ sai hoa/thường",
-    "diacritics_only": "chỉ sai dấu", "other": "sai khác",
+    # Nhóm này so khớp sau khi bỏ CẢ dấu lẫn hoa/thường (mức "base"), nên có thể chứa mẫu vừa
+    # sai dấu vừa sai hoa/thường; tên cũ "chỉ sai dấu" đọc nhầm thành "chỉ có dấu sai".
+    "diacritics_only": "sai dấu (có thể kèm hoa/thường)", "other": "sai khác",
 }
+#: loại nhãn thật, theo THỨ TỰ hiển thị — xem :func:`label_group` (thứ tự xét khác thứ tự này)
+LABEL_GROUPS: tuple[str, ...] = ("plain", "lower", "diacritics", "too_long", "out_of_charset")
+LABEL_GROUP_LABELS: dict[str, str] = {
+    "plain": "không chữ thường, không dấu", "lower": "có chữ thường, không dấu",
+    "diacritics": "có dấu", "too_long": "quá dài (> {max_len} ký tự)",
+    "out_of_charset": "ngoài bảng ký tự",
+}
+#: ba mức so khớp đếm trong :func:`tally`; "nocase" là thước đo chính
+MATCH_KEYS: tuple[str, ...] = ("strict", "nocase", "base")
+#: tên cột cho mẫu có ô ``drawing_kind`` trống (vd metadata USPTO 2013–2014 không có mã)
+EMPTY_KIND_LABEL = "(không ghi)"
 #: loại ký tự cho recall — xem :func:`char_class`
 CHAR_CLASSES: tuple[str, ...] = ("upper", "lower", "diacritic", "digit", "space", "other")
 CHAR_CLASS_LABELS: dict[str, str] = {
@@ -176,20 +197,74 @@ def char_class_recall(pairs: Sequence[tuple[str, str]]) -> dict[str, dict[str, i
     return out
 
 
-def summarize(paths: Iterable[Path], *, max_len: int = 25) -> list[dict[str, Any]]:
-    """Một dòng cho mỗi báo cáo ``<model>_<domain>.csv``: đếm nguyên nhân + recall theo loại ký tự.
+def label_group(gt: str, *, max_len: int = 25, charset: str = CHARSET_VI) -> str:
+    """Loại nhãn thật; mỗi nhãn thuộc đúng một nhóm trong :data:`LABEL_GROUPS`.
 
+    Thứ tự xét: quá dài -> ngoài bảng ký tự -> có dấu -> có chữ thường -> còn lại ("plain").
+    Hai nhóm ngoài phạm vi đứng trước vì model không thể đọc đúng chúng dù nhãn có dấu hay
+    chữ thường. "có dấu" xét trước "có chữ thường" vì nhãn có dấu thường cũng có chữ thường,
+    và chính phần dấu là thứ model chưa học (bỏ hoa/thường vẫn sai). "plain" gồm cả nhãn chỉ
+    có số hoặc ký hiệu, nên gọi là "không chữ thường" chứ không phải "toàn HOA".
+    """
+    if len(gt) > max_len:
+        return "too_long"
+    if not contains_only_supported(gt, charset):
+        return "out_of_charset"
+    if has_diacritics(gt):
+        return "diacritics"
+    if gt != gt.upper():
+        return "lower"
+    return "plain"
+
+
+def tally(pairs: Sequence[tuple[str, str]]) -> dict[str, int]:
+    """``n`` và số mẫu đúng ở từng mức so khớp: strict, nocase (bỏ hoa/thường), base (bỏ thêm dấu)."""
+    out = {"n": len(pairs), "strict": 0, "nocase": 0, "base": 0}
+    for pred, gt in pairs:
+        out["strict"] += int(pred == gt)
+        for level in ("nocase", "base"):
+            norm = MATCH_LEVELS[level]
+            out[level] += int(norm(pred) == norm(gt))
+    return out
+
+
+def _read_rows(path: "Path | str") -> list[tuple[str, str, str]]:
+    """``(pred, gt, drawing_kind)`` của một báo cáo; CSV không có cột ``drawing_kind`` -> ``""``."""
+    with Path(path).open(encoding="utf-8", newline="") as fh:
+        return [(r.get("pred", ""), r.get("gt", ""), r.get("drawing_kind") or "")
+                for r in csv.DictReader(fh)]
+
+
+def summarize(paths: Iterable[Path], *, max_len: int = 25) -> list[dict[str, Any]]:
+    """Một dòng cho mỗi báo cáo ``<model>_<domain>.csv``.
+
+    Gồm: ``accuracy`` (số mẫu đúng ở 3 mức so khớp), ``causes`` (nguyên nhân sai),
+    ``label_groups`` (:func:`tally` theo loại nhãn thật), ``drawing_kind`` (:func:`tally` theo
+    loại hình USPTO; ``{}`` khi mọi ô trống, vd tập VN) và ``char_recall``.
     Khác các hình ``err_*.png`` (gộp mọi báo cáo được chọn), bảng này tách theo model × tập.
     """
     rows: list[dict[str, Any]] = []
     for p in paths:
         m = _REPORT_RE.match(Path(p).name)
-        pairs = load_pairs([p])
+        records = _read_rows(p)
+        pairs = [(pred, gt) for pred, gt, _ in records]
         causes = {c: 0 for c in CAUSES}
-        for pred, gt in pairs:
+        groups: dict[str, list[tuple[str, str]]] = {g: [] for g in LABEL_GROUPS}
+        kinds: dict[str, list[tuple[str, str]]] = {}
+        for pred, gt, kind in records:
             causes[classify(pred, gt, max_len=max_len)] += 1
+            groups[label_group(gt, max_len=max_len)].append((pred, gt))
+            kinds.setdefault(kind, []).append((pred, gt))
+        # Toàn bộ ô trống nghĩa là tập không có loại hình (VN), không phải một loại "(không ghi)".
+        if set(kinds) == {""}:
+            kinds = {}
+        acc = tally(pairs)
         rows.append({"model": m.group("model"), "domain": m.group("domain").upper(),
-                     "n": len(pairs), "causes": causes, "char_recall": char_class_recall(pairs)})
+                     "n": len(pairs), "accuracy": {k: acc[k] for k in MATCH_KEYS},
+                     "causes": causes,
+                     "label_groups": {g: tally(v) for g, v in groups.items()},
+                     "drawing_kind": {k: tally(v) for k, v in kinds.items()},
+                     "char_recall": char_class_recall(pairs)})
     return rows
 
 
@@ -197,11 +272,35 @@ def _pct1(a: int, n: int) -> str:
     return f"{100 * a / n:.1f}".replace(".", ",") + "%"
 
 
+def _pct2(a: int, n: int) -> str:
+    return f"{100 * a / n:.2f}".replace(".", ",") + "%"
+
+
+def _count(n: int) -> str:
+    return f"{n:,}".replace(",", ".")                  # 1234 -> 1.234
+
+
+def _nocase_cell(t: dict[str, int], level: str = "nocase") -> str:
+    """Ô ``"63,0% (874)"``: accuracy ở mức ``level`` và số mẫu; nhóm rỗng -> ``"–"``."""
+    return f"{_pct1(t[level], t['n'])} ({_count(t['n'])})" if t["n"] else "–"
+
+
 def render_summary(rows: Sequence[dict[str, Any]], *, max_len: int = 25) -> str:
     lines = ["# Phân tích lỗi theo model", ""]
     if not rows:
         lines.append("_Không có báo cáo nào khớp bộ lọc (--models/--domains)._")
         return "\n".join(lines) + "\n"
+    lines += ["## Accuracy", "",
+              "| model | tập | n | bỏ hoa/thường (chính) | strict | bỏ dấu + hoa/thường |",
+              "|---" * 6 + "|"]
+    for r in rows:
+        n = r["n"]
+        cells = [f"{r['accuracy'][k]} ({_pct2(r['accuracy'][k], n)})" if n else "–"
+                 for k in ("nocase", "strict", "base")]
+        lines.append(f"| {r['model']} | {r['domain']} | {n} | " + " | ".join(cells) + " |")
+    lines += ["", "_Thước đo chính là \"bỏ hoa/thường\": nhãn USPTO luôn viết HOA, kể cả khi ảnh "
+              "có chữ thường, nên model train trên US không học được hoa/thường. \"strict\" so "
+              "khớp cả hoa/thường lẫn dấu; \"bỏ dấu + hoa/thường\" bỏ thêm mọi dấu (đ→d)._", ""]
     heads = [CAUSE_LABELS[c].format(max_len=max_len) for c in CAUSES]
     lines += ["## Nguyên nhân sai", "",
               "| model | tập | n | " + " | ".join(heads) + " |",
@@ -210,24 +309,71 @@ def render_summary(rows: Sequence[dict[str, Any]], *, max_len: int = 25) -> str:
         n = r["n"]
         cells = [f"{r['causes'][c]} ({_pct1(r['causes'][c], n)})" if n else "–" for c in CAUSES]
         lines.append(f"| {r['model']} | {r['domain']} | {n} | " + " | ".join(cells) + " |")
-    lines += ["", "_Mỗi mẫu thuộc đúng một nhóm, xét lần lượt từ trái sang phải: quá dài và ngoài "
-              "bảng ký tự là mẫu model không thể đọc đúng; \"chỉ sai hoa/thường\" và \"chỉ sai "
-              "dấu\" là đọc đúng mặt chữ nhưng sai quy ước ghi nhãn hoặc thiếu dấu; \"sai khác\" "
-              "là lỗi đọc hình ảnh thật sự._", "",
-              "## Recall theo loại ký tự", "",
+    lines += ["", "_Mỗi mẫu thuộc đúng một nhóm, xét lần lượt từ trái sang phải. \"quá dài\" và "
+              "\"ngoài bảng ký tự\" là mẫu model không thể đọc đúng. \"chỉ sai hoa/thường\" đúng "
+              "khi bỏ hoa/thường. \"sai dấu (có thể kèm hoa/thường)\" đúng khi bỏ cả dấu lẫn "
+              "hoa/thường. \"sai khác\" là phần còn lại: đọc sai hình ảnh, hoặc nhãn không khớp "
+              "chữ trên ảnh._", ""]
+    lines += _render_label_groups(rows, max_len=max_len)
+    lines += _render_drawing_kinds(rows)
+    lines += ["## Recall theo loại ký tự", "",
               "| model | tập | " + " | ".join(CHAR_CLASS_LABELS[c] for c in CHAR_CLASSES) + " |",
               "|---" * (len(CHAR_CLASSES) + 2) + "|"]
     for r in rows:
         cells = []
         for c in CHAR_CLASSES:
             v = r["char_recall"][c]
-            n_chars = f"{v['n']:,}".replace(",", ".")      # 1234 -> 1.234
-            cells.append(f"{_pct1(v['hit'], v['n'])} ({n_chars})" if v["n"] else "–")
+            cells.append(f"{_pct1(v['hit'], v['n'])} ({_count(v['n'])})" if v["n"] else "–")
         lines.append(f"| {r['model']} | {r['domain']} | " + " | ".join(cells) + " |")
     lines += ["", "_Recall = tỉ lệ ký tự của nhãn thật được đọc ra đúng y hệt (phân biệt hoa/thường "
               "và dấu), sau khi căn nhãn thật với dự đoán bằng difflib; số trong ngoặc là số ký tự "
               "của loại đó. \"có dấu\" gồm mọi chữ mang dấu, kể cả đ/Đ._"]
     return "\n".join(lines) + "\n"
+
+
+def _render_label_groups(rows: Sequence[dict[str, Any]], *, max_len: int) -> list[str]:
+    # Cột "có dấu, chấm bỏ dấu" lặp lại nhóm "có dấu" ở mức base: bỏ hoa/thường thì nhóm này
+    # gần như luôn sai, chỉ mức base mới cho thấy model đọc đúng bao nhiêu phần chữ gốc.
+    heads = [LABEL_GROUP_LABELS[g].format(max_len=max_len) for g in LABEL_GROUPS]
+    heads.insert(3, "có dấu, chấm bỏ dấu")
+    lines = ["## Accuracy theo loại nhãn", "",
+             "| model | tập | " + " | ".join(heads) + " |", "|---" * (len(heads) + 2) + "|"]
+    for r in rows:
+        grp = r["label_groups"]
+        cells = [_nocase_cell(grp[g]) for g in LABEL_GROUPS]
+        cells.insert(3, _nocase_cell(grp["diacritics"], "base"))
+        lines.append(f"| {r['model']} | {r['domain']} | " + " | ".join(cells) + " |")
+    lines += ["", "_Nhóm theo nhãn thật; mỗi mẫu thuộc đúng một nhóm, xét lần lượt: quá dài → "
+              "ngoài bảng ký tự → có dấu → có chữ thường → còn lại. Ô = accuracy bỏ hoa/thường "
+              "(số mẫu). Cột \"có dấu, chấm bỏ dấu\" chấm cùng nhóm \"có dấu\" nhưng bỏ thêm "
+              "dấu. Model không thể đọc đúng hai nhóm \"quá dài\" và \"ngoài bảng ký tự\"._", ""]
+    return lines
+
+
+def _render_drawing_kinds(rows: Sequence[dict[str, Any]]) -> list[str]:
+    """Bảng accuracy theo ``drawing_kind``; không báo cáo nào có loại hình -> không in mục này."""
+    listed = [r for r in rows if r["drawing_kind"]]
+    if not listed:
+        return []
+    # Cột xếp theo tổng số mẫu giảm dần (loại phổ biến nhất đứng đầu), hoà thì theo tên để
+    # thứ tự cột không phụ thuộc thứ tự đọc báo cáo.
+    totals: Counter[str] = Counter()
+    for r in listed:
+        for k, t in r["drawing_kind"].items():
+            totals[k] += t["n"]
+    kinds = sorted(totals, key=lambda k: (-totals[k], k))
+    heads = [k or EMPTY_KIND_LABEL for k in kinds]
+    lines = ["## Accuracy theo loại hình (drawing_kind)", "",
+             "| model | tập | " + " | ".join(heads) + " |", "|---" * (len(heads) + 2) + "|"]
+    for r in listed:
+        cells = [_nocase_cell(r["drawing_kind"][k]) if k in r["drawing_kind"] else "–"
+                 for k in kinds]
+        lines.append(f"| {r['model']} | {r['domain']} | " + " | ".join(cells) + " |")
+    lines += ["", "_Loại hình USPTO ghi kèm mỗi nhãn (cột `drawing_kind`): standard_character là "
+              "chữ đánh máy, stylized_words là chữ cách điệu, design_with_words là chữ kèm hình "
+              "(logo). Ô = accuracy bỏ hoa/thường (số mẫu); \"–\" là báo cáo không có loại đó. "
+              "Chỉ liệt kê báo cáo có giá trị `drawing_kind`._", ""]
+    return lines
 
 
 # ------------------------------- vẽ hình -------------------------------
