@@ -125,11 +125,16 @@ Accuracy trên test US, chia theo loại hình mà USPTO ghi kèm (cột `drawin
 | # | Hướng | Cần train? | Lợi ích | Đánh đổi / rủi ro |
 |---|---|---|---|---|
 | 1 | **Đổi thước đo chính sang không phân biệt hoa/thường.** Giữ số phân biệt hoa/thường làm số phụ. Thêm bảng US theo `drawing_kind` vào báo cáo | Không | VN 2.000: 27,6% → 41,05% (số đã có ở Bảng 1b). Phần lớn công trình nhận dạng chữ, kể cả bài báo PARSeq, báo kết quả chính trên 36 ký tự không phân biệt hoa/thường | Đây là đổi thước đo, model không tốt lên; phải nói rõ. Hội đồng có thể cho là đổi luật để số đẹp: cách đỡ là ảnh US có chữ thường mà nhãn viết HOA (mục 1.2) |
-| 2 | **Chạy lại C với nhãn VN viết HOA (giữ dấu) và nhiều bước hơn:** batch nhỏ hơn (ví dụ 16, khoảng 50 bước mỗi epoch), trộn lại một phần US để không quên US | Có, ngắn | Bỏ được mâu thuẫn quy ước nhãn; model chỉ phải học thêm dấu. Trần khoảng +4,8 điểm trên VN 2.000 (95 mẫu nhóm sai dấu), thực tế thấp hơn | Cần sửa code (kèm test). Biên tin cậy trên 500 mẫu test là ±3,9 điểm, nên khó chứng minh được cải thiện nhỏ |
+| 2 | **Chạy lại C với nhãn VN viết HOA (giữ dấu) và nhiều bước hơn:** ~~batch nhỏ hơn (ví dụ 16, khoảng 50 bước mỗi epoch)~~ tăng epoch, giữ batch 64 (sửa 11/12/2026, xem ghi chú dưới bảng), trộn lại một phần US để không quên US | Có, ngắn | Bỏ được mâu thuẫn quy ước nhãn; model chỉ phải học thêm dấu. Trần khoảng +4,8 điểm trên VN 2.000 (95 mẫu nhóm sai dấu), thực tế thấp hơn | Cần sửa code (kèm test). Biên tin cậy trên 500 mẫu test là ±3,9 điểm, nên khó chứng minh được cải thiện nhỏ |
 | 3 | **Thêm dữ liệu logo:** dùng lại pipeline USPTO (`scripts/01_get_meta.sh`, `02_get_images.sh`) lấy thêm các tuần công bố khác, chỉ giữ `design_with_words` và `stylized_words`; hoặc lặp lại nhiều lần nhóm logo có sẵn trong train | Có, dài | Nhắm đúng điểm yếu chung (logo US 40,9%, VN 63,0%); nhãn cùng quy ước HOA | Phải train lại PARSeq-FT: lần trước mất 7,3 giờ CPU cho 7 epoch trên 51.230 mẫu. Mức tăng chưa ước lượng được. Nhãn logo cũng mơ hồ hơn |
 | 4 | **Thêm dữ liệu tiếng Việt có dấu:** (a) crawl thêm VN thật (nhánh `19-train-vn` có code crawl riêng); hoặc (b) sinh ảnh chữ tiếng Việt tự động bằng font có dấu | Có, dài | (a) đúng miền, lấy lại được bộ test 2.000 sạch; (b) nhanh, nhiều, nhãn sạch | (a) crawl lâu, nhãn chưa duyệt; (b) ảnh khác xa logo thật |
 | 5 | **Duyệt tay 500 nhãn test VN** (`src/trademark_ocr/vn_review.py`), báo `label_noise_rate` | Không | Cần để mọi cải thiện đo được là đáng tin; 7 trên 16 mẫu sai đã xem là nhãn mơ hồ | Tốn công người |
 | — | **Không ưu tiên: nâng giới hạn 25 ký tự** | Có | Nâng lên 32 chỉ gỡ được 131 mẫu, phần lớn dài và có dấu | PARSeq phải đổi số vị trí đầu ra; ảnh 32×128 nén chuỗi dài |
+
+**Sửa hướng 2 (11/12/2026):**
+- Không giảm batch để có thêm bước. parseq nhân `model.lr` với `batch/256` (`strhub/models/base.py`), nên batch 16 làm lr giảm 4 lần và tổng mức học gần như không đổi.
+- Lr giai đoạn SWA (`train.py`) lại không nhân theo batch, nên ở batch 16 lr cuối quá trình train cao gần gấp 3 đỉnh lr.
+- Code hướng 2 đã viết trên nhánh `22-c-nhan-hoa` (tách từ `20-finetune-vn`): `scripts/12_finetune_vn.sh --upper-labels --us-mix N`. Đề xuất hai lượt C2a/C2b ở `docs/p4_finetune_vn.md`, mục C2. Chưa chạy.
 
 **Khuyến nghị:**
 - Nếu sát ngày bảo vệ: làm hướng 1 và 5, cộng bảng `drawing_kind`. Không cần train.
