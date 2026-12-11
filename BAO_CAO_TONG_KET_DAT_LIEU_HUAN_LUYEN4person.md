@@ -1,6 +1,6 @@
 # Báo cáo tổng kết: dữ liệu & huấn luyện (bản đọc nhanh)
 
-> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026.
+> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026.
 
 ## 1. Dữ liệu dùng để train/đánh giá
 
@@ -35,6 +35,8 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 | `crnn` E1 (from-scratch) | 50 epoch, CPU | 82,33% (SWA epoch 50; đỉnh trước SWA 82,26%) | 80,96% | 29,25% (20,00%) (n=2.000, zero-shot) | Baseline từ đầu |
 | `crnn_mix` E2 (1b, US+VN) | 30 epoch, CPU | 74,14% (SWA epoch 30) | 74,53% | 25,00% (17,80%) (n=500, in-domain 1b) | Val trộn 2.846 US + 500 VN |
 | `parseq_ft_vn` C (2 giai đoạn) | 30 epoch, fine-tune trên 1.000 VN | 37,56% (epoch 9, val chỉ VN) | 84,44% (best) / 82,44% (last) | 39,20% (26,40%) (best, n=500 in-domain) | Val VN 394 mẫu dùng được |
+| C2a (như C, nhãn VN viết HOA) | 30 epoch | 52,54% (epoch 9, val VN viết HOA) | 88,72% | 40,60% (26,80%) (n=500 in-domain) | Bỏ mâu thuẫn hoa/thường với nhãn USPTO |
+| C2b (C2a + 788 mẫu US) | 60 epoch | 53,05% (epoch 8, val VN viết HOA) | 88,90% | 41,40% (27,60%) (best, n=500 in-domain) | Trộn US để giữ US |
 
 *Số đo:* thước đo chính từ 11/12/2026 là accuracy exact **bỏ hoa/thường** (đúng toàn bộ chuỗi sau khi đưa về chữ HOA; dấu vẫn phải đúng), vì nhãn USPTO luôn viết HOA kể cả khi ảnh có chữ thường (bản đầy đủ, mục 2.4 "Chọn thước đo chính"). Số strict trong ngoặc. Trên US hai mức trùng nhau. Test US 2.847 mẫu. Test VN 2.000 là zero-shot chưa duyệt tay; test VN 500 (1b) là in-domain.
 
@@ -46,14 +48,18 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 | B / E2 (CRNN mix US+VN) | 1.000 VN | 74,53% / 85,64% | 25,00% (17,80%) / 18,37% | In-domain; cùng kiến trúc với A |
 | Mốc `parseq_ft` gốc (chưa thấy VN) | 0 | 88,69% / 94,18% | 40,80% (26,60%) / 34,85% | Chấm trực tiếp 04/12/2026 |
 | **C best** (epoch 9) | 1.000 VN | 84,44% / 93,27% | 39,20% (26,40%) / 34,83% | Val chỉ VN |
-| C last (epoch 29) | 1.000 VN | 82,44% / 93,03% | 39,00% (27,20%) / 35,64% | |
+| C last (epoch 23) | 1.000 VN | 82,44% / 93,03% | 39,00% (27,20%) / 35,64% | `last.ckpt` = lần cuối val lọt top-3, không phải epoch cuối |
+| C2a (epoch 9) | 1.000 VN, nhãn viết HOA | 88,72% / 94,08% | 40,60% (26,80%) / 35,39% | `last.ckpt` trùng best |
+| **C2b best** (epoch 8) | 1.000 VN viết HOA + 788 US | **88,90%** / 93,98% | **41,40%** (27,60%) / 35,22% | 60 epoch |
+| C2b last (epoch 12) | như trên | 88,90% / 94,06% | 41,20% (27,00%) / 35,70% | |
 
 **Đọc số (dữ kiện):**
 - C (best) so với mốc `parseq_ft` gốc trên cùng 500 VN: bỏ hoa/thường giảm nhẹ 40,80% → 39,20% (−1,60 điểm, trong biên CI 95% khoảng ±4,3 điểm; strict 26,60% → 26,40%), char gần như ngang (34,83% vs 34,85%), US giảm 4,25 điểm.
 - B (E2) so với A (E1) trên cùng 500 VN: bỏ hoa/thường giảm 3,60 điểm (28,60% → 25,00%; strict −1,60 điểm); US giảm 6,43 điểm. E2 chỉ train 30 epoch so với 50 của E1.
 - C dùng val chỉ VN (394 mẫu dùng được) và chọn checkpoint theo `val_accuracy`; `val_loss` giảm nhưng `val_accuracy` gần phẳng — cần đọc thận trọng.
+- C2 (11/12/2026) chỉ khác C ở chỗ nhãn VN viết HOA (giữ dấu). US giữ nguyên: so với mốc, C2a đúng thêm 21, sai thêm 20; C2b đúng thêm 19, sai thêm 13. VN ngang mốc: C2b best đúng thêm 7, sai thêm 4 (p ≈ 0,55). Val C2b đứng ở 51–53% suốt 60 epoch; nhãn có dấu vẫn đúng 0/67 mẫu.
 
-**Nhận định:** với thiết lập hiện tại, chưa thấy bằng chứng cho thấy fine-tune trên 1.000 mẫu VN cải thiện accuracy trên tập VN 500 mẫu (ở cả hai mức bỏ hoa/thường và strict); đồng thời có dấu hiệu giảm độ chính xác trên US. Chưa kết luận nguyên nhân đơn lẻ (có thể do quy mô VN, nhãn nhiễu, cách chọn checkpoint/siêu tham số).
+**Nhận định:** với thiết lập hiện tại, chưa thấy bằng chứng cho thấy fine-tune trên 1.000 mẫu VN cải thiện accuracy trên tập VN 500 mẫu (ở cả hai mức bỏ hoa/thường và strict); đồng thời có dấu hiệu giảm độ chính xác trên US. Chưa kết luận nguyên nhân đơn lẻ (có thể do quy mô VN, nhãn nhiễu, cách chọn checkpoint/siêu tham số). Riêng mức tụt US: C2 cho thấy nó nhiều khả năng do mâu thuẫn quy ước hoa/thường giữa nhãn VN và nhãn USPTO. Còn VN không tăng dù thêm bước (60 epoch) và trộn US; điểm nghẽn là nhãn có dấu và nhãn dài hơn 25 ký tự (cộng lại 34,8% test, chưa mẫu nào đúng).
 
 ## 3. Vì sao val_loss thường thấp hơn loss train?
 
@@ -71,7 +77,7 @@ Hình lưu tại `reports/figures/e1_e2_c/` (sinh từ TensorBoard, không ghi �
 
 ## 5. Việc còn mở
 
-- Quyết định có dò `lr`/epoch cho C và có chạy lại E2 50 epoch (cùng ngân sách E1) hay không; nếu dò thì chỉ nhìn val VN, không nhìn test.
+- Quyết định có dò `lr` cho C và có chạy lại E2 50 epoch (cùng ngân sách E1) hay không; nếu dò thì chỉ nhìn val VN, không nhìn test. Tăng epoch đã thử ở C2b (60 epoch), VN không tăng.
 - Duyệt tay nhãn VN (góp ý #4) và hỏi lại góp ý #7.
 - Bổ sung `charset_test.txt`/quy tắc chuẩn hoá cho dấu tiếng Việt (ý 1b.3) nếu tiếp tục nhánh VN.
 - Chạy baseline từ đầu (SVTR/CRNN) thêm bằng chứng cho “train từ đầu vs fine-tune” (đã có E1; chưa có SVTR from-scratch).

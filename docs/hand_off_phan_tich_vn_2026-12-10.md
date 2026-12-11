@@ -19,6 +19,12 @@ Quy ước: **dữ kiện** là số đếm trực tiếp từ file; **nhận đ
 > - Đã xong hướng 1 ở mục 3 và cả 4 việc ở mục 4. Bảng accuracy US theo `drawing_kind` thực ra đã có từ trước trong báo cáo (Bảng 3, mục 2.4); lần này chỉ thêm dòng E1/E2, sửa ô `svtrctc` logo 3,4% → 3,3% và thêm nhận xét.
 > - Số mới trên 500 mẫu test VN 1b (bỏ hoa/thường): E1 28,60%, E2 25,00%, mốc `parseq_ft` 40,80%, C best 39,20%, C last 39,00%. Khối `E1E2-RESULTS` trong báo cáo đã sửa tay; nếu có script sinh lại khối này thì phải đổi cột VN sang bỏ hoa/thường.
 
+> **Cập nhật 11/12/2026, chiều (hướng 2 đã chạy; nhánh `23-bao-cao-c2`):**
+> - C2a (nhãn VN viết HOA, 30 epoch) và C2b (viết HOA + 788 mẫu US, 60 epoch) đã chạy xong. Chi tiết ở báo cáo đầy đủ, mục 1.4, phần "Thí nghiệm C2".
+> - Bỏ hoa/thường (strict) trên 500 mẫu test VN: C2a 40,60% (26,80%), C2b best 41,40% (27,60%), mốc `parseq_ft` 40,80% (26,60%). US: C2a 88,72%, C2b 88,90%, mốc 88,69%, C best 84,44%.
+> - Nhận định: viết HOA nhãn VN làm hết hiện tượng quên US, nhưng VN chỉ ngang mốc. Thêm bước không giúp: val đứng ở 51–53% suốt 60 epoch, nhãn có dấu vẫn đúng 0/67. Hướng 2 coi như hết dư địa; muốn tăng phải làm hướng 3 hoặc 4.
+> - `last.ckpt` không phải epoch cuối: "C last" thực ra là epoch 23, không phải 29 (đã sửa ở bảng 1.6 và trong báo cáo). Trọng số trung bình SWA của PARSeq không được ghi ra file nên chưa từng được chấm.
+
 ## 1. Dữ kiện
 
 ### 1.1. Chia 2.000 mẫu VN theo khả năng đọc đúng (`parseq_ft`, accuracy 27,60%)
@@ -96,7 +102,10 @@ Accuracy trên test US, chia theo loại hình mà USPTO ghi kèm (cột `drawin
 |---|---|---|---|---|---|
 | `parseq_ft` gốc | 26,60% | 61,0% (133) | 68,3% | 34,3% | 3 |
 | C best (epoch 9) | 26,40% | 60,6% (132) | 61,5% | 31,3% | 18 |
-| C last (epoch 29) | 27,20% | 62,4% (136) | 56,7% | 29,9% | 22 |
+| C last (epoch 23) | 27,20% | 62,4% (136) | 56,7% | 29,9% | 22 |
+| C2a (epoch 9, nhãn VN viết HOA) | 26,80% | 61,5% (134) | 66,3% | 26,9% | 10 |
+| C2b best (epoch 8, viết HOA + 788 US) | 27,60% | 63,3% (138) | 66,3% | 26,9% | 8 |
+| C2b last (epoch 12) | 27,00% | 61,9% (135) | 68,3% | 29,9% | 14 |
 | B / E2 (CRNN trộn) | 17,80% | 40,8% (89) | 34,6% | 6,0% | 0 |
 
 - **C chỉ có 390 bước cập nhật:** 788 mẫu dùng được / batch 64, khoảng 13 bước mỗi epoch × 30 epoch. Checkpoint best nằm ở bước 130.
@@ -134,7 +143,7 @@ Accuracy trên test US, chia theo loại hình mà USPTO ghi kèm (cột `drawin
 **Sửa hướng 2 (11/12/2026):**
 - Không giảm batch để có thêm bước. parseq nhân `model.lr` với `batch/256` (`strhub/models/base.py`), nên batch 16 làm lr giảm 4 lần và tổng mức học gần như không đổi.
 - Lr giai đoạn SWA (`train.py`) lại không nhân theo batch, nên ở batch 16 lr cuối quá trình train cao gần gấp 3 đỉnh lr.
-- Code hướng 2 đã viết trên nhánh `22-c-nhan-hoa` (tách từ `20-finetune-vn`): `scripts/12_finetune_vn.sh --upper-labels --us-mix N`. Đề xuất hai lượt C2a/C2b ở `docs/p4_finetune_vn.md`, mục C2. Chưa chạy.
+- Code hướng 2 đã viết trên nhánh `22-c-nhan-hoa` (tách từ `20-finetune-vn`): `scripts/12_finetune_vn.sh --upper-labels --us-mix N`. Đề xuất hai lượt C2a/C2b ở `docs/p4_finetune_vn.md`, mục C2. Đã chạy ngày 11/12/2026; kết quả ở khối cập nhật đầu tài liệu.
 
 **Khuyến nghị:**
 - Nếu sát ngày bảo vệ: làm hướng 1 và 5, cộng bảng `drawing_kind`. Không cần train.
