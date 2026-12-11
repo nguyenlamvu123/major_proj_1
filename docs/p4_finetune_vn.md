@@ -119,6 +119,62 @@ python3 -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/fig
 - **Khi nào dùng:** khi cần so B và C cùng kiến trúc và cùng ngân sách.
 - **Lệnh:** giống mục Lệnh, thêm `--model crnn`. `--data-root` phải là nơi có `runs/crnn/<E1>`.
 
+## C2: nhãn VN viết HOA + trộn lại US (hướng 2, thêm 11/12/2026)
+
+**Vì sao chạy lại C.** Đây là hướng 2 trong `docs/hand_off_phan_tich_vn_2026-12-10.md` (nhánh `17-bao-cao-gop-y`).
+
+- **Dữ kiện về kết quả C cũ:** trên 500 mẫu test VN 1b, bỏ hoa/thường, C không vượt mốc `parseq_ft` chưa thấy VN (best 39,20%, last 39,00%, mốc 40,80%), và US tụt từ 88,69% xuống 84,44%.
+- **Dữ kiện về nhãn:** nhãn USPTO mà giai đoạn 1 đã học luôn viết HOA, kể cả khi ảnh có chữ thường; nhãn VN thì giữ hoa/thường. Fine-tune trên nhãn VN gốc buộc model học ngược quy ước cũ, và sau fine-tune C vẫn không sinh ra chữ thường nào.
+- **Dữ kiện về số bước:** C chỉ có 390 bước cập nhật (13 bước/epoch × 30 epoch).
+
+**Hai cờ mới của `scripts/12_finetune_vn.sh`:**
+
+| Cờ | Tác dụng |
+|---|---|
+| `--upper-labels` | Viết HOA nhãn VN ở `train/vn` và `val/vn`, giữ dấu (386/1.000 nhãn train và 193/500 nhãn val đổi). Tập test giữ nhãn gốc: thước đo chính (accuracy bỏ hoa/thường) tự viết HOA cả dự đoán lẫn nhãn |
+| `--us-mix N` | Trộn N mẫu US chọn ngẫu nhiên (seed 1111) từ `--us-lmdb` (mặc định `<ROOT>/lmdb/train/trademark`, đúng tập giai đoạn 1 đã train) vào `train/vn/us`; val vẫn chỉ có VN. Thứ tự các mẫu đã chọn ghi ở `layout_ft.json` |
+
+- Có cờ thì thư mục dữ liệu và run thêm hậu tố `_hoa` / `_us<N>`, ví dụ `lmdb_ft_vn_hoa_us788` và `runs/parseq_ft_vn_c_hoa_us788/`. Run C cũ không bị đè.
+- Không có cờ thì script chạy y như C cũ.
+
+**Vì sao giữ batch 64, không giảm batch (sửa đề xuất ban đầu "batch 16"):**
+
+- parseq nhân `model.lr` với `batch/256` (`third_party/parseq/strhub/models/base.py`, hàm `configure_optimizers`). Batch 64 với lr 1,4e-4 cho lr hiệu dụng 3,5e-5; batch 16 chỉ còn 8,75e-6. Với AdamW, mỗi bước dịch trọng số khoảng bằng lr, nên giảm batch 4 lần, tăng bước 4 lần cho tổng mức học gần như không đổi.
+- Lr của SWA (25% số epoch cuối) lấy `model.lr × 0,17` **chưa nhân** `batch/256` (`third_party/parseq/train.py`, dòng `swa_lr = ...`). Ở batch 64, lr giai đoạn SWA là 2,4e-5, khoảng 68% đỉnh lr. Ở batch 16, lr SWA vẫn là 2,4e-5 nhưng gấp gần 3 lần đỉnh lr 8,75e-6, tức cuối quá trình train lr lại cao hơn đỉnh.
+- Vì vậy muốn thêm bước cập nhật thì tăng `--epochs` hoặc thêm mẫu (`--us-mix`), giữ batch 64.
+
+**Đề xuất hai lượt, chạy lần lượt (chưa chạy, chờ người dùng ra lệnh):**
+
+| Lượt | Cờ | Khác C ở | Số bước | Thời gian ước tính trên máy admin3t |
+|---|---|---|---|---|
+| C2a | `--upper-labels` | chỉ nhãn VN viết HOA | 390 (13 × 30) | khoảng 45–50 phút (C mất 46,5 phút) |
+| C2b | `--upper-labels --us-mix 788 --epochs 60` | nhãn HOA, US:VN = 1:1, 60 epoch | 1.500 (25 × 60) | khoảng 2,5 giờ |
+
+- C2a tách riêng tác động của quy ước nhãn, so thẳng được với C.
+- C2b thêm bước cập nhật và chống quên US; nó khác C ở ba yếu tố, nên nếu C2b tốt hơn C2a thì chưa tách được phần của từng yếu tố.
+- Thời gian ước tính: C mất khoảng 5,3 giây mỗi bước train cộng khoảng 15 giây chấm val mỗi epoch, rồi 4 phút chấm test.
+
+```bash
+REPO=<repo>; ROOT=$REPO/data; D1B=$ROOT/1b
+export PYTHON=$REPO/.venv/bin/python
+# soát trước (không chép, không train)
+bash scripts/12_finetune_vn.sh --data-root "$ROOT" --lmdb-vn "$D1B/lmdb_vn" --eval-data-root "$D1B" \
+  --upper-labels --us-mix 788 --epochs 60 --dry-run
+# chạy thật C2a rồi C2b, ở chế độ nền
+setsid nohup bash -c "bash scripts/12_finetune_vn.sh --data-root '$ROOT' --lmdb-vn '$D1B/lmdb_vn' \
+    --eval-data-root '$D1B' --upper-labels \
+  && bash scripts/12_finetune_vn.sh --data-root '$ROOT' --lmdb-vn '$D1B/lmdb_vn' \
+    --eval-data-root '$D1B' --upper-labels --us-mix 788 --epochs 60" \
+  >> "$ROOT/logs/finetune_vn_c2.log" 2>&1 < /dev/null &
+```
+
+**Đọc kết quả:**
+
+- So `accuracy_nocase` trong `eval_<best|last>_test_vn.summary.json` với C (39,20% best / 39,00% last) và mốc `parseq_ft` (40,80%), trên cùng 500 mẫu. Dùng so từng mẫu (đúng thêm / sai thêm, kiểm định dấu) vì biên CI 95% khoảng ±4,3 điểm.
+- So test US với C (84,44% / 82,44%) và mốc (88,69%) để xem `--us-mix` có giảm quên US không.
+- **`val_accuracy` của C2 không so được với của C:** val của C2 có nhãn viết HOA, nên `val_accuracy` của C2 gần với mức bỏ hoa/thường; của C là strict trên nhãn gốc.
+- Chọn lượt đưa vào báo cáo theo val VN, không theo test; báo cả hai lượt.
+
 ## Giả định và rủi ro
 
 | Mục | Nội dung | Cách kiểm |
@@ -139,3 +195,4 @@ python3 -m trademark_ocr.error_analysis --reports reports/ --out-dir reports/fig
 |---|---|---|
 | Chạy `--dry-run` rồi chạy thật nhánh C | Người chạy thí nghiệm | Ngay khi có dữ liệu 1b và môi trường |
 | Điền bảng A/B/C vào báo cáo mục 1.4 | Người viết báo cáo | Sau khi có CSV của cả ba nhánh |
+| Chạy C2a, C2b (mục C2) rồi so với C | Người dùng ra lệnh chạy | Chưa chạy (11/12/2026) |

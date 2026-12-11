@@ -1,0 +1,33 @@
+{
+  "kind": "ft_prepare",
+  "desc": "prepare --us-lmdb --us-n 2: trộn 2 mẫu US (seed 1111) vào train/vn/us, val chỉ VN",
+  "src": {
+    "train/vn": [
+      "Cà phê",
+      "ABC"
+    ],
+    "val/vn": [
+      "Trà"
+    ]
+  },
+  "us_src": [
+    "ALPHA",
+    [
+      "BETA",
+      {
+        "serial_number": "88000002",
+        "drawing_kind": "standard_character"
+      }
+    ],
+    "GAMMA LONG LABEL THAT IS TOO LONG",
+    "DELTA",
+    "EPSILON",
+    "ZETA"
+  ],
+  "args": [
+    "--us-lmdb",
+    "<WORK>/lmdb_us",
+    "--us-n",
+    "2"
+  ]
+}

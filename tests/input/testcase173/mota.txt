@@ -1,0 +1,4 @@
+Mục đích: --us-mix mà thiếu LMDB US train thì dừng trước khi chép dữ liệu và train.
+Đầu vào: parseq_ft DONE, lmdb_vn và test đủ, KHÔNG có data/lmdb/train/trademark; --us-mix 2.
+Kỳ vọng: exit 1, stderr nêu thiếu <DATA_ROOT>/lmdb/train/trademark/data.mdb; không gọi python, không tạo run hay thư mục dữ liệu.
+Vì sao quan trọng: phát hiện thiếu dữ liệu sau khi đã tạo run thì để lại run dở, dễ bị nhầm là kết quả.

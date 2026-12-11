@@ -1,0 +1,4 @@
+Mục đích: viết HOA từng ký tự nhưng không đổi độ dài nhãn, và giữ khoá meta của mẫu.
+Đầu vào: train/vn gồm "straße" (ß viết HOA thành "SS", 2 ký tự), "ŉ test" (ŉ viết HOA thành 2 ký tự), "đ" có meta serial_number, "123 ABC" (không có gì để viết HOA); val/vn "x"; tham số --upper.
+Kỳ vọng: "STRAßE", "ŉ TEST" (ký tự viết HOA thành nhiều ký tự thì giữ nguyên), "Đ", "123 ABC"; meta của "đ" vẫn đi cùng mẫu đó; upper_changed train 3 (nhãn "123 ABC" không tính), val 1.
+Vì sao quan trọng: đổi độ dài nhãn có thể đẩy nhãn qua ngưỡng 25 ký tự (parseq bỏ mẫu); mất meta thì không truy được mẫu về serial gốc.

@@ -1,0 +1,33 @@
+{
+  "train/vn/data.mdb": [
+    [
+      "STRAßE",
+      "img:straße",
+      null
+    ],
+    [
+      "ŉ TEST",
+      "img:ŉ test",
+      null
+    ],
+    [
+      "Đ",
+      "img:đ",
+      {
+        "serial_number": "VN-0001"
+      }
+    ],
+    [
+      "123 ABC",
+      "img:123 ABC",
+      null
+    ]
+  ],
+  "val/vn/data.mdb": [
+    [
+      "X",
+      "img:x",
+      null
+    ]
+  ]
+}

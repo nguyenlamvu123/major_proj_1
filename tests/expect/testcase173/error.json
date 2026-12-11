@@ -1,0 +1,4 @@
+{
+  "code": 1,
+  "stderr_contains": "thiếu <DATA_ROOT>/lmdb/train/trademark/data.mdb"
+}

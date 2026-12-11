@@ -1,0 +1,36 @@
+{
+  "train/vn/data.mdb": [
+    [
+      "ABC",
+      "img:ABC",
+      null
+    ],
+    [
+      "CÀ PHÊ TRUNG NGUYÊN",
+      "img:Cà phê Trung Nguyên",
+      null
+    ],
+    [
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "img:CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      null
+    ],
+    [
+      "ĐẶC SẢN ĐƯỜNG PHỐ",
+      "img:Đặc sản đường phố",
+      null
+    ]
+  ],
+  "val/vn/data.mdb": [
+    [
+      "TRÀ",
+      "img:Trà",
+      null
+    ],
+    [
+      "NHÃN HIỆU RẤT DÀI VƯỢT QUÁ HAI MƯƠI LĂM KÝ TỰ",
+      "img:Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự",
+      null
+    ]
+  ]
+}

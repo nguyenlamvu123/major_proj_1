@@ -1,0 +1,4 @@
+Mục đích: tuỳ chọn --upper của finetune_vn prepare viết HOA nhãn VN ở cả train/vn và val/vn, giữ nguyên dấu (hướng 2: bỏ mâu thuẫn quy ước nhãn US luôn HOA / VN giữ hoa-thường).
+Đầu vào: lmdb_vn/train/vn 4 nhãn (1 nhãn đã HOA, 1 nhãn dài hơn 25 ký tự), val/vn 2 nhãn; tham số --upper.
+Kỳ vọng: nhãn đích viết HOA kể cả chữ có dấu (à -> À, đ -> Đ, ư -> Ư); ảnh giữ nguyên, đúng thứ tự với nhãn; layout_ft.json có "upper": true và upper_changed = số nhãn thực sự đổi (train 2, val 2); LMDB nguồn không bị đổi.
+Vì sao quan trọng: nếu viết HOA làm mất dấu hoặc lệch ảnh với nhãn thì lượt chạy C2 học sai; nếu ghi xuyên vào nguồn thì hỏng dữ liệu 1b dùng chung với B và C cũ.

@@ -1,0 +1,4 @@
+Mục đích: lệnh chạy hướng 2 (C2): scripts/12 với --upper-labels --us-mix N dựng dữ liệu nhãn HOA + N mẫu US rồi fine-tune như C.
+Đầu vào: runs/parseq_ft đã DONE; lmdb_vn 1b (train 4 nhãn, val 2 nhãn); LMDB US train 3 mẫu ở data/lmdb/train/trademark; test_us, test_vn; --upper-labels --us-mix 2.
+Kỳ vọng: dữ liệu ở lmdb_ft_vn_hoa_us2 (nhãn VN viết HOA, train/vn/us có 2 mẫu US: ALPHA, GAMMA), run ở runs/parseq_ft_vn_c_hoa_us2 (không đè lên run C cũ); prepare nhận --upper --us-lmdb <DATA_ROOT>/lmdb/train/trademark --us-n 2; train/pick-ckpt/chấm best + last giống C; log có hai dòng mô tả nhãn HOA và trộn US.
+Vì sao quan trọng: đây đúng lệnh sẽ chạy thật cho C2; đặt chung thư mục với C cũ thì lẫn kết quả, quên truyền cờ cho prepare thì C2 thực chất là C.

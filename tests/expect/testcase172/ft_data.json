@@ -1,0 +1,14 @@
+{
+  "lmdb_ft_vn_hoa": {
+    "train/vn/data.mdb": [
+      "ABC",
+      "CÀ PHÊ TRUNG NGUYÊN",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "ĐẶC SẢN"
+    ],
+    "val/vn/data.mdb": [
+      "TRÀ",
+      "NHÃN HIỆU RẤT DÀI VƯỢT QUÁ HAI MƯƠI LĂM KÝ TỰ"
+    ]
+  }
+}

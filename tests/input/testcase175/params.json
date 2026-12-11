@@ -1,0 +1,46 @@
+{
+  "kind": "ft_sh",
+  "desc": "script 12 --us-lmdb/--ft-root tự chọn + --dry-run: in kế hoạch, không chạy",
+  "state": {
+    "runs": [
+      {
+        "model": "parseq_ft",
+        "ts": "2026-11-05_20-59-08",
+        "ckpt_age": 10,
+        "done": true
+      }
+    ]
+  },
+  "vn": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  },
+  "us_train": [
+    "A",
+    "B",
+    "C"
+  ],
+  "us_train_dir": "us_khac",
+  "tests": [
+    "test_us",
+    "test_vn"
+  ],
+  "args": [
+    "--upper-labels",
+    "--us-mix",
+    "3",
+    "--us-lmdb",
+    "<WORK>/us_khac",
+    "--ft-root",
+    "<WORK>/ft_rieng",
+    "--dry-run"
+  ]
+}

@@ -1,0 +1,4 @@
+Mục đích: xin trộn nhiều mẫu US hơn số mẫu US dùng được thì dừng trước khi ghi.
+Đầu vào: LMDB US 3 mẫu, 1 mẫu dài hơn 25 ký tự (chỉ 2 mẫu dùng được); --us-n 3.
+Kỳ vọng: SystemExit nêu "chỉ có 2 mẫu US dùng được"; thư mục đích không được tạo; nguồn VN giữ nguyên.
+Vì sao quan trọng: lặng lẽ lấy ít hơn thì tỉ lệ US/VN thực tế khác tỉ lệ ghi trong báo cáo.

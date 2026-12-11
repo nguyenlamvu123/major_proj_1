@@ -1,0 +1,19 @@
+{
+  "kind": "ft_prepare",
+  "desc": "prepare --upper: viết HOA nhãn VN train/val, giữ dấu, ảnh đi cùng nhãn",
+  "src": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản đường phố"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  },
+  "args": [
+    "--upper"
+  ]
+}

@@ -19,6 +19,16 @@
 # Chấm: checkpoint val VN tốt nhất (finetune_vn pick-ckpt) và last.ckpt, trên test_us và test_vn
 #   ở <eval-data-root>/lmdb/test (test_vn = holdout 500 mẫu của 1b) -> <run>/eval_<best|last>_<tập>.csv.
 #   Chấm không đụng reports/.
+# C2 (hướng 2, 11/12/2026):
+#   --upper-labels   viết HOA nhãn VN train/val (giữ dấu), cùng quy ước với nhãn USPTO mà giai đoạn 1
+#                    đã học; test giữ nhãn gốc (thước đo chính bỏ hoa/thường tự viết HOA hai phía).
+#   --us-mix N       trộn N mẫu US (seed 1111) từ --us-lmdb (mặc định <ROOT>/lmdb/train/trademark,
+#                    chính tập giai đoạn 1 đã train) vào train/vn/us để giảm quên US; val vẫn chỉ VN.
+#   Có cờ thì thư mục dữ liệu và run thêm hậu tố _hoa / _us<N> (vd lmdb_ft_vn_hoa_us788,
+#   runs/parseq_ft_vn_c_hoa_us788) để không đè lên dữ liệu và run C cũ.
+#   Lưu ý lr: parseq nhân model.lr với batch/256 (strhub/models/base.py), nhưng lr của SWA (25% epoch
+#   cuối) lấy model.lr CHƯA nhân (train.py). Giảm batch vì thế không làm model học nhiều hơn, còn làm
+#   lr giai đoạn SWA vượt đỉnh lr; muốn thêm bước cập nhật thì tăng --epochs, giữ batch 64.
 # =====================================================================
 set -euo pipefail
 
@@ -34,6 +44,9 @@ EPOCHS=""
 BATCH=64
 WORKERS=2
 LR=""
+UPPER=0
+US_MIX=0
+US_LMDB=""
 DO_EVAL=1
 DRY_RUN=0
 
@@ -49,14 +62,24 @@ while [[ $# -gt 0 ]]; do
     --batch-size)     BATCH="$2"; shift 2 ;;
     --num-workers)    WORKERS="$2"; shift 2 ;;
     --lr)             LR="$2"; shift 2 ;;
+    --upper-labels)   UPPER=1; shift ;;
+    --us-mix)         US_MIX="$2"; shift 2 ;;
+    --us-lmdb)        US_LMDB="$2"; shift 2 ;;
     --no-eval)        DO_EVAL=0; shift ;;
     --dry-run)        DRY_RUN=1; shift ;;
     *) echo "tham số lạ: $1" >&2; exit 2 ;;
   esac
 done
+# so sánh số của bash với chuỗi lạ thì lỗi giữa chừng hoặc coi như 0 (chạy C mà tưởng có trộn US)
+[[ "$US_MIX" =~ ^[0-9]+$ ]] || { echo "[12] --us-mix phải là số nguyên ≥ 0: $US_MIX" >&2; exit 2; }
+US_MIX=$((10#$US_MIX))
+SUFFIX=""
+[[ $UPPER -eq 1 ]] && SUFFIX+="_hoa"
+[[ $US_MIX -gt 0 ]] && SUFFIX+="_us$US_MIX"
 # mặc định tính SAU khi đọc --data-root, để cả bộ đường dẫn đi theo cùng một DATA_ROOT
 LMDB_VN="${LMDB_VN:-$DATA_ROOT/lmdb_vn}"
-FT_ROOT="${FT_ROOT:-$DATA_ROOT/lmdb_ft_vn}"
+FT_ROOT="${FT_ROOT:-$DATA_ROOT/lmdb_ft_vn$SUFFIX}"
+US_LMDB="${US_LMDB:-$DATA_ROOT/lmdb/train/trademark}"
 EVAL_DATA_ROOT="${EVAL_DATA_ROOT:-$DATA_ROOT}"
 # Mỗi mô hình có giai đoạn 1 riêng: tên hiển thị, thư mục run, config giai đoạn 2, thư mục run nhánh C.
 case "$MODEL" in
@@ -66,6 +89,7 @@ case "$MODEL" in
           FT_MODEL=crnn_ft_vn; RUN_PARENT=crnn_ft_vn; EPOCHS="${EPOCHS:-100}" ;;
   *) echo "[12] --model phải là parseq hoặc crnn: $MODEL" >&2; exit 2 ;;
 esac
+RUN_PARENT+="$SUFFIX"
 
 export DATA_ROOT
 export PYTHONPATH="$REPO_ROOT/compat:$REPO_ROOT/src:$REPO_ROOT/third_party/parseq${PYTHONPATH:+:$PYTHONPATH}"
@@ -108,10 +132,15 @@ fi
 for s in train/vn val/vn; do
   [[ -f "$LMDB_VN/$s/data.mdb" ]] || die "thiếu $LMDB_VN/$s/data.mdb — dựng dữ liệu VN 1b trước (docs/p4_finetune_vn.md)"
 done
+if [[ $US_MIX -gt 0 ]]; then
+  [[ -f "$US_LMDB/data.mdb" ]] || die "thiếu $US_LMDB/data.mdb — --us-lmdb phải là LMDB train US (tập giai đoạn 1 đã train)"
+fi
 
 RUN="$DATA_ROOT/runs/$RUN_PARENT/$(date +%Y-%m-%d_%H-%M-%S)"
 echo "[12] run=$RUN"
 echo "[12] dữ liệu: train/vn + val/vn từ $LMDB_VN -> $FT_ROOT"
+[[ $UPPER -eq 1 ]] && echo "[12] nhãn VN viết HOA (giữ dấu) ở train/vn và val/vn; test giữ nhãn gốc"
+[[ $US_MIX -gt 0 ]] && echo "[12] trộn US: $US_MIX mẫu từ $US_LMDB -> train/vn/us (val chỉ có VN)"
 echo "[12] epochs=$EPOCHS  batch=$BATCH  workers=$WORKERS  lr=${LR:-theo config}"
 if [[ $DRY_RUN -eq 1 ]]; then
   echo "[12] dry-run: dừng trước khi chép dữ liệu, train và chấm"
@@ -119,7 +148,10 @@ if [[ $DRY_RUN -eq 1 ]]; then
 fi
 
 # --- giai đoạn 2: fine-tune trên VN ------------------------------------------------------------
-"$PYTHON" -m trademark_ocr.finetune_vn prepare --lmdb-vn "$LMDB_VN" --out "$FT_ROOT"
+prep_args=(--lmdb-vn "$LMDB_VN" --out "$FT_ROOT")
+[[ $UPPER -eq 1 ]] && prep_args+=(--upper)
+[[ $US_MIX -gt 0 ]] && prep_args+=(--us-lmdb "$US_LMDB" --us-n "$US_MIX")
+"$PYTHON" -m trademark_ocr.finetune_vn prepare "${prep_args[@]}"
 
 train_args=("$FT_MODEL" --accelerator cpu --devices 1 --max-epochs "$EPOCHS"
             --batch-size "$BATCH" --num-workers "$WORKERS")

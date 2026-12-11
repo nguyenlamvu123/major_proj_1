@@ -1,0 +1,4 @@
+Mục đích: chỉ --upper-labels (không trộn US) thì không cần LMDB US.
+Đầu vào: như testcase171 nhưng không có LMDB US train; --upper-labels.
+Kỳ vọng: dữ liệu ở lmdb_ft_vn_hoa (nhãn VN viết HOA, không có train/vn/us), run ở runs/parseq_ft_vn_c_hoa; prepare chỉ nhận --upper; log có dòng nhãn HOA, không có dòng trộn US.
+Vì sao quan trọng: thí nghiệm tách riêng tác động của việc viết HOA nhãn (C2a) chỉ khác C đúng một yếu tố; bắt buộc có LMDB US sẽ chặn thí nghiệm này.

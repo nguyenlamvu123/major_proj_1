@@ -1,0 +1,13 @@
+{
+  "layout_ft.json": "json",
+  "train/vn/data.mdb": [
+    "ABC"
+  ],
+  "train/vn/us/data.mdb": [
+    "BETA",
+    "DELTA"
+  ],
+  "val/vn/data.mdb": [
+    "TRÀ"
+  ]
+}
