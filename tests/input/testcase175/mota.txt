@@ -1,0 +1,4 @@
+Mục đích: --us-lmdb và --ft-root truyền tay thắng mặc định; --dry-run chỉ in kế hoạch.
+Đầu vào: LMDB US ở <WORK>/us_khac (không phải chỗ mặc định); --upper-labels --us-mix 3 --us-lmdb <WORK>/us_khac --ft-root <WORK>/ft_rieng --dry-run.
+Kỳ vọng: log ghi run ở runs/parseq_ft_vn_c_hoa_us3/<giờ>, dữ liệu -> <WORK>/ft_rieng, trộn 3 mẫu từ <WORK>/us_khac, rồi dừng; không gọi python, không tạo run, không tạo thư mục dữ liệu.
+Vì sao quan trọng: máy chạy có thể để dữ liệu US ở ổ khác; dry-run là bước kiểm tra trước lệnh chạy thật nên phải in đúng đường dẫn sẽ dùng.

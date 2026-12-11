@@ -1,0 +1,4 @@
+Mục đích: chạy lại prepare có trộn US thì thay mẫu US cũ; seed khác cho bộ mẫu khác.
+Đầu vào: đích đã có train/vn/us/data.mdb cũ (file giả "ban cu"); LMDB US 6 mẫu như testcase167; --us-n 2 --seed 7.
+Kỳ vọng: train/vn/us/data.mdb được ghi lại với 2 mẫu chọn theo seed 7 (BETA, DELTA, chỉ số nguồn 2 và 4, khác với seed 1111); layout ghi seed 7.
+Vì sao quan trọng: chạy lại không được cộng dồn mẫu US cũ vào mới; seed phải thực sự đổi bộ mẫu để kiểm tra độ ổn định được.

@@ -1,0 +1,23 @@
+{
+  "kind": "ft_prepare",
+  "desc": "prepare --upper: ký tự viết HOA thành nhiều ký tự giữ nguyên; meta giữ nguyên",
+  "src": {
+    "train/vn": [
+      "straße",
+      "ŉ test",
+      [
+        "đ",
+        {
+          "serial_number": "VN-0001"
+        }
+      ],
+      "123 ABC"
+    ],
+    "val/vn": [
+      "x"
+    ]
+  },
+  "args": [
+    "--upper"
+  ]
+}

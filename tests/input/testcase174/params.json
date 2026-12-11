@@ -1,0 +1,34 @@
+{
+  "kind": "ft_sh",
+  "desc": "script 12 --us-mix abc -> exit 2",
+  "state": {
+    "runs": [
+      {
+        "model": "parseq_ft",
+        "ts": "2026-11-05_20-59-08",
+        "ckpt_age": 10,
+        "done": true
+      }
+    ]
+  },
+  "vn": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  },
+  "tests": [
+    "test_us",
+    "test_vn"
+  ],
+  "args": [
+    "--us-mix",
+    "abc"
+  ]
+}

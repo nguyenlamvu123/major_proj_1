@@ -1,0 +1,4 @@
+Mục đích: --us-mix không phải số nguyên không âm thì báo lỗi tham số ngay.
+Đầu vào: --us-mix abc.
+Kỳ vọng: exit 2 (như tham số lạ), stderr nêu "--us-mix phải là số nguyên ≥ 0: abc"; không tìm giai đoạn 1, không gọi python.
+Vì sao quan trọng: bash so sánh số với chuỗi lạ sẽ báo lỗi khó hiểu ở giữa script hoặc coi như 0, tức chạy C mà tưởng là có trộn US.

@@ -1,0 +1,4 @@
+Mục đích: --upper-labels dùng được cho cả --model crnn; hậu tố đi theo thư mục run của CRNN.
+Đầu vào: run E1 (runs/crnn, có status.log, DONE); --model crnn --upper-labels --dry-run.
+Kỳ vọng: log ghi giai đoạn 1 là E1, run ở runs/crnn_ft_vn_hoa/<giờ>, dữ liệu -> lmdb_ft_vn_hoa, dòng nhãn HOA, 100 epoch; không gọi python.
+Vì sao quan trọng: cờ mới không được làm lệch đường dẫn hay số epoch mặc định của nhánh CRNN.

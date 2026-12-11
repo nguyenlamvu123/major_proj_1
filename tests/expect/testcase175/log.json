@@ -1,0 +1,9 @@
+[
+  "[12] giai đoạn 1 (parseq_ft): <DATA_ROOT>/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt",
+  "[12] run=<DATA_ROOT>/runs/parseq_ft_vn_c_hoa_us3/<STAMP>",
+  "[12] dữ liệu: train/vn + val/vn từ <DATA_ROOT>/lmdb_vn -> <WORK>/ft_rieng",
+  "[12] nhãn VN viết HOA (giữ dấu) ở train/vn và val/vn; test giữ nhãn gốc",
+  "[12] trộn US: 3 mẫu từ <WORK>/us_khac -> train/vn/us (val chỉ có VN)",
+  "[12] epochs=30  batch=64  workers=2  lr=theo config",
+  "[12] dry-run: dừng trước khi chép dữ liệu, train và chấm"
+]

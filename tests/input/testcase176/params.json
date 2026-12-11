@@ -1,0 +1,39 @@
+{
+  "kind": "ft_sh",
+  "desc": "script 12 --model crnn --upper-labels --dry-run: run crnn_ft_vn_hoa",
+  "state": {
+    "runs": [
+      {
+        "model": "crnn",
+        "ts": "2026-12-03_02-00-00",
+        "ckpt_age": 10,
+        "done": true,
+        "files": {
+          "status.log": "x\n"
+        }
+      }
+    ]
+  },
+  "vn": {
+    "train/vn": [
+      "ABC",
+      "Cà phê Trung Nguyên",
+      "CÔNG TY TNHH THƯƠNG MẠI DỊCH VỤ ABC",
+      "Đặc sản"
+    ],
+    "val/vn": [
+      "Trà",
+      "Nhãn hiệu rất dài vượt quá hai mươi lăm ký tự"
+    ]
+  },
+  "tests": [
+    "test_us",
+    "test_vn"
+  ],
+  "args": [
+    "--model",
+    "crnn",
+    "--upper-labels",
+    "--dry-run"
+  ]
+}

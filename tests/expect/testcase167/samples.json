@@ -1,0 +1,36 @@
+{
+  "train/vn/data.mdb": [
+    [
+      "Cà phê",
+      "img:Cà phê",
+      null
+    ],
+    [
+      "ABC",
+      "img:ABC",
+      null
+    ]
+  ],
+  "train/vn/us/data.mdb": [
+    [
+      "BETA",
+      "img:BETA",
+      {
+        "serial_number": "88000002",
+        "drawing_kind": "standard_character"
+      }
+    ],
+    [
+      "ZETA",
+      "img:ZETA",
+      null
+    ]
+  ],
+  "val/vn/data.mdb": [
+    [
+      "Trà",
+      "img:Trà",
+      null
+    ]
+  ]
+}
