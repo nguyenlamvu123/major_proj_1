@@ -1,0 +1,34 @@
+{
+  "kind": "err_summary",
+  "desc": "Hai model: bảng Accuracy một dòng mỗi model × tập, làm tròn 2 chữ số kiểu Việt",
+  "reports": {
+    "crnn_ft_vn.csv": [
+      [
+        "MAI LINH",
+        "Mai Linh"
+      ],
+      [
+        "ABC",
+        "ABC"
+      ],
+      [
+        "XYZ",
+        "XY"
+      ]
+    ],
+    "parseq_ft_vn.csv": [
+      [
+        "Mai Linh",
+        "Mai Linh"
+      ],
+      [
+        "DONG A",
+        "Đông Á"
+      ],
+      [
+        "Q",
+        "Q"
+      ]
+    ]
+  }
+}

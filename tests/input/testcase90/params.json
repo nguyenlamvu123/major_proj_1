@@ -1,0 +1,33 @@
+{
+  "kind": "err_summary",
+  "desc": "drawing_kind trống ở một phần mẫu: cột '(không ghi)', xếp theo số mẫu",
+  "reports": {
+    "crnn_e1_us.csv": [
+      {
+        "pred": "NOVAMED",
+        "gt": "NOVAMED",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "pred": "LOOPY",
+        "gt": "LOOFY",
+        "drawing_kind": "standard_character"
+      },
+      {
+        "pred": "KANEX",
+        "gt": "KANEX",
+        "drawing_kind": ""
+      },
+      {
+        "pred": "ACME",
+        "gt": "ACME",
+        "drawing_kind": ""
+      },
+      {
+        "pred": "ACNE",
+        "gt": "ACME",
+        "drawing_kind": ""
+      }
+    ]
+  }
+}

@@ -15,3 +15,8 @@ KỲ VỌNG
 
 VÌ SAO QUAN TRỌNG
     Bảng này thay cho câu "VN thấp vì domain shift" bằng tỉ lệ cụ thể từng nguyên nhân.
+
+CẬP NHẬT 11/12/2026
+    Thêm bảng Accuracy (bỏ hoa/thường là số chính: 2/6 = 33,33%; strict 1/6; bỏ dấu 3/6) và
+    bảng Accuracy theo loại nhãn. Cột nhóm "chỉ sai dấu" đổi tên thành "sai dấu (có thể kèm
+    hoa/thường)". Đếm nguyên nhân và recall giữ nguyên.

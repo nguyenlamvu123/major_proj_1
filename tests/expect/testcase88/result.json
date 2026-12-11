@@ -1,0 +1,85 @@
+{
+  "max_len": 25,
+  "reports": [
+    "parseq_ft_vn.csv"
+  ],
+  "rows": [
+    {
+      "model": "parseq_ft",
+      "domain": "VN",
+      "n": 7,
+      "causes": {
+        "correct": 1,
+        "too_long": 1,
+        "out_of_charset": 1,
+        "case_only": 2,
+        "diacritics_only": 1,
+        "other": 1
+      },
+      "char_recall": {
+        "upper": {
+          "n": 30,
+          "hit": 1
+        },
+        "lower": {
+          "n": 25,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 9,
+          "hit": 0
+        },
+        "digit": {
+          "n": 3,
+          "hit": 3
+        },
+        "space": {
+          "n": 8,
+          "hit": 0
+        },
+        "other": {
+          "n": 1,
+          "hit": 0
+        }
+      },
+      "accuracy": {
+        "strict": 1,
+        "nocase": 3,
+        "base": 4
+      },
+      "label_groups": {
+        "plain": {
+          "n": 2,
+          "strict": 1,
+          "nocase": 1,
+          "base": 1
+        },
+        "lower": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 1,
+          "base": 1
+        },
+        "diacritics": {
+          "n": 2,
+          "strict": 0,
+          "nocase": 1,
+          "base": 2
+        },
+        "too_long": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 1,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {}
+    }
+  ]
+}

@@ -9,7 +9,9 @@ kind = "label_stats" trademark_ocr.label_stats.main trên <WORK>/data/processed/
                   dựng từ params["splits"] ({tập: [hàng]} hoặc {tập: {"rows", "repeat"}});
                   params["args"] = cờ thêm -> result.json (label_stats.json), md.json (các dòng .md)
 kind = "err_summary" trademark_ocr.error_analysis.main --no-plot trên <WORK>/reports dựng từ
-                  params["reports"] ({tên file: [[pred, gt], ...]}); params["args"] = cờ thêm
+                  params["reports"] ({tên file: [[pred, gt], ...]} hoặc {tên file: [{cột: giá
+                  trị}, ...]} khi cần thêm cột như drawing_kind; cột lấy theo hàng đầu);
+                  params["args"] = cờ thêm
                   -> result.json (err_summary.json), md.json (các dòng err_summary.md)
 kind = "plan"     scripts/09_full_pipeline_cpu.sh --dry-run trên một DATA_ROOT/venv dựng từ
                   params["state"]; params["args"] = cờ thêm.
@@ -191,11 +193,16 @@ def run_case(name: str) -> Path:
         work = out / "work"
         rdir, odir = work / "reports", work / "figures"
         rdir.mkdir(parents=True)
-        for name, pairs in params["reports"].items():
+        for name, rows in params["reports"].items():
             with (rdir / name).open("w", encoding="utf-8", newline="") as fh:
-                w = csv.writer(fh)
-                w.writerow(["pred", "gt"])
-                w.writerows(pairs)
+                if rows and isinstance(rows[0], dict):
+                    w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+                    w.writeheader()
+                    w.writerows(rows)
+                else:
+                    w = csv.writer(fh)
+                    w.writerow(["pred", "gt"])
+                    w.writerows(rows)
         err_main(["--reports", str(rdir), "--out-dir", str(odir), "--no-plot",
                   *params.get("args", [])])
         res = json.loads((odir / "err_summary.json").read_text(encoding="utf-8"))

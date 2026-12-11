@@ -1,0 +1,36 @@
+{
+  "kind": "err_summary",
+  "desc": "Thứ tự xếp nhóm loại nhãn: quá dài > ngoài bảng ký tự > có dấu > có chữ thường; biên 25 ký tự",
+  "reports": {
+    "parseq_ft_vn.csv": [
+      [
+        "PHO",
+        "Phở"
+      ],
+      [
+        "",
+        "Đặc sản Hải Phòng ngon nhất Việt Nam"
+      ],
+      [
+        "TEA",
+        "茶 tea"
+      ],
+      [
+        "ABC",
+        "abc"
+      ],
+      [
+        "123",
+        "123"
+      ],
+      [
+        "",
+        "ABCDEFGHIJKLMNOPQRSTUVWXY"
+      ],
+      [
+        "Đ",
+        "đ"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+testcase90 — Một phần mẫu không ghi drawing_kind
+================================================
+
+MỤC ĐÍCH
+    Metadata USPTO năm 2013–2014 không có mã loại hình, nên CSV chấm có thể lẫn ô
+    drawing_kind trống với ô có giá trị. Các mẫu trống phải gom vào cột "(không ghi)", không
+    bị bỏ và không làm lỗi.
+
+ĐẦU VÀO
+    crnn_e1_us.csv 5 mẫu: 2 standard_character (1 đúng), 3 để trống drawing_kind (2 đúng).
+
+KỲ VỌNG
+    Cột "(không ghi)" (3 mẫu) đứng trước standard_character (2 mẫu):
+    | crnn_e1 | US | 66,7% (3) | 50,0% (2) |. JSON có khoá "" cho nhóm trống.
+
+VÌ SAO QUAN TRỌNG
+    Nếu bỏ mẫu trống thì tổng số mẫu trong bảng loại hình lệch với n của báo cáo.
