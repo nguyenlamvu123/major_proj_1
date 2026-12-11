@@ -1,0 +1,40 @@
+{
+  "n": 500.0,
+  "accuracy": 0.404,
+  "ned": 0.30251319707501056,
+  "one_minus_ned": 0.6974868029249894,
+  "cer": 0.5488397193739881,
+  "char_accuracy": 0.4511602806260119,
+  "mean_label_len": 18.53,
+  "mean_pred_len": 11.6,
+  "accuracy_nocase": 0.404,
+  "one_minus_ned_nocase": 0.6974868029249894,
+  "accuracy_base": 0.44,
+  "one_minus_ned_base": 0.7149666125246463,
+  "coverage": 0.778,
+  "n_too_long": 107,
+  "n_unsupported_char": 22,
+  "in_scope": {
+    "n": 389.0,
+    "accuracy": 0.519280205655527,
+    "ned": 0.18530022147311506,
+    "one_minus_ned": 0.8146997785268849,
+    "cer": 0.2706673306772908,
+    "char_accuracy": 0.7293326693227091,
+    "mean_label_len": 10.323907455012854,
+    "mean_pred_len": 9.910025706940875,
+    "accuracy_nocase": 0.519280205655527,
+    "one_minus_ned_nocase": 0.8146997785268849,
+    "accuracy_base": 0.5655526992287918,
+    "one_minus_ned_base": 0.8320514963745316
+  },
+  "ckpt": "data/runs/parseq_ft_vn_upper/2026-12-11_00-05-04/checkpoints/epoch=28-step=1450-val_accuracy=52.2843-val_NED=78.7317.ckpt",
+  "subset": "test_vn_1b_upper",
+  "report": "reports/huong3/eval_best_test_vn1b_upper.csv",
+  "model_class": "strhub.models.parseq.system.PARSeq",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}

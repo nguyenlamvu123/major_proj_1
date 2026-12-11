@@ -654,6 +654,44 @@ python -m trademark_ocr.error_analysis --reports reports/error_analysis --out-di
 5. **Recall chữ HOA trên VN vẫn giảm mạnh so với US** (56,7% so với 95,7% ở `parseq_ft`), dù chữ HOA là loại duy nhất model được học. Phần sụt này mới là khác biệt **hình ảnh/domain** (font, bố cục, chất lượng ảnh) — lớn hơn nhiều so với chênh lệch giữa các model trên US. Theo Bảng 3, phần lớn khác biệt này là chữ đánh máy so với logo: trên US, `parseq_ft` đúng 98,3% chữ đánh máy nhưng chỉ 40,9% logo.
 6. **Recall chữ số và khoảng trắng trên VN cũng thấp** (số 2,1–18,6%, khoảng trắng 6,2–34,6%). Một phần do căn nhãn trên chuỗi dài bị đọc thiếu/đọc thừa, nên nên đọc con số này cùng bảng nguyên nhân sai, không tách riêng.
 
+#### Bổ sung phân tích VN/US (từ hand-off 2026-12-10, không đổi số liệu gốc)
+
+> Nguồn: `docs/hand_off_phan_tich_vn_2026-12-10.md`, tính lại từ `reports/error_analysis/*_vn.csv`, `reports/parseq_ft_vn500.csv` (file local, bị gitignore), `reports/nhanh_c/parseq_ft_vn_c/2026-12-03_17-56-38/eval_*_test_vn*.summary.json`, và `data/processed/split_train.csv`. Không trích nguyên văn nhãn VN.
+
+**Bảng A — Chia 2.000 mẫu VN theo khả năng đọc đúng (zero-shot, cùng test VN 2.000):**
+
+| Nhóm nhãn | Số mẫu (tỷ lệ) | `parseq_ft` đúng | E1 (`crnn` scratch) đúng | Ghi chú |
+|---|---:|---:|---:|---|
+| Dài hơn 25 ký tự | 425 (21,2%) | 0 (0%) | 0 (0%) | Ngoài giới hạn decode 25 ký tự |
+| Ngoài charset (≤25 ký tự) | 19 (0,9%) | 0 (0%) | 0 (0%) | Ký tự không thuộc charset 217 |
+| Trong phạm vi, có chữ thường, không dấu | 415 (20,8%) | 0 (0,0%; nocase 64,6%) | 0 (0,0%; nocase 44,6%) | Model không sinh chữ thường; nocase cho thấy đọc đúng phần chữ ở mức đáng kể |
+| Trong phạm vi, có dấu | 267 (13,4%) | 1 (0,4%; bỏ dấu+hoa/thường 36,3%) | 1 (0,4%; bỏ dấu+hoa/thường 12,4%) | Gần như chưa học dấu |
+| Trong phạm vi, toàn HOA, không dấu | 874 (43,7%) | 551 (63,0%) | 399 (45,7%) | Nhóm model hiện đọc được |
+
+*Đọc bảng:* 551/552 mẫu đúng của `parseq_ft` nằm ở nhóm cuối; 27,6% ≈ 43,7% × 63,0%. Cột nocase/bỏ dấu là chỉ số tham khảo để tách lỗi quy ước hoa/thường-dấu khỏi lỗi đọc ảnh; thước đo chính vẫn là accuracy bỏ hoa/thường theo mục 2.4. (Nhất quán với Bảng 5.)
+
+**Bảng B — Test US theo `drawing_kind` (từ `reports/error_analysis/*_us.csv`, n=2.847) và thành phần train:**
+
+| Loại hình | Train (51.230) | Test US | `parseq_ft` | `trba_ft` | E1 | `crnn_ft` | `svtrctc` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `standard_character` (chữ đánh máy) | 40.693 (79,4%) | 2.288 | 98,3% | 96,4% | 95,1% | 87,0% | 83,9% |
+| `design_with_words` (logo/chữ kèm hình) | 7.347 (14,3%) | 418 | 40,9% | 23,7% | 14,4% | 15,6% | 3,3% |
+| `stylized_words` (chữ cách điệu) | 2.496 (4,9%) | 112 | 67,9% | 58,0% | 35,7% | 42,9% | 13,4% |
+| `typeset_old` (đánh máy kiểu cũ) | 694 (1,4%) | 29 | 96,6% | 96,6% | 96,6% | 96,6% | 89,7% |
+
+*Nhận định (cần thận trọng):* US cao chủ yếu nhờ nhóm chữ đánh máy (79,4% train, 80,4% test US). Logo/chữ cách điệu khó hơn rõ rệt ở mọi model. VN không có cột `drawing_kind`, nhưng quan sát ảnh cho thấy phần lớn là logo; nhóm VN “đọc được” (63,0% với `parseq_ft`) vẫn thấp hơn chữ đánh máy US nhưng cao hơn logo US.
+
+**Bảng C — B/E2/C trên test VN 1b (500 mẫu, in-domain cho B/C; mốc gốc zero-shot):**
+
+| Model | Accuracy | Nocase | HOA không dấu (n=218) | Có chữ thường, nocase (n=104) | Có dấu, bỏ dấu+hoa/thường (n=67) | Số pred có dấu |
+|---|---:|---:|---:|---:|---:|---:|
+| `parseq_ft` gốc (mốc) | 26,60% | 40,80% | 61,0% (133) | 68,3% | 34,3% | 3 |
+| C best (epoch 9) | 26,40% | 39,20% | 60,6% (132) | 61,5% | 31,3% | 18 |
+| C last (epoch 23) | 27,20% | 39,00% | 62,4% (136) | 56,7% | 29,9% | 22 |
+| B / E2 (`crnn_mix`) | 17,80% | 25,00% | 40,8% (89) | 34,6% | 6,0% | 0 |
+
+*Đọc bảng:* C chưa vượt mốc gốc trên 500 mẫu (chênh vài mẫu, trong biên 95% ~±3,9 điểm). Dấu hiệu duy nhất là số dự đoán có dấu tăng (3 → 18/22), nhưng nhóm có dấu vẫn yếu. Không suy ra C/B cải thiện VN từ bảng này.
+
 ### 2.5 Đường cong huấn luyện và kiểm tra overfit
 
 **Mục đích.** Xem model còn học thêm được hay đã bắt đầu học thuộc tập train (overfit), để quyết
@@ -1157,6 +1195,31 @@ và bộ đếm epoch, rồi chạy nốt các epoch còn lại của **chính r
 đương một lần train liền mạch, chỉ khác thứ tự xáo dữ liệu. `--continue` chỉ dùng cho run đã train
 **xong** như crnn_ft. Các bước làm
 trên Colab ở [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md) mục "Việc tiếp theo → 3a".
+
+## 4. Kết quả hướng 3/4/5 (cập nhật 11/12/2026, nhánh làm việc riêng)
+
+> Cập nhật này gộp với các thay đổi từ `origin/17-bao-cao-gop-y` (bao gồm 21-thuoc-do-nocase, 22/23 C2). H3 có kết quả eval best; H4/H5 đã chuẩn bị dữ liệu/config và đang/được thiết lập chạy lại sau sự cố đầy ổ đĩa (`/media/zaibachkhoa/education` 100%).
+
+### Hướng 3 — VN-only, HOA hóa nhãn (giữ dấu), batch 16, 30 epoch
+- Nhánh: `exp/huong3-vn-upper` (config `configs/hydra/tm_parseq_ft_vn_upper.yaml`).
+- Dữ liệu: `data/lmdb_vn_upper` tạo từ `data/lmdb_vn` (train 1000, val 500, test vn_1b 500), nhãn được HOA hóa nhưng **giữ dấu**.
+- Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). Chọn theo val VN.
+- Train: hoàn tất 30 epoch (best val_accuracy 52.2843%, epoch 28; run `data/runs/parseq_ft_vn_upper/2026-12-11_00-05-04/`).
+- Eval (best, epoch 28): test_us n=2847 acc 88,65% / nocase 88,65% / NED 95,66%; test_vn_1b_upper n=500 acc 40,40% / nocase 40,40% / NED 69,75% (in-scope 389: 51,93%). 
+- Đối chiếu cùng protocol (VN 500, bỏ hoa/thường): mốc `parseq_ft` gốc 40,80%, C2b best 41,40%, H3 best 40,40% → chưa vượt mốc/C2b (chênh nhỏ, trong biên nhiễu). US gần như giữ nguyên so với mốc.
+- Ghi chú: eval `last.ckpt` bị gián đoạn khi ổ đĩa đầy; cần chạy bổ sung `last` để chốt. Test là `test_vn_1b` 500 mẫu bản HOA hóa, không so với zero-shot 2.000.
+
+### Hướng 4 — Bổ sung ~5k logo US mới (USPTO) rồi fine-tune
+- Nhánh: `exp/huong4-logo-us-5k` (config `configs/hydra/tm_parseq_ft_logo5k.yaml`).
+- Crawl meta: 5000 dòng (`data/raw/meta/us_logo_5k.csv`, 2024-01-01..2026-12-10, codes 3/5, seed 1111). Ảnh tải được 3290 file (`data/raw/images_us_logo5k/`).
+- Kế hoạch: lọc trùng serial/nhãn với US hiện có, merge vào train US, val giữ US val hiện có (`data/lmdb_logo5k`), fine-tune từ `parseq_ft` gốc 15 epoch / timeout 10h CPU, chọn theo val US.
+- Trạng thái: build LMDB bị gián đoạn do đầy ổ đĩa; cần build lại và chạy train/eval.
+
+### Hướng 5 — IP Vietnam (crawl WIPO Publish), lọc tự động, HOA giữ dấu
+- Nhánh: `exp/huong5-vn-ip-1k` (config `configs/hydra/tm_parseq_ft_vn_ip5.yaml`).
+- Crawl: 3000 nhãn vào `/tmp/huong5_vn` (không ghi đè `data/processed/split_test_vn.csv`), lọc `len<=25` + charset + dedupe + ảnh tồn tại => 2330 mẫu sạch; chia 8/1/1 = 1864/233/233; LMDB `data/lmdb_vn_ip5/`.
+- Base: `parseq_ft` gốc. Kế hoạch: fine-tune 30 epoch, batch 16, CPU, chọn theo val VN-IP5.
+- Trạng thái: train bị crash do đầy ổ đĩa (không có checkpoint); cần chạy lại. Test là split từ crawl IP Vietnam (233 mẫu), không phải `test_vn_1b` 500 mẫu gốc; cần duyệt tay/`label_noise_rate` trước khi dùng làm benchmark chính thức.
 
 ## 3. Lệnh tổng kết nhanh
 

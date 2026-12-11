@@ -61,6 +61,22 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 
 **Nhận định:** với thiết lập hiện tại, chưa thấy bằng chứng cho thấy fine-tune trên 1.000 mẫu VN cải thiện accuracy trên tập VN 500 mẫu (ở cả hai mức bỏ hoa/thường và strict); đồng thời có dấu hiệu giảm độ chính xác trên US. Chưa kết luận nguyên nhân đơn lẻ (có thể do quy mô VN, nhãn nhiễu, cách chọn checkpoint/siêu tham số). Riêng mức tụt US: C2 cho thấy nó nhiều khả năng do mâu thuẫn quy ước hoa/thường giữa nhãn VN và nhãn USPTO. Còn VN không tăng dù thêm bước (60 epoch) và trộn US; điểm nghẽn là nhãn có dấu và nhãn dài hơn 25 ký tự (cộng lại 34,8% test, chưa mẫu nào đúng).
 
+### 2.3. Bổ sung phân tích (hand-off 2026-12-10, số đã kiểm lại)
+
+**VN 2.000 mẫu (zero-shot) chia theo nhóm đọc được:**
+
+| Nhóm | Số mẫu | `parseq_ft` đúng | E1 đúng | Ghi chú |
+|---|---:|---:|---:|---|
+| Dài >25 ký tự | 425 (21,2%) | 0 | 0 | Ngoài giới hạn decode |
+| Ngoài charset (≤25) | 19 (0,9%) | 0 | 0 | Ngoài charset 217 |
+| Có chữ thường, không dấu | 415 (20,8%) | 0 (nocase 64,6%) | 0 (nocase 44,6%) | Lỗi quy ước hoa/thường |
+| Có dấu | 267 (13,4%) | 1 (bỏ dấu+hoa/thường 36,3%) | 1 (12,4%) | Gần như chưa học dấu |
+| Toàn HOA, không dấu | 874 (43,7%) | 551 (63,0%) | 399 (45,7%) | Nhóm đọc được |
+
+**US theo `drawing_kind` (n=2.847):** `standard_character` 98,3% (`parseq_ft`) nhưng `design_with_words` 40,9%, `stylized_words` 67,9% → domain shift VN một phần là logo/chữ cách điệu.
+
+**C/B trên VN 500 (1b):** C best nocase 39,20% (mốc 40,80%), C last 39,00%; B/E2 25,00%. C không vượt mốc; dấu hiệu duy nhất là số pred có dấu tăng (3→18/22) nhưng nhóm có dấu vẫn yếu.
+
 ## 3. Vì sao val_loss thường thấp hơn loss train?
 
 - `loss train` đo trên ảnh đã augment và ở chế độ train (BatchNorm/dropout khác eval); `val_loss` đo trên ảnh gốc ở chế độ eval. Hai số không so trực tiếp được.
@@ -74,6 +90,12 @@ Hình lưu tại `reports/figures/e1_e2_c/` (sinh từ TensorBoard, không ghi �
 - **E1 (CRNN from-scratch, 50 epoch):** val tăng nhanh rồi gần bão hoà sau ~epoch 32; đỉnh trước SWA 82,26%, sau SWA 82,33%. Run có resume sau mất điện (4 file tfevents, có vùng bước lặp lại quanh epoch 43–49). Chưa thấy dấu hiệu overfit rõ.
 - **E2 (CRNN mix US+VN, 30 epoch):** val trộn (chủ yếu US) đạt 74,14% sau SWA; thấp hơn E1 trên cùng kiểu val. Chưa đủ căn cứ kết luận nguyên nhân đơn lẻ.
 - **C (PARSeq fine-tune VN, 30 epoch):** val chỉ VN 394 mẫu; accuracy gần phẳng 36,04%→37,56%→36,55% dù val_loss giảm 4,52→3,19. Cần đọc thận trọng (loss và exact-match khác nhau; val nhỏ).
+
+## 4. Kết quả hướng 3/4/5 (11/12/2026, bổ sung)
+
+- **H3 (VN-only, HOA giữ dấu, batch 16, 30ep, base parseq_ft gốc)** — nhánh `exp/huong3-vn-upper`: train xong (best val 52.28% ep28). Eval best: US 88,65% (nocase 88,65%, n=2847); VN1b_upper 40,40% (nocase 40,40%, n=500, in-scope 51,93%). So cùng protocol VN500 nocase: mốc 40,80%, C2b best 41,40%, H3 40,40% → chưa vượt mốc/C2b. Eval `last` bị gián đoạn do đầy ổ đĩa.
+- **H4 (thêm 5k logo US mới USPTO, 2024-01-01..2026-12-10, codes 3/5, seed 1111)** — nhánh `exp/huong4-logo-us-5k`: meta 5000 dòng, tải 3290 ảnh; build LMDB merge + train 15ep (timeout 10h) bị gián đoạn do đầy ổ đĩa, cần chạy lại.
+- **H5 (IP Vietnam crawl, lọc tự động, HOA giữ dấu, 30ep)** — nhánh `exp/huong5-vn-ip-1k`: crawl 3000, lọc còn 2330 (1864/233/233), LMDB `lmdb_vn_ip5` sẵn sàng; train bị crash do đầy ổ đĩa, cần chạy lại. Test là split IP Vietnam (233 mẫu), không phải VN 500 gốc.
 
 ## 5. Việc còn mở
 
