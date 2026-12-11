@@ -13,6 +13,12 @@
 
 Quy ước: **dữ kiện** là số đếm trực tiếp từ file; **nhận định** là suy luận, chưa có thí nghiệm kiểm chứng.
 
+> **Cập nhật 11/12/2026 (nhánh `21-thuoc-do-nocase`):**
+> - Người dùng chốt **accuracy exact bỏ hoa/thường làm thước đo chính**; strict là số phụ. Báo cáo đầy đủ, bản đọc nhanh và bộ câu hỏi bảo vệ (thêm câu 29) đã đổi theo.
+> - `error_analysis` có thêm bảng Accuracy, accuracy theo loại nhãn và theo `drawing_kind`; nhóm "chỉ sai dấu" đổi tên thành "sai dấu (có thể kèm hoa/thường)". `reports/figures/err_summary.md` đã chạy lại trên `reports/error_analysis/`.
+> - Đã xong hướng 1 ở mục 3 và cả 4 việc ở mục 4. Bảng accuracy US theo `drawing_kind` thực ra đã có từ trước trong báo cáo (Bảng 3, mục 2.4); lần này chỉ thêm dòng E1/E2, sửa ô `svtrctc` logo 3,4% → 3,3% và thêm nhận xét.
+> - Số mới trên 500 mẫu test VN 1b (bỏ hoa/thường): E1 28,60%, E2 25,00%, mốc `parseq_ft` 40,80%, C best 39,20%, C last 39,00%. Khối `E1E2-RESULTS` trong báo cáo đã sửa tay; nếu có script sinh lại khối này thì phải đổi cột VN sang bỏ hoa/thường.
+
 ## 1. Dữ kiện
 
 ### 1.1. Chia 2.000 mẫu VN theo khả năng đọc đúng (`parseq_ft`, accuracy 27,60%)
