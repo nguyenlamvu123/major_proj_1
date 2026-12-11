@@ -243,9 +243,13 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 | B / E2 | CRNN từ đầu | 1.000 VN trộn US (VN×2, hiệu dụng 788 sau lọc >25) | 2.846 US + 500 VN | 74,53% / 85,64% | 25,00% (17,80%) / 18,37% | `19-train-vn`, 30 epoch, chọn theo val trộn US+VN (val tốt nhất 74,14% @ epoch 30); run `2026-12-03_12-00-03`, số lấy từ khối “Kết quả thực E1/E2” bên dưới. |
 | Mốc của C: `parseq_ft` gốc | PARSeq pretrained, chưa thấy VN (giai đoạn 1) | 0 (US-only) | 2.846 US | 88,69% / 94,18% | 40,80% (26,60%) / 34,85% (zero-shot, cùng 500 mẫu 1b) | US: `reports/parseq_ft_us.summary.json`. VN: chấm trực tiếp trên LMDB test 1b ngày 04/12/2026 (`reports/parseq_ft_vn500.summary.json`); khớp với số lọc từ lượt chấm 2.000 mẫu `reports/parseq_ft_vn.csv` (500/500 mẫu cùng kết quả đúng/sai). |
 | **C** (best, epoch 9) | PARSeq pretrained (`baudm/parseq` → `parseq_ft`) | 1.000 VN, fine-tune 2 giai đoạn | chỉ 500 VN | **84,44%** / 93,27% | **39,20%** (26,40%) / 34,83% | **Kết quả chính.** `20-finetune-vn`, giai đoạn 1 = `parseq_ft` `2026-11-05_20-59-08/last.ckpt`; giai đoạn 2 30 epoch; checkpoint chọn theo val VN (37,56% @ epoch 9, `pick_ckpt.json`). |
-| C (last, epoch 29) | như trên | như trên | như trên | 82,44% / 93,03% | 39,00% (27,20%) / 35,64% | Đối chiếu: checkpoint cuối, sau SWA. |
+| C (last, epoch 23) | như trên | như trên | như trên | 82,44% / 93,03% | 39,00% (27,20%) / 35,64% | Đối chiếu: `last.ckpt`, tức lần cuối val còn lọt top-3 (epoch 23 trong 0–29). Không phải epoch cuối, cũng không phải trọng số trung bình SWA. Sửa 11/12/2026: bản trước ghi "epoch 29, sau SWA". |
+| C2a (epoch 9) | như C | 1.000 VN, nhãn viết HOA (giữ dấu) | chỉ 500 VN, nhãn viết HOA | 88,72% / 94,08% | 40,60% (26,80%) / 35,39% | 11/12/2026, `--upper-labels`, 30 epoch; run `parseq_ft_vn_c_hoa/2026-12-11_10-27-23`. `last.ckpt` trùng best. Xem "Thí nghiệm C2" bên dưới. |
+| **C2b** (best, epoch 8) | như C | như C2a, trộn thêm 788 mẫu US train | như C2a | **88,90%** / 93,98% | **41,40%** (27,60%) / 35,22% | 11/12/2026, `--upper-labels --us-mix 788 --epochs 60`; run `parseq_ft_vn_c_hoa_us788/2026-12-11_11-20-19`. |
+| C2b (last, epoch 12) | như trên | như trên | như trên | 88,90% / 94,06% | 41,20% (27,00%) / 35,70% | `last.ckpt` = lần cuối val lọt top-3, không phải epoch 59. |
 
 - Test US: exact bỏ hoa/thường trùng strict, vì nhãn USPTO luôn viết HOA. `char` là char-accuracy, vẫn phân biệt hoa/thường.
+- Epoch của C và C2 ghi theo tên file checkpoint, đếm từ 0 (C chạy epoch 0–29, C2b chạy epoch 0–59).
 - Số bỏ hoa/thường của A/E1 và của mốc C trên 500 mẫu lấy bằng cách lọc lượt chấm 2.000 mẫu theo `serial_number` của test 1b (`reports/error_analysis/crnn_e1_vn.csv`, `reports/parseq_ft_vn500.summary.json`).
 
 **Kết quả nhánh C và so sánh (03–04/12/2026; đổi sang thước đo bỏ hoa/thường 11/12/2026):**
@@ -257,8 +261,37 @@ Bản LMDB dùng để huấn luyện/đánh giá trên Colab, kèm vai trò t�
 - **C làm tụt US:** 88,69% → 84,44% (best, −4,25 điểm) và 82,44% (last, −6,25 điểm), vượt biên CI 95% khoảng ±1,3 điểm % của 2.847 mẫu, tức có hiện tượng quên miền US.
 - **Val VN của C gần như phẳng** (`val_accuracy` của parseq là mức strict): 36,04% sau epoch đầu, cao nhất 37,56% (epoch 9), cuối 36,55%; cả quãng chỉ khoảng 6 mẫu trên 394 mẫu val dùng được. `val_loss` vẫn giảm đều 4,52 → 3,19. *Nhận định chưa kiểm chứng:* `lr` 1,4e-4 (hiệu dụng 3,5e-5 sau khi nhân batch/256) với 390 bước có thể quá nhỏ để đổi được dự đoán exact.
 - **B cũng chưa cải thiện VN so với A trên cùng 500 mẫu:** bỏ hoa/thường 28,60% → 25,00% (−3,60 điểm; strict 19,40% → 17,80%). So từng mẫu (bỏ hoa/thường), E2 đúng thêm 9 nhưng sai thêm 27 (kiểm định dấu p ≈ 0,004), tức E2 kém E1 thật trên VN. Nhưng E2 train **30 epoch**, còn E1 **50 epoch**; vì vậy mức tụt US của B (−6,43 điểm) và mức tụt VN có thể do ít epoch hơn, **không quy hết cho việc trộn VN** được.
-- **Tổng hợp:** với 1.000 VN (788 mẫu dùng được), cả trộn (B) lẫn fine-tune 2 giai đoạn (C) đều **chưa vượt mốc zero-shot cùng kiến trúc**, và cả hai đều tụt US. Kỳ vọng “accuracy VN in-domain tăng mạnh” ở đầu mục này **chưa được xác nhận** ở quy mô và cấu hình hiện tại.
+- **Tổng hợp:** với 1.000 VN (788 mẫu dùng được), cả trộn (B) lẫn fine-tune 2 giai đoạn (C) đều **chưa vượt mốc zero-shot cùng kiến trúc**, và cả hai đều tụt US. Kỳ vọng “accuracy VN in-domain tăng mạnh” ở đầu mục này **chưa được xác nhận** ở quy mô và cấu hình hiện tại. C2 (nhãn VN viết HOA, 11/12/2026) bỏ được mức tụt US nhưng VN cũng chỉ ngang mốc; xem ngay bên dưới.
 - **Trần chung của test VN 500 là 77,8%:** 107 nhãn dài hơn 25 ký tự và 22 nhãn có ký tự ngoài charset luôn bị tính sai ở mọi nhánh. Trên 389 mẫu chấm được, bỏ hoa/thường: mốc `parseq_ft` 52,44%, C best 50,39%, C last 50,13% (strict: 34,19% / 33,93% / 34,96%). Bỏ thêm dấu: 58,35% / 56,30% / 56,04%.
+
+**Thí nghiệm C2: nhãn VN viết HOA (11/12/2026):**
+
+- **Mục đích:** kiểm tra nhận định rằng C quên US vì mâu thuẫn quy ước nhãn (nhãn USPTO luôn viết HOA, còn nhãn VN giữ hoa/thường), và xem thêm bước cập nhật có giúp VN không.
+- **Cách làm:** code ở nhánh `20-finetune-vn` (`scripts/12_finetune_vn.sh`; mục C2 trong `docs/p4_finetune_vn.md`).
+  - Nhãn VN của train và val được viết HOA, giữ dấu: 386/1.000 nhãn train và 193/500 nhãn val bị đổi; sau khi bỏ nhãn dài hơn 25 ký tự còn 788 và 394 mẫu dùng được như C. Test giữ nhãn gốc, chấm như C.
+  - Các tham số khác giữ như C: batch 64, lr 1,4e-4, chọn checkpoint theo val VN.
+  - C2a: chỉ viết HOA nhãn, 30 epoch (390 bước), 53 phút CPU kể cả chấm test.
+  - C2b: viết HOA nhãn, trộn thêm 788 mẫu US train lấy ngẫu nhiên (seed 1111), 60 epoch (1.500 bước), 2 giờ 46 phút CPU kể cả chấm test. Val vẫn chỉ có VN.
+- **So từng mẫu** (bỏ hoa/thường, kiểm định dấu hai phía; trên US hai mức trùng nhau):
+
+| So sánh | Test VN 500: đúng thêm / sai thêm | Test US 2.847: đúng thêm / sai thêm |
+|---|---|---|
+| C2a so với mốc `parseq_ft` | 6 / 7 (p = 1,0) | 21 / 20 (p = 1,0) |
+| C2b best so với mốc `parseq_ft` | 7 / 4 (p ≈ 0,55); strict 5 / 0 (p ≈ 0,06) | 19 / 13 (p ≈ 0,38) |
+| C2a so với C best | 10 / 3 (p ≈ 0,09) | 136 / 14 (p < 0,001) |
+| C2b best so với C best | 15 / 4 (p ≈ 0,02) | 141 / 14 (p < 0,001) |
+| C2b best so với C2a | 6 / 2 (p ≈ 0,29) | 11 / 6 (p ≈ 0,33) |
+
+- **Theo nhóm nhãn trên test VN 500** (bỏ hoa/thường; thứ tự mốc / C best / C2a / C2b best):
+  - nhãn HOA không dấu (218 mẫu): 61,0% / 60,6% / 61,5% / 63,3%;
+  - nhãn có chữ thường (104 mẫu): 68,3% / 61,5% / 66,3% / 66,3%;
+  - nhãn có dấu (67 mẫu): 0% ở cả bốn; nếu bỏ cả dấu thì 34,3% / 31,3% / 26,9% / 26,9%.
+- **Trên 389 mẫu chấm được:** C2a 52,19%, C2b best 53,21% (strict 34,45% / 35,48%), so với mốc 52,44% (34,19%).
+- **Val VN:** C2a 50,8% ở epoch đầu, cao nhất 52,5% (epoch 9), cuối 52,0%. C2b 50,8%, cao nhất 53,0% (epoch 8), rồi đứng ở 51–53% suốt 60 epoch. Val của C2 chấm trên nhãn đã viết HOA nên **không so trực tiếp** với val 37,56% của C.
+- **Nhận định** (mỗi cấu hình chạy một lần, chưa lặp seed):
+  - C2 chỉ khác C ở cách viết nhãn VN, và C2 giữ được US (88,72–88,90% so với 84,44% của C). Vậy mức tụt US của C nhiều khả năng do mâu thuẫn quy ước nhãn, không phải do fine-tune trên VN nói chung.
+  - C2 đưa VN về ngang mốc nhưng không vượt: +0,60 điểm (C2b best) nằm trong biên CI 95% khoảng ±4,3 điểm. So với C best, C2b đúng thêm 15, sai thêm 4 (p ≈ 0,02), nhưng đây là một trong khoảng mười cặp đã so, nên chỉ coi là tín hiệu.
+  - Thêm bước (390 → 1.500) và trộn US không làm val tăng. Hai nhóm chưa mẫu nào đúng là nhãn dài hơn 25 ký tự (107 mẫu) và nhãn có dấu (67 mẫu), cộng lại 34,8% test. Muốn tăng tiếp phải giải quyết hai nhóm này (thêm dữ liệu có dấu, chính sách độ dài), không phải thêm epoch.
 
 **Ghi chú bắt buộc khi so sánh A/B/C:**
 
@@ -823,7 +856,7 @@ epoch 20.
 > Chi tiết từng epoch của cả 4 run (kèm bản CRNN 8 epoch có SWA) ở các mục dưới; phần trên chỉ đọc
 > những gì **nhìn thấy trên ảnh**.
 
-#### Tổng hợp các model đã train (cập nhật 15/11/2026; bổ sung E1/E2/C 04/12/2026)
+#### Tổng hợp các model đã train (cập nhật 15/11/2026; bổ sung E1/E2/C 04/12/2026; C2 11/12/2026)
 
 | Model | Train | val tốt nhất | Checkpoint đem chấm test | Test US | Test VN: bỏ hoa/thường (strict) | Đường cong |
 |---|---|---|---|---|---|---|
@@ -834,9 +867,11 @@ epoch 20.
 | `svtrctc` | 10 epoch, CPU, 2,7 giờ, train từ đầu | 71,82% (epoch 10) | model sau SWA (val 70,52%) | 69,4% | 16,40% (11,40%) | chưa overfit, còn học được |
 | `crnn` E1 (`2026-12-02_01-41-04`) | 50 epoch, CPU, from-scratch (có resume sau mất điện) | **82,33%** (epoch 50, sau SWA; đỉnh trước SWA 82,26%) | epoch 50 model sau SWA (val 82,33%) | **80,96%** | **29,25%** (20,00%), zero-shot n=2.000 | gần bão hoà, chưa rõ overfit; val đi ngang sau ~epoch 32 |
 | `crnn_mix` E2 1b (`2026-12-03_12-00-03`) | 30 epoch, CPU, from-scratch US+VN mix | **74,14%** (epoch 30, sau SWA; đỉnh trước SWA 73,98% @ epoch 24) | epoch 30 model sau SWA (val 74,14%) | **74,53%** | **25,00%** (17,80%), in-domain VN 500 mẫu 1b | gần bão hoà, chưa rõ overfit; val trộn 2.846 US + 500 VN |
-| `parseq_ft_vn_c` (nhánh C) | 30 epoch, PARSeq pretrained fine-tune trên 1.000 VN 1b | **37,56%** (epoch 9, val chỉ VN) | best theo val VN: epoch 9 (37,56%); last: epoch 29 (36,55%) | 84,44% (best) / 82,44% (last) | 39,20% (26,40%) best / 39,00% (27,20%) last, in-domain 500 | gần như phẳng; `val_loss` giảm đều nhưng `val_accuracy` không tăng rõ (xem mục 1.4) |
+| `parseq_ft_vn_c` (nhánh C) | 30 epoch, PARSeq pretrained fine-tune trên 1.000 VN 1b | **37,56%** (epoch 9, val chỉ VN) | best theo val VN: epoch 9 (37,56%); last: epoch 23 (37,06%) | 84,44% (best) / 82,44% (last) | 39,20% (26,40%) best / 39,00% (27,20%) last, in-domain 500 | gần như phẳng; `val_loss` giảm đều nhưng `val_accuracy` không tăng rõ (xem mục 1.4) |
+| `parseq_ft_vn_c_hoa` (C2a) | 30 epoch, như C nhưng nhãn VN train/val viết HOA (giữ dấu) | **52,54%** (epoch 9, val VN viết HOA) | best = last: epoch 9 | 88,72% | 40,60% (26,80%), in-domain 500 | phẳng từ epoch 2 (khoảng 52%) |
+| `parseq_ft_vn_c_hoa_us788` (C2b) | 60 epoch, như C2a, trộn thêm 788 mẫu US | **53,05%** (epoch 8, val VN viết HOA) | best: epoch 8; last: epoch 12 (52,28%) | 88,90% (best và last) | 41,40% (27,60%) best / 41,20% (27,00%) last, in-domain 500 | phẳng 51–53% suốt 60 epoch |
 
-Test US: 2.847 ảnh. Test VN: 2.000 ảnh (E2 và C: 500 ảnh test 1b), **chưa duyệt tay** nhãn. Sửa 11/12/2026: ô C last bỏ hoa/thường trước ghi nhầm 39,60%, đúng là 39,00% (`eval_last_test_vn.summary.json`).
+Test US: 2.847 ảnh. Test VN: 2.000 ảnh (E2 và C: 500 ảnh test 1b), **chưa duyệt tay** nhãn. Sửa 11/12/2026: ô C last bỏ hoa/thường trước ghi nhầm 39,60%, đúng là 39,00% (`eval_last_test_vn.summary.json`). Cũng sửa 11/12/2026: `last.ckpt` của C là epoch 23 (val 37,06%), không phải epoch 29 (36,55%). Với C và C2, epoch ghi theo tên file checkpoint, đếm từ 0. Val của C2 chấm trên nhãn VN đã viết HOA, không so trực tiếp với val của C.
 
 #### Đường cong E1 / E2 / C (bổ sung 04/12/2026)
 
@@ -862,14 +897,27 @@ Các hình dưới đây sinh từ log TensorBoard bằng `python -m trademark_o
 
 ![Đường cong huấn luyện C parseq_ft_vn_c](reports/figures/e1_e2_c/train_curves_parseq_ft_vn_c.png)
 
-- Dữ kiện: tập val của C chỉ gồm mẫu VN dùng được (**394 mẫu** sau lọc độ dài/ký tự). `val_accuracy` gần phẳng: 36,04% (epoch 1) → 37,56% (epoch 9, đỉnh) → 36,55% (epoch 30, sau SWA). `val_loss` giảm từ 4,5234 xuống 3,1917 (thấp nhất 3,1848 ở epoch 28).
-- Dữ kiện: đồ thị C **không có** điểm "sau SWA" (không có hình thoi); `reports/figures/e1_e2_c/train_curves.json` không đánh dấu điểm SWA nào cho C. parseq bắt đầu lấy trung bình trọng số SWA từ 75% số epoch (`swa_epoch_start = 0.75` trong `third_party/parseq/train.py`, tức khoảng epoch 23 của 30), nhưng PARSeq không có BatchNorm nên Lightning không chạy thêm lượt đánh giá sau SWA, giống `parseq_ft`. Sửa 11/12/2026: bản trước ghi nhầm có hình thoi "sau SWA" từ khoảng epoch 22.
+- Dữ kiện: tập val của C chỉ gồm mẫu VN dùng được (**394 mẫu** sau lọc độ dài/ký tự). `val_accuracy` gần phẳng: 36,04% (epoch đầu) → 37,56% (epoch 9 theo tên file checkpoint, đỉnh) → 36,55% (epoch cuối). `val_loss` giảm từ 4,5234 xuống 3,1917 (thấp nhất 3,1848 ở epoch 28).
+- Dữ kiện: đồ thị C **không có** điểm "sau SWA" (không có hình thoi); `reports/figures/e1_e2_c/train_curves.json` không đánh dấu điểm SWA nào cho C. parseq bắt đầu lấy trung bình trọng số SWA từ 75% số epoch (`swa_epoch_start = 0.75` trong `third_party/parseq/train.py`, tức khoảng epoch 23 của 30), nhưng PARSeq không có BatchNorm nên Lightning không chạy thêm lượt đánh giá sau SWA, giống `parseq_ft`. Sửa 11/12/2026: bản trước ghi nhầm có hình thoi "sau SWA" từ khoảng epoch 22. Val ở các epoch thuộc giai đoạn SWA vẫn đo trên trọng số đang train, không phải trọng số trung bình.
 - Nhận định: `val_loss` giảm trong khi `val_accuracy` không tăng rõ là dấu hiệu cần đọc thận trọng (loss và exact-match đo hai thứ khác nhau; val VN nhỏ 394 mẫu nên dao động nhỏ cũng khó diễn giải). Không suy ra overfit hay cải thiện chỉ từ một trong hai đường.
 
 **Checkpoint đem chấm test** là file `checkpoints/last.ckpt` của run. Với Lightning 2.6, file này chỉ
 được ghi lại ở epoch có checkpoint lọt **top-3 theo val_accuracy**, nên nó là "epoch gần nhất lọt
 top-3", không nhất thiết là epoch cuối hay epoch tốt nhất. Cột "Checkpoint đem chấm test" ghi epoch
 thật sự được chấm. Chọn checkpoint chỉ dựa trên tập val, không nhìn tập test.
+
+Bổ sung 11/12/2026, kiểm lại bằng epoch đọc trong các file `last.ckpt` và code Lightning 2.6.6
+(`model_checkpoint.py`):
+
+- Lightning chỉ ghi `last.ckpt` cùng lúc với một bản top-3. Nếu các epoch cuối không lọt top-3 thì
+  lúc kết thúc train cũng không ghi thêm. Vì vậy "C last" là epoch 23 (không phải 29), C2a last trùng
+  best (epoch 9), C2b last là epoch 12 (không phải 59).
+- Với PARSeq (không có BatchNorm), trọng số trung bình SWA chỉ được chép vào model lúc kết thúc train
+  và không được ghi ra file checkpoint nào. `last.ckpt` có lưu trung bình SWA tính đến epoch của nó,
+  nhưng nằm trong trạng thái callback, còn `evaluate` chỉ nạp trọng số model. Nghĩa là chưa run PARSeq
+  nào trong báo cáo được chấm trên trọng số SWA.
+- Với C và C2, kết quả chính lấy theo checkpoint val tốt nhất (`pick_ckpt.json`), nên không bị ảnh
+  hưởng. Dòng "last" chỉ để đối chiếu, không đại diện cho cuối quá trình train.
 
 #### CRNN fine-tune (`crnn_ft`) — 20 epoch, train lại từ đầu trên CPU, 07–08/11/2026
 

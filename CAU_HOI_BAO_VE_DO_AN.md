@@ -38,7 +38,7 @@
 
 ### Câu 8. Quy trình huấn luyện và chọn checkpoint thế nào? Vì sao `last.ckpt` có thể không phải epoch cuối?
 
-**Trả lời:** Train qua `third_party/parseq/train.py` + Hydra, cùng LMDB và charset; theo dõi `val_accuracy`/`val_loss` mỗi epoch. **Chọn checkpoint chỉ dựa trên val, không nhìn test.** Với Lightning 2.6, `last.ckpt` chỉ được ghi lại ở epoch **lọt top-3 theo `val_accuracy`**, nên "checkpoint đem chấm" có thể là "epoch gần nhất lọt top-3", không nhất thiết là epoch cuối hay epoch tốt nhất. Đây là lý do có chỗ "val tốt nhất" và "val của checkpoint chấm" lệch nhau vài phần trăm.
+**Trả lời:** Train qua `third_party/parseq/train.py` + Hydra, cùng LMDB và charset; theo dõi `val_accuracy`/`val_loss` mỗi epoch. **Chọn checkpoint chỉ dựa trên val, không nhìn test.** Với Lightning 2.6, `last.ckpt` chỉ được ghi lại ở epoch **lọt top-3 theo `val_accuracy`**, nên "checkpoint đem chấm" có thể là "epoch gần nhất lọt top-3", không nhất thiết là epoch cuối hay epoch tốt nhất. Đây là lý do có chỗ "val tốt nhất" và "val của checkpoint chấm" lệch nhau vài phần trăm. Ví dụ: `last.ckpt` của C là epoch 23 chứ không phải epoch 29. Với PARSeq (không có BatchNorm), trọng số trung bình SWA chỉ được chép vào model lúc kết thúc train và không được ghi ra file, nên mọi model PARSeq trong báo cáo đều được chấm trên trọng số thường.
 
 ### Câu 9. So sánh "fine-tune" với "train từ đầu" có thực sự công bằng không?
 
@@ -83,13 +83,16 @@ Vì vậy con số VN là **cận dưới**, và không nên so chênh lệch nh
 - A/E1 (CRNN từ đầu, US-only, zero-shot): **28,60%** (19,40%) / 24,27%
 - B/E2 (CRNN mix US+VN): **25,00%** (17,80%) / 18,37%
 - Mốc `parseq_ft` gốc (chưa thấy VN): **40,80%** (26,60%) / 34,85%
-- C best (epoch 9): **39,20%** (26,40%) / 34,83%; C last (epoch 29): **39,00%** (27,20%) / 35,64%
+- C best (epoch 9): **39,20%** (26,40%) / 34,83%; C last (epoch 23): **39,00%** (27,20%) / 35,64%
+- C2a (như C, nhãn VN viết HOA): **40,60%** (26,80%) / 35,39%; C2b best (thêm 788 mẫu US, 60 epoch): **41,40%** (27,60%) / 35,22%
 
 **Nhận định:** với 1.000 mẫu VN (788 hiệu dụng), cả **trộn (B)** lẫn **fine-tune 2 giai đoạn (C)** đều **chưa vượt mốc zero-shot cùng kiến trúc**, và cả hai đều **tụt US**. Kỳ vọng "học VN sẽ tăng mạnh accuracy VN" **chưa được xác nhận** ở quy mô/cấu hình hiện tại. Chênh C so với mốc nằm trong biên CI 95% (khoảng ±4,3 điểm với n=500), nên chưa kết luận được. Riêng E2 so với E1, bỏ hoa/thường, E2 đúng thêm 9 mẫu nhưng sai thêm 27 (kiểm định dấu p ≈ 0,004), nhưng hai run khác số epoch (30 so với 50).
 
 ### Câu 16. Vì sao C (fine-tune VN) không cải thiện rõ so với baseline `parseq_ft`?
 
 **Trả lời:** Trên cùng 500 mẫu, C best 39,20% so với baseline 40,80% (**−1,60 điểm bỏ hoa/thường**; strict 26,40% so với 26,60%), char gần như ngang (34,83% vs 34,85%), nhưng US giảm 4,25 điểm. Có mấy dữ kiện liên quan: val VN **chỉ 394 mẫu dùng được** và gần như phẳng (36,04% → 37,56% → 36,55%), nên chọn checkpoint theo val kém tin cậy; `lr` 1,4e-4 là **giả định chưa dò**; số bước ít (chỉ 390 bước cập nhật: khoảng 13 bước mỗi epoch × 30 epoch). Ngoài ra nhãn VN giữ hoa/thường trong khi model đã học viết HOA từ nhãn USPTO, nên C phải học ngược quy ước cũ; sau fine-tune C vẫn không sinh ra chữ thường nào trên 500 mẫu test. Vì vậy **chưa thể kết luận fine-tune VN vô ích** — cần thêm dữ liệu/nhãn sạch và dò siêu tham số. Điều có thể nói chắc: ở cấu hình hiện tại, C **không tạo bước nhảy** và **quên miền US**.
+
+**Bổ sung 11/12/2026 (C2):** chạy lại C với nhãn VN viết HOA (giữ dấu). US giữ nguyên: C2a 88,72%, C2b 88,90% (thêm 788 mẫu US, 60 epoch), so với 84,44% của C. Vì C2 chỉ khác C ở cách viết nhãn, mức tụt US của C nhiều khả năng do mâu thuẫn quy ước nhãn. VN thì chỉ về ngang mốc: C2b 41,40% so với 40,80%, đúng thêm 7, sai thêm 4 (p ≈ 0,55). Val đứng ở 51–53% suốt 60 epoch và nhãn có dấu vẫn đúng 0/67, nên thêm bước không giúp; điểm nghẽn là dấu và nhãn dài.
 
 ### Câu 17. Vì sao E2 (trộn VN) lại kém hơn E1?
 
