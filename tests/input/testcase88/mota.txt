@@ -1,0 +1,24 @@
+testcase88 — Thứ tự xếp nhóm loại nhãn; biên 25 ký tự; nhãn chỉ có số
+======================================================================
+
+MỤC ĐÍCH
+    Mỗi mẫu thuộc đúng một nhóm loại nhãn, xét theo thứ tự: quá dài -> ngoài bảng ký tự ->
+    có dấu -> có chữ thường -> còn lại. Nhãn vừa có dấu vừa có chữ thường phải vào nhóm
+    "có dấu"; nhãn dài có dấu phải vào "quá dài"; nhãn có chữ Hán và chữ thường vào "ngoài
+    bảng ký tự".
+
+ĐẦU VÀO
+    parseq_ft_vn.csv 7 mẫu: "Phở" đoán "PHO"; nhãn tiếng Việt 36 ký tự có dấu, chữ thường;
+    "茶 tea"; "abc" đoán "ABC"; "123" đúng; nhãn đúng 25 ký tự đoán rỗng; "đ" đoán "Đ".
+
+KỲ VỌNG
+    Nhóm: không chữ thường 2 mẫu ("123" và nhãn 25 ký tự; nhãn chỉ có số không có chữ
+    thường), có chữ thường 1, có dấu 2 ("Phở", "đ"), quá dài 1, ngoài bảng ký tự 1.
+    Bỏ hoa/thường: không chữ thường 50,0% (2), có chữ thường 100,0% (1), có dấu 50,0% (2)
+    ("đ"→"Đ" đúng, "Phở"→"PHO" sai), có dấu chấm bỏ dấu 100,0% (2).
+    Accuracy: bỏ hoa/thường 3/7 (42,86%), strict 1/7 (14,29%), bỏ dấu 4/7 (57,14%).
+    Nguyên nhân: "Phở"→"PHO" vào "sai dấu (có thể kèm hoa/thường)", "đ"→"Đ" vào "chỉ sai
+    hoa/thường".
+
+VÌ SAO QUAN TRỌNG
+    Thứ tự sai sẽ đếm nhãn quá dài vào nhóm có dấu, làm nhóm có dấu trông khó hơn thực tế.

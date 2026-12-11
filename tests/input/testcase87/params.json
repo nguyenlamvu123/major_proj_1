@@ -1,0 +1,40 @@
+{
+  "kind": "err_summary",
+  "desc": "Accuracy chính bỏ hoa/thường; mỗi nhóm loại nhãn một vài mẫu; đổi tên nhóm sai dấu",
+  "reports": {
+    "parseq_ft_vn.csv": [
+      [
+        "MIET FOOD",
+        "MIET FOOD"
+      ],
+      [
+        "SUNNY",
+        "SUNNY DAY"
+      ],
+      [
+        "MAI LINH",
+        "Mai Linh"
+      ],
+      [
+        "TREEBII",
+        "Treebii"
+      ],
+      [
+        "DONG A",
+        "ĐÔNG Á"
+      ],
+      [
+        "PHỞ",
+        "PHỞ"
+      ],
+      [
+        "",
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+      ],
+      [
+        "TEA",
+        "茶 TEA"
+      ]
+    ]
+  }
+}

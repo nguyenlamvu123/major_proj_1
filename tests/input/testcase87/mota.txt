@@ -1,0 +1,26 @@
+testcase87 — Accuracy chính bỏ hoa/thường; mỗi nhóm loại nhãn vài mẫu; đổi tên nhóm sai dấu
+==========================================================================================
+
+MỤC ĐÍCH
+    Từ 11/12/2026 thước đo chính của đồ án là accuracy bỏ hoa/thường, vì nhãn USPTO luôn
+    viết HOA kể cả khi ảnh có chữ thường. err_summary phải có bảng Accuracy đặt số bỏ
+    hoa/thường lên đầu, kèm strict và bỏ dấu + hoa/thường, và bảng accuracy theo loại nhãn
+    thật (không chữ thường / có chữ thường / có dấu / quá dài / ngoài bảng ký tự).
+    Nhóm nguyên nhân "chỉ sai dấu" đổi tên thành "sai dấu (có thể kèm hoa/thường)" vì nhóm
+    này so khớp sau khi bỏ cả dấu lẫn hoa/thường.
+
+ĐẦU VÀO
+    parseq_ft_vn.csv 8 mẫu, chỉ có cột pred, gt:
+    2 nhãn không chữ thường (1 đúng, 1 thiếu chữ), 2 nhãn có chữ thường đoán ra chữ HOA,
+    2 nhãn có dấu (1 đoán mất dấu, 1 đúng y hệt), 1 nhãn 26 ký tự, 1 nhãn có chữ Hán.
+
+KỲ VỌNG
+    Accuracy: bỏ hoa/thường 4/8 (50,00%), strict 2/8 (25,00%), bỏ dấu + hoa/thường 5/8 (62,50%).
+    Loại nhãn (ô = bỏ hoa/thường): không chữ thường 50,0% (2), có chữ thường 100,0% (2),
+    có dấu 50,0% (2), có dấu chấm bỏ dấu 100,0% (2), quá dài 0,0% (1), ngoài bảng 0,0% (1).
+    Tiêu đề bảng nguyên nhân ghi "sai dấu (có thể kèm hoa/thường)".
+    Không có cột drawing_kind -> không có mục "Accuracy theo loại hình", JSON drawing_kind = {}.
+
+VÌ SAO QUAN TRỌNG
+    Bảng loại nhãn cho thấy trần đọc đúng của model trên VN (nhóm có dấu, quá dài, ngoài bảng
+    ký tự gần như không đọc được) thay cho một con số accuracy chung.

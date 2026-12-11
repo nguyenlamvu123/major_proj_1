@@ -1,0 +1,21 @@
+testcase89 — Accuracy theo loại hình USPTO (drawing_kind)
+========================================================
+
+MỤC ĐÍCH
+    Test US gồm 80% chữ đánh máy (model đọc gần như tuyệt đối) và phần còn lại là logo, chữ
+    cách điệu. err_summary phải tách accuracy theo cột drawing_kind của CSV chấm, để thấy US
+    chỉ dễ vì chữ đánh máy.
+
+ĐẦU VÀO
+    parseq_ft_us.csv 6 mẫu: 3 standard_character đúng, 2 design_with_words (1 sai),
+    1 stylized_words đúng. trba_ft_us.csv 2 mẫu: 1 standard_character đúng, 1
+    design_with_words sai. parseq_ft_vn.csv 2 mẫu có cột drawing_kind nhưng để trống.
+
+KỲ VỌNG
+    Cột xếp theo tổng số mẫu giảm dần: standard_character (4), design_with_words (3),
+    stylized_words (1). parseq_ft US: 100,0% (3) | 50,0% (2) | 100,0% (1).
+    trba_ft US: 100,0% (1) | 0,0% (1) | –.
+    parseq_ft VN không có giá trị drawing_kind -> không có dòng trong bảng, JSON = {}.
+
+VÌ SAO QUAN TRỌNG
+    Đây là bằng chứng cho nhận định "khác miền US→VN chủ yếu là chữ đánh máy → logo".

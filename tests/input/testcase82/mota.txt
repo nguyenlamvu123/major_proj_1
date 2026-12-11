@@ -14,3 +14,7 @@ KỲ VỌNG
 
 VÌ SAO QUAN TRỌNG
     Thứ tự xét quyết định con số trong báo cáo; đổi thứ tự là đổi kết luận.
+
+CẬP NHẬT 11/12/2026
+    result.json thêm các khoá accuracy, label_groups, drawing_kind (testcase87–91 kiểm chi
+    tiết); các khoá cũ giữ nguyên giá trị.
