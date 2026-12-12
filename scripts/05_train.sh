@@ -5,6 +5,7 @@
 #
 #   bash scripts/05_train.sh crnn --limit-train-batches 2 --max-epochs 1 --accelerator cpu
 #   bash scripts/05_train.sh parseq --max-epochs 20
+#   bash scripts/05_train.sh parseq_ft_logo5k --resume /path/to/last.ckpt   # chạy tiếp (resume)
 #
 # Mô hình: crnn | trba | parseq | svtr (= svtrctc)  (train từ đầu)
 #          crnn_ft | trba_ft | parseq_ft  (fine-tune từ trọng số pretrained của parseq, DESIGN 16.6)
@@ -53,6 +54,7 @@ while [ $# -gt 0 ]; do
     --batch-size)           overrides+=("model.batch_size=$2");             shift 2 ;;
     --lr)                   overrides+=("model.lr=$2");                     shift 2 ;;
     --num-workers)          overrides+=("data.num_workers=$2");             shift 2 ;;
+    --ckpt-path|--resume)   overrides+=("ckpt_path=$2");                   shift 2 ;;
     -*)                     echo "flag lạ: $1" >&2; exit 1 ;;
     *)                      overrides+=("$1");                              shift ;;
   esac
