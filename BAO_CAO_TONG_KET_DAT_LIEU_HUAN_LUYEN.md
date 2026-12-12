@@ -1196,9 +1196,9 @@ và bộ đếm epoch, rồi chạy nốt các epoch còn lại của **chính r
 **xong** như crnn_ft. Các bước làm
 trên Colab ở [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md) mục "Việc tiếp theo → 3a".
 
-## 4. Kết quả hướng 3/4/5 (cập nhật 11/12/2026, nhánh làm việc riêng)
+## 4. Kết quả hướng 3/4/5 (cập nhật 12/12/2026, nhánh làm việc riêng)
 
-> Cập nhật này gộp với các thay đổi từ `origin/17-bao-cao-gop-y` (bao gồm 21-thuoc-do-nocase, 22/23 C2). H3 có kết quả eval best; H4/H5 đã chuẩn bị dữ liệu/config và đang/được thiết lập chạy lại sau sự cố đầy ổ đĩa (`/media/zaibachkhoa/education` 100%).
+> Cập nhật này gộp với các thay đổi từ `origin/17-bao-cao-gop-y` (bao gồm 21-thuoc-do-nocase, 22/23 C2). H3/H4/H5 đều đã chạy; H4 bị OOM nên chỉ có checkpoint epoch 0 (xem caveat).
 
 ### Hướng 3 — VN-only, HOA hóa nhãn (giữ dấu), batch 16, 30 epoch
 - Nhánh: `exp/huong3-vn-upper` (config `configs/hydra/tm_parseq_ft_vn_upper.yaml`).
@@ -1212,15 +1212,34 @@ trên Colab ở [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md) mục "Việc ti�
 
 ### Hướng 4 — Bổ sung ~5k logo US mới (USPTO) rồi fine-tune
 - Nhánh: `exp/huong4-logo-us-5k` (config `configs/hydra/tm_parseq_ft_logo5k.yaml`).
-- Crawl meta: 5000 dòng (`data/raw/meta/us_logo_5k.csv`, 2024-01-01..2026-12-10, codes 3/5, seed 1111). Ảnh tải được 3290 file (`data/raw/images_us_logo5k/`).
-- Kế hoạch: lọc trùng serial/nhãn với US hiện có, merge vào train US, val giữ US val hiện có (`data/lmdb_logo5k`), fine-tune từ `parseq_ft` gốc 15 epoch / timeout 10h CPU, chọn theo val US.
-- Trạng thái: build LMDB bị gián đoạn do đầy ổ đĩa; cần build lại và chạy train/eval.
+- Dữ liệu bổ sung: crawl USPTO 2024-01-01..2026-12-10, `--drawing-codes 3,5 --limit 5000 --shuffle --seed 1111`; tải 3290 ảnh về `data/raw/images_us_logo5k/`; lọc trùng serial/nhãn với US hiện có còn 2.751 mẫu mới.
+- LMDB: `data/lmdb_logo5k` (train merged: 51.230 US cũ + 2.751 logo mới = 53.981; val copy từ US val hiện có).
+- Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). Kế hoạch 15 epoch / timeout 10h CPU, chọn theo val US.
+- **Trạng thái thực tế:** train bị dừng sớm do OOM (`DataLoader worker killed by signal: Killed`) sau epoch 0 (run `2026-12-11_23-04-47`, chỉ có `epoch=0` và `last.ckpt`). Kết quả dưới đây chỉ phản ánh checkpoint epoch 0/last từ run bị dừng sớm, **không phải kết quả fine-tune 15 epoch hoàn chỉnh**.
+
+| checkpoint | test | n | CER | WER | seq_acc | seq_acc_nocase | 1-NED |
+|---|---|---:|---:|---:|---:|---:|---:|
+| best (`epoch=0-step=844-val_accuracy=89.2832-val_NED=96.3833.ckpt`) | test_us | 2847 | 5.67% | 11.45% | 88.55% | 88.55% | 95.75% |
+| last (`last.ckpt`) | test_us | 2847 | 5.67% | 11.45% | 88.55% | 88.55% | 95.75% |
+
+> Cần chạy lại H4 với cấu hình nhẹ hơn (`num_workers=0/1`) hoặc máy đủ RAM để có kết luận.
 
 ### Hướng 5 — IP Vietnam (crawl WIPO Publish), lọc tự động, HOA giữ dấu
 - Nhánh: `exp/huong5-vn-ip-1k` (config `configs/hydra/tm_parseq_ft_vn_ip5.yaml`).
-- Crawl: 3000 nhãn vào `/tmp/huong5_vn` (không ghi đè `data/processed/split_test_vn.csv`), lọc `len<=25` + charset + dedupe + ảnh tồn tại => 2330 mẫu sạch; chia 8/1/1 = 1864/233/233; LMDB `data/lmdb_vn_ip5/`.
-- Base: `parseq_ft` gốc. Kế hoạch: fine-tune 30 epoch, batch 16, CPU, chọn theo val VN-IP5.
-- Trạng thái: train bị crash do đầy ổ đĩa (không có checkpoint); cần chạy lại. Test là split từ crawl IP Vietnam (233 mẫu), không phải `test_vn_1b` 500 mẫu gốc; cần duyệt tay/`label_noise_rate` trước khi dùng làm benchmark chính thức.
+- Dữ liệu: crawl IP Vietnam (`crawl_ip_vietnam.py`, DATA_ROOT tạm `/tmp/huong5_vn` để không ghi đè `data/processed/split_test_vn.csv`), crawl 3000; lọc tự động còn 2330 mẫu sạch (charset hiện có + `len<=25`, giữ dấu/HOA).
+- Split 8/1/1: train/val/test = 1864/233/233 (`data/lmdb_vn_ip5`, seed 42). Test đánh giá là `test_vn_ip5` (233 mẫu, split riêng của hướng 5) — **không so trực tiếp với VN500 1b hay bảng zero-shot 2.000 mẫu**.
+- Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). 30 epoch, batch 16, chọn theo val_accuracy (VN).
+- Kết quả train: best val_accuracy 62.23% (epoch 11, NED 83.29%); chạy đủ 30 epoch.
+
+| checkpoint | test | n | CER | WER | seq_acc | seq_acc_nocase | 1-NED |
+|---|---|---:|---:|---:|---:|---:|---:|
+| best (`epoch=11-step=1404-val_accuracy=62.2318-val_NED=83.2908.ckpt`) | test_us | 2847 | 5.98% | 11.24% | 88.76% | 88.76% | 95.58% |
+| best (`epoch=11-step=1404-val_accuracy=62.2318-val_NED=83.2908.ckpt`) | test_vn_ip5 | 233 | 26.10% | 43.78% | 56.22% | 56.22% | 82.59% |
+| last (`last.ckpt`) | test_us | 2847 | 5.99% | 11.20% | 88.80% | 88.80% | 95.59% |
+| last (`last.ckpt`) | test_vn_ip5 | 233 | 25.97% | 43.78% | 56.22% | 56.22% | 82.45% |
+
+- Đọc số: trên `test_vn_ip5` (cùng miền/nguồn IP Vietnam, split riêng) model đạt 56.22% exact / 82.45-82.59% 1-NED. Trên `test_us` giữ ~88.76-88.80% exact, gần mốc parseq_ft gốc (88.69%).
+- Hạn chế: đánh giá trên split mới cùng nguồn crawl IP Vietnam (233 mẫu test), không phải bằng chứng cải thiện trên bộ VN500 1b đã dùng ở C2/C2a/C2b/H3; cần chấm thêm trên VN500 1b (cùng protocol) nếu muốn so sánh trực tiếp.
 
 ## 3. Lệnh tổng kết nhanh
 

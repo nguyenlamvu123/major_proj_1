@@ -1,0 +1,82 @@
+[
+  {
+    "n": 2847.0,
+    "accuracy": 0.885493501931858,
+    "ned": 0.042471479355187074,
+    "one_minus_ned": 0.957528520644813,
+    "cer": 0.05670643765569686,
+    "char_accuracy": 0.9432935623443032,
+    "mean_label_len": 10.715841236389181,
+    "mean_pred_len": 10.580611169652265,
+    "accuracy_nocase": 0.885493501931858,
+    "one_minus_ned_nocase": 0.957528520644813,
+    "accuracy_base": 0.8876009834913945,
+    "one_minus_ned_base": 0.9577622583390354,
+    "coverage": 1.0,
+    "n_too_long": 0,
+    "n_unsupported_char": 0,
+    "in_scope": {
+      "n": 2847.0,
+      "accuracy": 0.885493501931858,
+      "ned": 0.042471479355187074,
+      "one_minus_ned": 0.957528520644813,
+      "cer": 0.05670643765569686,
+      "char_accuracy": 0.9432935623443032,
+      "mean_label_len": 10.715841236389181,
+      "mean_pred_len": 10.580611169652265,
+      "accuracy_nocase": 0.885493501931858,
+      "one_minus_ned_nocase": 0.957528520644813,
+      "accuracy_base": 0.8876009834913945,
+      "one_minus_ned_base": 0.9577622583390354
+    },
+    "ckpt": "data/runs/parseq_ft_logo5k/2026-12-11_23-04-47/checkpoints/epoch=0-step=844-val_accuracy=89.2832-val_NED=96.3833.ckpt",
+    "subset": "test_us",
+    "report": "reports/huong4/eval_best_test_us.csv",
+    "model_class": "strhub.models.parseq.system.PARSeq",
+    "img_size": [
+      32,
+      128
+    ],
+    "max_label_length": 25
+  },
+  {
+    "n": 2847.0,
+    "accuracy": 0.885493501931858,
+    "ned": 0.042471479355187074,
+    "one_minus_ned": 0.957528520644813,
+    "cer": 0.05670643765569686,
+    "char_accuracy": 0.9432935623443032,
+    "mean_label_len": 10.715841236389181,
+    "mean_pred_len": 10.580611169652265,
+    "accuracy_nocase": 0.885493501931858,
+    "one_minus_ned_nocase": 0.957528520644813,
+    "accuracy_base": 0.8876009834913945,
+    "one_minus_ned_base": 0.9577622583390354,
+    "coverage": 1.0,
+    "n_too_long": 0,
+    "n_unsupported_char": 0,
+    "in_scope": {
+      "n": 2847.0,
+      "accuracy": 0.885493501931858,
+      "ned": 0.042471479355187074,
+      "one_minus_ned": 0.957528520644813,
+      "cer": 0.05670643765569686,
+      "char_accuracy": 0.9432935623443032,
+      "mean_label_len": 10.715841236389181,
+      "mean_pred_len": 10.580611169652265,
+      "accuracy_nocase": 0.885493501931858,
+      "one_minus_ned_nocase": 0.957528520644813,
+      "accuracy_base": 0.8876009834913945,
+      "one_minus_ned_base": 0.9577622583390354
+    },
+    "ckpt": "data/runs/parseq_ft_logo5k/2026-12-11_23-04-47/checkpoints/last.ckpt",
+    "subset": "test_us",
+    "report": "reports/huong4/eval_last_test_us.csv",
+    "model_class": "strhub.models.parseq.system.PARSeq",
+    "img_size": [
+      32,
+      128
+    ],
+    "max_label_length": 25
+  }
+]

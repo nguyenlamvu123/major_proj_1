@@ -91,11 +91,11 @@ Hình lưu tại `reports/figures/e1_e2_c/` (sinh từ TensorBoard, không ghi �
 - **E2 (CRNN mix US+VN, 30 epoch):** val trộn (chủ yếu US) đạt 74,14% sau SWA; thấp hơn E1 trên cùng kiểu val. Chưa đủ căn cứ kết luận nguyên nhân đơn lẻ.
 - **C (PARSeq fine-tune VN, 30 epoch):** val chỉ VN 394 mẫu; accuracy gần phẳng 36,04%→37,56%→36,55% dù val_loss giảm 4,52→3,19. Cần đọc thận trọng (loss và exact-match khác nhau; val nhỏ).
 
-## 4. Kết quả hướng 3/4/5 (11/12/2026, bổ sung)
+## 4. Kết quả hướng 3/4/5 (12/12/2026, bổ sung)
 
 - **H3 (VN-only, HOA giữ dấu, batch 16, 30ep, base parseq_ft gốc)** — nhánh `exp/huong3-vn-upper`: train xong (best val 52.28% ep28). Eval best/last: US 88,65% (nocase 88,65%, n=2847); VN1b_upper 40,40% (nocase 40,40%, n=500, in-scope 51,93%). So cùng protocol VN500 nocase: mốc 40,80%, C2b best 41,40%, H3 40,40% → chưa vượt mốc/C2b.
-- **H4 (thêm 5k logo US mới USPTO, 2024-01-01..2026-12-10, codes 3/5, seed 1111)** — nhánh `exp/huong4-logo-us-5k`: meta 5000 dòng, tải 3290 ảnh; build LMDB merge + train 15ep (timeout 10h) bị gián đoạn do đầy ổ đĩa, cần chạy lại.
-- **H5 (IP Vietnam crawl, lọc tự động, HOA giữ dấu, 30ep)** — nhánh `exp/huong5-vn-ip-1k`: crawl 3000, lọc còn 2330 (1864/233/233), LMDB `lmdb_vn_ip5` sẵn sàng; train bị crash do đầy ổ đĩa, cần chạy lại. Test là split IP Vietnam (233 mẫu), không phải VN 500 gốc.
+- **H4 (thêm 5k logo US mới USPTO, 2024-01-01..2026-12-10, codes 3/5, seed 1111)** — nhánh `exp/huong4-logo-us-5k`: meta 5000 dòng, tải 3290 ảnh; lọc trùng còn 2.751 mẫu mới, merge LMDB train 53.981 (51.230+2.751), val copy US. **Train OOM** (`DataLoader worker killed`) sau epoch 0 (run 2026-12-11_23-04-47, chỉ epoch=0/last), chưa hoàn thành 15 epoch. Eval epoch-0/last trên test_us: 88.55% acc/nocase, 1-NED 95.75% (n=2847) — **không phải kết quả fine-tune 15 epoch**; cần chạy lại với `num_workers` nhỏ hơn/máy đủ RAM.
+- **H5 (IP Vietnam crawl, lọc tự động, HOA giữ dấu, 30ep)** — nhánh `exp/huong5-vn-ip-1k`: crawl 3000, lọc còn 2330 (charset+len<=25), split 8/1/1 = 1864/233/233 (`lmdb_vn_ip5`). Train xong 30ep (best val 62.23% ep11). Eval best/last: test_us 88.76-88.80% acc/nocase (n=2847); test_vn_ip5 56.22% acc/nocase, 1-NED 82.45-82.59% (n=233). Test là split IP Vietnam (233 mẫu) — **không so trực tiếp với VN500 1b/zero-shot 2000**; US gần giữ mốc.
 
 ## 5. Việc còn mở
 
