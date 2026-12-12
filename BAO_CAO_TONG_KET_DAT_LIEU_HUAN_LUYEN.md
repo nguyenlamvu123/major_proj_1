@@ -1114,11 +1114,11 @@ Cột cuối ghi code và hướng dẫn đã chuẩn bị trên nhánh riêng; 
 - Dữ liệu bổ sung: crawl USPTO 2024-01-01..2026-12-10, `--drawing-codes 3,5 --limit 5000 --shuffle --seed 1111`; tải 3290 ảnh về `data/raw/images_us_logo5k/`; lọc trùng serial/nhãn với US hiện có còn 2.751 mẫu mới.
 - LMDB: `data/lmdb_logo5k` (train merged: 51.230 US cũ + 2.751 logo mới = 53.981; val copy từ US val hiện có).
 - Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). Kế hoạch 15 epoch / timeout 10h CPU, chọn theo val US.
-- **Trạng thái thực tế:** train bị dừng sớm do OOM (`DataLoader worker killed by signal: Killed`) sau epoch 0 (run `2026-12-11_23-04-47`, chỉ có `epoch=0` và `last.ckpt`). Kết quả dưới đây chỉ phản ánh checkpoint epoch 0/last từ run bị dừng sớm, **không phải kết quả fine-tune 15 epoch hoàn chỉnh**.
+- **Trạng thái thực tế:** lần chạy đầu OOM ngay sau epoch 0. Lần chạy lại (12/12/2026, config hiện tại) train được đến epoch 4 (best val_accuracy 90.27%, step 4220) rồi bị dừng do worker bị kill (`Terminated`) trước khi hết 15 epoch; có checkpoint epoch 1/3/4 + last (`data/runs/parseq_ft_logo5k/2026-12-12_11-19-21/`). Kết quả dưới đây là **kết quả tạm** từ run chưa hoàn chỉnh (4/15 epoch).
 
 | checkpoint | test | n | CER | WER | seq_acc | seq_acc_nocase | 1-NED |
 |---|---|---:|---:|---:|---:|---:|---:|
-| best (`epoch=0-step=844-val_accuracy=89.2832-val_NED=96.3833.ckpt`) | test_us | 2847 | 5.67% | 11.45% | 88.55% | 88.55% | 95.75% |
-| last (`last.ckpt`) | test_us | 2847 | 5.67% | 11.45% | 88.55% | 88.55% | 95.75% |
+| best (`epoch=4-step=4220-val_accuracy=90.2670-val_NED=96.7013.ckpt`) | test_us | 2847 | 5.06% | 10.12% | 89.88% | 89.88% | 96.20% |
+| last (`last.ckpt`) | test_us | 2847 | 5.06% | 10.12% | 89.88% | 89.88% | 96.20% |
 
-> Cần chạy lại H4 với cấu hình nhẹ hơn (`num_workers=0/1`) hoặc máy đủ RAM để có kết luận. Hướng 3/5 cập nhật trên nhánh tương ứng.
+> So với mốc parseq_ft gốc trên test_us (88.69% acc, 96.43% 1-NED), checkpoint tạm epoch 4 đạt 89.88% / 96.20% 1-NED (+1.19đ acc). Đây mới là kết quả tạm của run chưa đủ 15 epoch; cần chạy nốt/ chạy lại ổn định để chốt.
