@@ -1106,3 +1106,19 @@ Cột cuối ghi code và hướng dẫn đã chuẩn bị trên nhánh riêng; 
 | Duyệt tay nhãn VN (góp ý #4) và hỏi lại góp ý #7 | nhóm đồ án | trước checkpoint 2 |
 
 **Tài liệu tham khảo:** `README.md`, `DESIGN.md` (mục 01–16), `ACCEPTANCE.md` (mục 01–16), `REVIEW.md`, `docs/colab/*.ipynb`, [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md), `reports/final_summary.md`, `reports/figures/train_curves.md`.
+## 4. Kết quả hướng 3/4/5 (bổ sung)
+
+### Hướng 4 — Bổ sung ~5k logo US mới (USPTO) rồi fine-tune
+
+- Nhánh: `exp/huong4-logo-us-5k` (config `configs/hydra/tm_parseq_ft_logo5k.yaml`).
+- Dữ liệu bổ sung: crawl USPTO 2024-01-01..2026-12-10, `--drawing-codes 3,5 --limit 5000 --shuffle --seed 1111`; tải 3290 ảnh về `data/raw/images_us_logo5k/`; lọc trùng serial/nhãn với US hiện có còn 2.751 mẫu mới.
+- LMDB: `data/lmdb_logo5k` (train merged: 51.230 US cũ + 2.751 logo mới = 53.981; val copy từ US val hiện có).
+- Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). Kế hoạch 15 epoch / timeout 10h CPU, chọn theo val US.
+- **Trạng thái thực tế:** train bị dừng sớm do OOM (`DataLoader worker killed by signal: Killed`) sau epoch 0 (run `2026-12-11_23-04-47`, chỉ có `epoch=0` và `last.ckpt`). Kết quả dưới đây chỉ phản ánh checkpoint epoch 0/last từ run bị dừng sớm, **không phải kết quả fine-tune 15 epoch hoàn chỉnh**.
+
+| checkpoint | test | n | CER | WER | seq_acc | seq_acc_nocase | 1-NED |
+|---|---|---:|---:|---:|---:|---:|---:|
+| best (`epoch=0-step=844-val_accuracy=89.2832-val_NED=96.3833.ckpt`) | test_us | 2847 | 5.67% | 11.45% | 88.55% | 88.55% | 95.75% |
+| last (`last.ckpt`) | test_us | 2847 | 5.67% | 11.45% | 88.55% | 88.55% | 95.75% |
+
+> Cần chạy lại H4 với cấu hình nhẹ hơn (`num_workers=0/1`) hoặc máy đủ RAM để có kết luận. Hướng 3/5 cập nhật trên nhánh tương ứng.
