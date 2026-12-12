@@ -83,3 +83,25 @@ Hình lưu tại `reports/figures/e1_e2_c/` (sinh từ TensorBoard, không ghi �
 - Thiết kế/acceptance: `DESIGN.md`, `ACCEPTANCE.md`, `REVIEW.md`
 - Số liệu/kết quả: `reports/parseq_ft_us.summary.json`, `reports/parseq_ft_vn500.summary.json`, `reports/nhanh_c/parseq_ft_vn_c/*`, `reports/figures/e1_e2_c/`, `reports/train_sample/`
 - Lệnh chạy: `scripts/05_train.sh`, `scripts/06_eval.sh`, `scripts/07_report.sh`, `scripts/10_train_scratch_50ep.sh`
+
+## 4. Kết quả hướng 3/4/5 (bổ sung)
+
+### Hướng 5 — Bổ sung nhãn VN từ IP Vietnam rồi fine-tune riêng
+
+- Nhánh: `exp/huong5-vn-ip-1k` (config `configs/hydra/tm_parseq_ft_vn_ip5.yaml`).
+- Dữ liệu: crawl IP Vietnam (`crawl_ip_vietnam.py`, DATA_ROOT tạm `/tmp/huong5_vn` để không ghi đè `data/processed/split_test_vn.csv`), crawl 3000; lọc tự động còn 2330 mẫu sạch (charset hiện có + `len<=25`, giữ dấu/HOA).
+- Split 8/1/1: train/val/test = 1864/233/233 (`data/lmdb_vn_ip5`, seed 42). Test đánh giá là `test_vn_ip5` (233 mẫu, split riêng của hướng 5) — **không so trực tiếp với VN500 1b hay bảng zero-shot 2.000 mẫu**.
+- Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). 30 epoch, batch 16, chọn theo val_accuracy (VN).
+- Kết quả train: best val_accuracy 62.23% (epoch 11, NED 83.29%); chạy đủ 30 epoch.
+
+| checkpoint | test | n | CER | WER | seq_acc | seq_acc_nocase | 1-NED |
+|---|---|---:|---:|---:|---:|---:|---:|
+| best (`epoch=11-step=1404-val_accuracy=62.2318-val_NED=83.2908.ckpt`) | test_us | 2847 | 5.98% | 11.24% | 88.76% | 88.76% | 95.58% |
+| best (`epoch=11-step=1404-val_accuracy=62.2318-val_NED=83.2908.ckpt`) | test_vn_ip5 | 233 | 26.10% | 43.78% | 56.22% | 56.22% | 82.59% |
+| last (`last.ckpt`) | test_us | 2847 | 5.99% | 11.20% | 88.80% | 88.80% | 95.59% |
+| last (`last.ckpt`) | test_vn_ip5 | 233 | 25.97% | 43.78% | 56.22% | 56.22% | 82.45% |
+
+- Đọc số: trên `test_vn_ip5` (cùng miền/nguồn IP Vietnam, split riêng) model đạt 56.22% exact / 82.59% 1-NED (best). Trên `test_us` giữ ~88.76-88.80% exact, gần mốc parseq_ft gốc (88.69%).
+- Hạn chế: đây là đánh giá trên split mới cùng nguồn crawl IP Vietnam (233 mẫu test), không phải bằng chứng cải thiện trên bộ VN500 1b đã dùng ở C2/C2a/C2b/H3; cần chấm thêm trên VN500 1b (cùng protocol) nếu muốn so sánh trực tiếp.
+
+> Hướng 3/4 cập nhật trên nhánh tương ứng.
