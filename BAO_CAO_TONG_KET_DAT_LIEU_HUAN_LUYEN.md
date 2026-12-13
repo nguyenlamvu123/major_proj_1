@@ -1241,6 +1241,15 @@ trên Colab ở [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md) mục "Việc ti�
 - Đọc số: trên `test_vn_ip5` (cùng miền/nguồn IP Vietnam, split riêng) model đạt 56.22% exact / 82.45-82.59% 1-NED. Trên `test_us` giữ ~88.76-88.80% exact, gần mốc parseq_ft gốc (88.69%).
 - Hạn chế: đánh giá trên split mới cùng nguồn crawl IP Vietnam (233 mẫu test), không phải bằng chứng cải thiện trên bộ VN500 1b đã dùng ở C2/C2a/C2b/H3; cần chấm thêm trên VN500 1b (cùng protocol) nếu muốn so sánh trực tiếp.
 
+### Đường cong val loss (H3/H4/H5)
+
+![Val loss theo epoch — H3/H4/H5](reports/figures/huong345/val_loss_so_sanh.png)
+
+- Nguồn: log TensorBoard của các run `parseq_ft_vn_upper/2026-12-11_00-05-04`, `parseq_ft_logo5k/2026-12-12_11-19-21` (nối file events của lần chạy đầu và lần resume), `parseq_ft_vn_ip5/2026-12-11_20-45-37`; số liệu máy đọc ở `reports/figures/huong345/val_loss_so_sanh.json`. Không so độ lớn val_loss giữa ba mô hình vì khác tập val/nhãn.
+- H3: val_loss giảm 2,2494 → đáy 1,9828 (epoch 27) rồi đi ngang (epoch cuối 2,0073, +1%).
+- H4: val_loss đáy 0,4877 (epoch 1) rồi tăng 7% tới 0,5219 (epoch 15) trong khi loss train tiếp tục giảm (0,2141 → 0,1625) — có dấu hiệu overfit theo val_loss, nhưng val_accuracy vẫn tốt nhất ở epoch 13 (90,65%).
+- H5: val_loss giảm 2,4670 → đáy 2,1933 (epoch 28), epoch cuối 2,2942 (+5%) — gần bão hoà, chưa rõ overfit.
+
 ## 3. Lệnh tổng kết nhanh
 
 ```bash

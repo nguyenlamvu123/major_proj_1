@@ -97,6 +97,8 @@ Hình lưu tại `reports/figures/e1_e2_c/` (sinh từ TensorBoard, không ghi �
 - **H4 (thêm 5k logo US mới USPTO, 2024-01-01..2026-12-10, codes 3/5, seed 1111)** — nhánh `exp/huong4-logo-us-5k`: meta 5000 dòng, tải 3290 ảnh; lọc trùng còn 2.751 mẫu mới, merge LMDB train 53.981 (51.230+2.751), val copy US. Train đủ 15 epoch (resume từ `last.ckpt` qua timeout; flag `--resume` đã thêm vào `scripts/05_train.sh`); best val 90.65% ep12. Eval cuối test_us (n=2847): best 90.17% / last 90.24% acc-nocase, 1-NED 96.38/96.43%, CER 4.86/4.82% — cao hơn mốc parseq_ft gốc (88.69% / 96.43%).
 - **H5 (IP Vietnam crawl, lọc tự động, HOA giữ dấu, 30ep)** — nhánh `exp/huong5-vn-ip-1k`: crawl 3000, lọc còn 2330 (charset+len<=25), split 8/1/1 = 1864/233/233 (`lmdb_vn_ip5`). Train xong 30ep (best val 62.23% ep11). Eval best/last: test_us 88.76-88.80% acc/nocase (n=2847); test_vn_ip5 56.22% acc/nocase, 1-NED 82.45-82.59% (n=233). Test là split IP Vietnam (233 mẫu) — **không so trực tiếp với VN500 1b/zero-shot 2000**; US gần giữ mốc.
 
+- **Đồ thị val loss H3/H4/H5:** `reports/figures/huong345/val_loss_so_sanh.png` (số liệu: `val_loss_so_sanh.json`). H4 val_loss đáy epoch 1 rồi tăng 7% tới epoch 15 trong khi train loss giảm, dù val_accuracy tốt nhất epoch 13 — có dấu hiệu overfit theo val_loss, cần đọc cùng accuracy.
+
 ## 5. Việc còn mở
 
 - Quyết định có dò `lr` cho C và có chạy lại E2 50 epoch (cùng ngân sách E1) hay không; nếu dò thì chỉ nhìn val VN, không nhìn test. Tăng epoch đã thử ở C2b (60 epoch), VN không tăng.
