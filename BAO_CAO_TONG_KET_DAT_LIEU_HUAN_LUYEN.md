@@ -1113,12 +1113,12 @@ Cột cuối ghi code và hướng dẫn đã chuẩn bị trên nhánh riêng; 
 - Nhánh: `exp/huong4-logo-us-5k` (config `configs/hydra/tm_parseq_ft_logo5k.yaml`).
 - Dữ liệu bổ sung: crawl USPTO 2024-01-01..2026-12-10, `--drawing-codes 3,5 --limit 5000 --shuffle --seed 1111`; tải 3290 ảnh về `data/raw/images_us_logo5k/`; lọc trùng serial/nhãn với US hiện có còn 2.751 mẫu mới.
 - LMDB: `data/lmdb_logo5k` (train merged: 51.230 US cũ + 2.751 logo mới = 53.981; val copy từ US val hiện có).
-- Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). Kế hoạch 15 epoch / timeout 10h CPU, chọn theo val US.
-- **Trạng thái thực tế:** lần chạy đầu OOM ngay sau epoch 0. Lần chạy lại (12/12/2026, config hiện tại) train được đến epoch 4 (best val_accuracy 90.27%, step 4220) rồi bị dừng do worker bị kill (`Terminated`) trước khi hết 15 epoch; có checkpoint epoch 1/3/4 + last (`data/runs/parseq_ft_logo5k/2026-12-12_11-19-21/`). Kết quả dưới đây là **kết quả tạm** từ run chưa hoàn chỉnh (4/15 epoch).
+- Base checkpoint: `data/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt` (parseq_ft gốc). 15 epoch, timeout 10h ban đầu; khi timeout/chạy tiếp dùng `scripts/05_train.sh ... --resume <last.ckpt>` (đã bổ sung flag) để train tiếp từ checkpoint thay vì train lại từ đầu.
+- **Trạng thái cuối:** train hoàn tất 15 epoch (run `2026-12-12_11-19-21/`; epoch 0-4 chạy lần đầu, epoch 5-14 resume từ `last.ckpt` không timeout). Best val_accuracy 90.65% (epoch 12); last epoch 14 val_accuracy 90.62%.
 
 | checkpoint | test | n | CER | WER | seq_acc | seq_acc_nocase | 1-NED |
 |---|---|---:|---:|---:|---:|---:|---:|
-| best (`epoch=4-step=4220-val_accuracy=90.2670-val_NED=96.7013.ckpt`) | test_us | 2847 | 5.06% | 10.12% | 89.88% | 89.88% | 96.20% |
-| last (`last.ckpt`) | test_us | 2847 | 5.06% | 10.12% | 89.88% | 89.88% | 96.20% |
+| best (`epoch=12-step=10972-val_accuracy=90.6535-val_NED=96.8960.ckpt`) | test_us | 2847 | 4.86% | 9.83% | 90.17% | 90.17% | 96.38% |
+| last (`last.ckpt`) | test_us | 2847 | 4.82% | 9.76% | 90.24% | 90.24% | 96.43% |
 
-> So với mốc parseq_ft gốc trên test_us (88.69% acc, 96.43% 1-NED), checkpoint tạm epoch 4 đạt 89.88% / 96.20% 1-NED (+1.19đ acc). Đây mới là kết quả tạm của run chưa đủ 15 epoch; cần chạy nốt/ chạy lại ổn định để chốt.
+> So với mốc `parseq_ft` gốc trên test_us (88.69% acc, 96.43% 1-NED): H4 best/last đạt 90.17-90.24% acc, 96.38-96.43% 1-NED (+1.48 đến +1.55 điểm exact). Đây là kết quả cuối sau 15 epoch (đã resume qua các lần timeout).
