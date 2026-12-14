@@ -25,6 +25,11 @@ Quy ước: **dữ kiện** là số đếm trực tiếp từ file; **nhận đ
 > - Nhận định: viết HOA nhãn VN làm hết hiện tượng quên US, nhưng VN chỉ ngang mốc. Thêm bước không giúp: val đứng ở 51–53% suốt 60 epoch, nhãn có dấu vẫn đúng 0/67. Hướng 2 coi như hết dư địa; muốn tăng phải làm hướng 3 hoặc 4.
 > - `last.ckpt` không phải epoch cuối: "C last" thực ra là epoch 23, không phải 29 (đã sửa ở bảng 1.6 và trong báo cáo). Trọng số trung bình SWA của PARSeq không được ghi ra file nên chưa từng được chấm.
 
+> **Cập nhật 14/12/2026 (nhánh `24-sap-xep-bao-cao`):**
+> - Ba nhánh `exp/huong3-vn-upper`, `exp/huong4-logo-us-5k`, `exp/huong5-vn-ip-1k` (chạy trên máy khác) đặt tên H3/H4/H5. Số này **không** trùng số hướng ở mục 3 tài liệu này: H3 là biến thể của hướng 2 (C2a với batch 16), H4 là hướng 3 (thêm logo), H5 là hướng 4a (thêm dữ liệu VN thật).
+> - Kết quả ở báo cáo đầy đủ, mục 2.7. H3 ngang C2a (VN 500: 40,40%). H4 tăng US rõ (90,17%, p < 0,001; nhóm logo 40,9% → 46,7%) nhưng chưa chấm VN. H5 đạt 56,22% trên test riêng 233 mẫu nhưng chưa có mốc.
+> - Các lượt chấm còn thiếu ghi ở `docs/hand_off_cham_bo_sung_2026-12-14.md`.
+
 ## 1. Dữ kiện
 
 ### 1.1. Chia 2.000 mẫu VN theo khả năng đọc đúng (`parseq_ft`, accuracy 27,60%)
