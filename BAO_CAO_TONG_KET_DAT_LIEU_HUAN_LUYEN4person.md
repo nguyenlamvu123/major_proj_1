@@ -1,6 +1,6 @@
 # Báo cáo tổng kết: dữ liệu & huấn luyện (bản đọc nhanh)
 
-> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026.
+> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026; H3/H4/H5 14/12/2026.
 
 ## 1. Dữ liệu dùng để train/đánh giá
 
@@ -37,6 +37,9 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 | `parseq_ft_vn` C (2 giai đoạn) | 30 epoch, fine-tune trên 1.000 VN | 37,56% (epoch 9, val chỉ VN) | 84,44% (best) / 82,44% (last) | 39,20% (26,40%) (best, n=500 in-domain) | Val VN 394 mẫu dùng được |
 | C2a (như C, nhãn VN viết HOA) | 30 epoch | 52,54% (epoch 9, val VN viết HOA) | 88,72% | 40,60% (26,80%) (n=500 in-domain) | Bỏ mâu thuẫn hoa/thường với nhãn USPTO |
 | C2b (C2a + 788 mẫu US) | 60 epoch | 53,05% (epoch 8, val VN viết HOA) | 88,90% | 41,40% (27,60%) (best, n=500 in-domain) | Trộn US để giữ US |
+| H3 (như C2a, batch 16) | 30 epoch | 52,28% (epoch 28, val VN viết HOA) | 88,65% | 40,40% (26,60%) (n=500 in-domain) | Đổi batch không đổi kết quả |
+| H4 (thêm 2.751 logo US) | 15 epoch, có resume | 90,65% (epoch 12) | **90,17%** | chưa chấm | Tăng US rõ, nhất là nhóm logo |
+| H5 (thêm 1.864 mẫu IP Vietnam) | 30 epoch | 62,23% (epoch 11, val H5 233 mẫu) | 88,76% | chưa chấm (test riêng H5: 56,22%, n=233) | Chưa có mốc trên test riêng |
 
 *Số đo:* thước đo chính từ 11/12/2026 là accuracy exact **bỏ hoa/thường** (đúng toàn bộ chuỗi sau khi đưa về chữ HOA; dấu vẫn phải đúng), vì nhãn USPTO luôn viết HOA kể cả khi ảnh có chữ thường (bản đầy đủ, mục 2.4 "Chọn thước đo chính"). Số strict trong ngoặc. Trên US hai mức trùng nhau. Test US 2.847 mẫu. Test VN 2.000 là zero-shot chưa duyệt tay; test VN 500 (1b) là in-domain.
 
@@ -52,12 +55,14 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 | C2a (epoch 9) | 1.000 VN, nhãn viết HOA | 88,72% / 94,08% | 40,60% (26,80%) / 35,39% | `last.ckpt` trùng best |
 | **C2b best** (epoch 8) | 1.000 VN viết HOA + 788 US | **88,90%** / 93,98% | **41,40%** (27,60%) / 35,22% | 60 epoch |
 | C2b last (epoch 12) | như trên | 88,90% / 94,06% | 41,20% (27,00%) / 35,70% | |
+| H3 (epoch 28) | 1.000 VN viết HOA, batch 16 | 88,65% / 94,08% | 40,40% (26,60%) / 35,52% | `last.ckpt` trùng best |
 
 **Đọc số (dữ kiện):**
 - C (best) so với mốc `parseq_ft` gốc trên cùng 500 VN: bỏ hoa/thường giảm nhẹ 40,80% → 39,20% (−1,60 điểm, trong biên CI 95% khoảng ±4,3 điểm; strict 26,60% → 26,40%), char gần như ngang (34,83% vs 34,85%), US giảm 4,25 điểm.
 - B (E2) so với A (E1) trên cùng 500 VN: bỏ hoa/thường giảm 3,60 điểm (28,60% → 25,00%; strict −1,60 điểm); US giảm 6,43 điểm. E2 chỉ train 30 epoch so với 50 của E1.
 - C dùng val chỉ VN (394 mẫu dùng được) và chọn checkpoint theo `val_accuracy`; `val_loss` giảm nhưng `val_accuracy` gần phẳng — cần đọc thận trọng.
 - C2 (11/12/2026) chỉ khác C ở chỗ nhãn VN viết HOA (giữ dấu). US giữ nguyên: so với mốc, C2a đúng thêm 21, sai thêm 20; C2b đúng thêm 19, sai thêm 13. VN ngang mốc: C2b best đúng thêm 7, sai thêm 4 (p ≈ 0,55). Val C2b đứng ở 51–53% suốt 60 epoch; nhãn có dấu vẫn đúng 0/67 mẫu.
+- H3 (12/12/2026) là C2a với batch 16: VN 40,40%, so với C2a đúng thêm 2, sai thêm 3; US 88,65%. Batch không phải yếu tố quyết định.
 
 **Nhận định:** với thiết lập hiện tại, chưa thấy bằng chứng cho thấy fine-tune trên 1.000 mẫu VN cải thiện accuracy trên tập VN 500 mẫu (ở cả hai mức bỏ hoa/thường và strict); đồng thời có dấu hiệu giảm độ chính xác trên US. Chưa kết luận nguyên nhân đơn lẻ (có thể do quy mô VN, nhãn nhiễu, cách chọn checkpoint/siêu tham số). Riêng mức tụt US: C2 cho thấy nó nhiều khả năng do mâu thuẫn quy ước hoa/thường giữa nhãn VN và nhãn USPTO. Còn VN không tăng dù thêm bước (60 epoch) và trộn US; điểm nghẽn là nhãn có dấu và nhãn dài hơn 25 ký tự (cộng lại 34,8% test, chưa mẫu nào đúng).
 
@@ -83,33 +88,40 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 - Kiểm tra thực nghiệm (04/12/2026, `train_sample` 2.846 mẫu, seed 1111, chấm không augment): cả 6 checkpoint đều cho `train_sample >= val` (chênh +0,18 đến +12,40 điểm). Ví dụ E1: val 82,33% nhưng train-sample 90,06%. Điều này phù hợp với giải thích “đo khác điều kiện”, không cho thấy val dễ hơn train.
 - Cách đọc đúng: xem **xu hướng** loss/accuracy và so **val vs test cùng miền**. Val và test US chênh chỉ ~1–2 điểm → val đại diện ổn cho miền US.
 
-## 4. Đường cong E1/E2/C (bổ sung)
+## 4. Đường cong E1/E2/C/C2 (bổ sung)
 
-Hình lưu tại `reports/figures/e1_e2_c/` (sinh từ TensorBoard, không ghi đè hình cũ).
+Hình lưu tại `reports/figures/e1_e2_c/` và `reports/figures/c2/` (sinh từ TensorBoard, không ghi đè hình cũ). Đồ thị đếm epoch từ 1.
 
 - **E1 (CRNN from-scratch, 50 epoch):** val tăng nhanh rồi gần bão hoà sau ~epoch 32; đỉnh trước SWA 82,26%, sau SWA 82,33%. Run có resume sau mất điện (4 file tfevents, có vùng bước lặp lại quanh epoch 43–49). Chưa thấy dấu hiệu overfit rõ.
 - **E2 (CRNN mix US+VN, 30 epoch):** val trộn (chủ yếu US) đạt 74,14% sau SWA; thấp hơn E1 trên cùng kiểu val. Chưa đủ căn cứ kết luận nguyên nhân đơn lẻ.
 - **C (PARSeq fine-tune VN, 30 epoch):** val chỉ VN 394 mẫu; accuracy gần phẳng 36,04%→37,56%→36,55% dù val_loss giảm 4,52→3,19. Cần đọc thận trọng (loss và exact-match khác nhau; val nhỏ).
+- **C2a / C2b (PARSeq, nhãn VN viết HOA, 30 / 60 epoch):** val VN phẳng 51–53% ngay từ epoch đầu. C2b có val_loss thấp nhất ở epoch 9 trên đồ thị rồi tăng 6% tới epoch 60 trong khi loss train vẫn giảm, nên thêm epoch không giúp.
+- Tiêu đề ảnh E2 ghi "chưa xong hoặc đang train" là sai nhãn do run thiếu file đánh dấu `DONE`; log có đủ 30 epoch.
 
-## 4. Kết quả hướng 3/4/5 (12/12/2026, bổ sung)
+## 5. Kết quả H3/H4/H5 (12/12/2026; kiểm lại 14/12/2026)
 
-- **H3 (VN-only, HOA giữ dấu, batch 16, 30ep, base parseq_ft gốc)** — nhánh `exp/huong3-vn-upper`: train xong (best val 52.28% ep28). Eval best/last: US 88,65% (nocase 88,65%, n=2847); VN1b_upper 40,40% (nocase 40,40%, n=500, in-scope 51,93%). So cùng protocol VN500 nocase: mốc 40,80%, C2b best 41,40%, H3 40,40% → chưa vượt mốc/C2b.
-- **H4 (thêm 5k logo US mới USPTO, 2024-01-01..2026-12-10, codes 3/5, seed 1111)** — nhánh `exp/huong4-logo-us-5k`: meta 5000 dòng, tải 3290 ảnh; lọc trùng còn 2.751 mẫu mới, merge LMDB train 53.981 (51.230+2.751), val copy US. Train đủ 15 epoch (resume từ `last.ckpt` qua timeout; flag `--resume` đã thêm vào `scripts/05_train.sh`); best val 90.65% ep12. Eval cuối test_us (n=2847): best 90.17% / last 90.24% acc-nocase, 1-NED 96.38/96.43%, CER 4.86/4.82% — cao hơn mốc parseq_ft gốc (88.69% / 96.43%).
-- **H5 (IP Vietnam crawl, lọc tự động, HOA giữ dấu, 30ep)** — nhánh `exp/huong5-vn-ip-1k`: crawl 3000, lọc còn 2330 (charset+len<=25), split 8/1/1 = 1864/233/233 (`lmdb_vn_ip5`). Train xong 30ep (best val 62.23% ep11). Eval best/last: test_us 88.76-88.80% acc/nocase (n=2847); test_vn_ip5 56.22% acc/nocase, 1-NED 82.45-82.59% (n=233). Test là split IP Vietnam (233 mẫu) — **không so trực tiếp với VN500 1b/zero-shot 2000**; US gần giữ mốc.
+Tên H3/H4/H5 theo tên nhánh `exp/huong*`, không trùng số hướng trong `docs/hand_off_phan_tich_vn_2026-12-10.md`. Chi tiết ở bản đầy đủ, mục 2.7. Epoch ghi theo tên file checkpoint, đếm từ 0.
 
-- **Đồ thị val loss H3/H4/H5:** `reports/figures/huong345/val_loss_so_sanh.png` (số liệu: `val_loss_so_sanh.json`). H4 val_loss đáy epoch 1 rồi tăng 7% tới epoch 15 trong khi train loss giảm, dù val_accuracy tốt nhất epoch 13 — có dấu hiệu overfit theo val_loss, cần đọc cùng accuracy.
+- **H3 (C2a với batch 16):** VN 500 đạt 40,40% (26,60%), US 88,65%. So từng mẫu với mốc trên VN: đúng thêm 5, sai thêm 7 (p ≈ 0,77). Val VN chỉ chênh 5 mẫu trên 394 suốt 30 epoch.
+- **H4 (thêm 2.751 logo US mới, 15 epoch, có resume):** US 90,17% (best) / 90,24% (last), so với mốc 88,69%: đúng thêm 61, sai thêm 19 (p < 0,001). Phần tăng nằm chủ yếu ở nhóm logo `design_with_words` (40,9% → 46,7%; đúng thêm 36, sai thêm 12) và chữ đánh máy (98,3% → 99,1%). **Chưa chấm VN**, nên chưa biết thêm logo có giúp VN không.
+- **H5 (thêm 1.864 mẫu IP Vietnam, 30 epoch):** test riêng 233 mẫu đạt 56,22%; US 88,76%. **Chưa kết luận được:**
+  - chưa chấm mốc `parseq_ft` trên cùng 233 mẫu;
+  - test đã lọc bỏ nhãn dài hơn 25 ký tự và ký tự lạ, nên không so được với 40% của VN 500;
+  - val đạt 61,37% ngay sau epoch đầu và chỉ tăng 2 mẫu sau 30 epoch.
+- **Đồ thị:** `reports/figures/huong345/` (từng run và so sánh val loss). Tiêu đề ảnh ghi "chưa xong hoặc đang train" là sai nhãn do run thiếu file đánh dấu `DONE`; log có đủ số epoch. H4 có val_loss thấp nhất ở epoch đầu rồi tăng 7% trong khi loss train giảm, nhưng val_accuracy vẫn tăng chậm đến gần cuối và test US tăng rõ.
 
-## 5. Việc còn mở
+## 6. Việc còn mở
 
-- Quyết định có dò `lr` cho C và có chạy lại E2 50 epoch (cùng ngân sách E1) hay không; nếu dò thì chỉ nhìn val VN, không nhìn test. Tăng epoch đã thử ở C2b (60 epoch), VN không tăng.
+- Chấm bổ sung trên máy đã chạy H3–H5 (`docs/hand_off_cham_bo_sung_2026-12-14.md`): mốc trên test riêng của H5; H4 và H5 trên VN 500 và VN 2.000; epoch thật trong `last.ckpt`; vẽ lại đồ thị H3–H5.
+- Quyết định có dò `lr` và có chạy lại E2 50 epoch (cùng ngân sách E1) hay không; nếu dò thì chỉ nhìn val VN, không nhìn test. Tăng epoch đã thử ở C2b, đổi batch đã thử ở H3; VN đều không tăng.
 - Duyệt tay nhãn VN (góp ý #4) và hỏi lại góp ý #7.
 - Bổ sung `charset_test.txt`/quy tắc chuẩn hoá cho dấu tiếng Việt (ý 1b.3) nếu tiếp tục nhánh VN.
-- Chạy baseline từ đầu (SVTR/CRNN) thêm bằng chứng cho “train từ đầu vs fine-tune” (đã có E1; chưa có SVTR from-scratch).
+- Baseline train từ đầu: đã có E1 (`crnn`, 50 epoch) và `svtrctc` (10 epoch). Chưa có cặp cùng số epoch giữa bản train từ đầu và bản fine-tune.
 
-## 6. Tài liệu tham chiếu
+## 7. Tài liệu tham chiếu
 
 - Bản đầy đủ: `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`
-- Handoff: `docs/hand_off_bao_cao_2026-12-04.md`, `docs/hand_off_nhanh_c_2026-12-03.md`
+- Handoff: `docs/hand_off_bao_cao_2026-12-04.md`, `docs/hand_off_nhanh_c_2026-12-03.md`, `docs/hand_off_phan_tich_vn_2026-12-10.md`, `docs/hand_off_cham_bo_sung_2026-12-14.md`
 - Thiết kế/acceptance: `DESIGN.md`, `ACCEPTANCE.md`, `REVIEW.md`
-- Số liệu/kết quả: `reports/parseq_ft_us.summary.json`, `reports/parseq_ft_vn500.summary.json`, `reports/nhanh_c/parseq_ft_vn_c/*`, `reports/figures/e1_e2_c/`, `reports/train_sample/`
+- Số liệu/kết quả: `reports/parseq_ft_us.summary.json`, `reports/parseq_ft_vn500.summary.json`, `reports/nhanh_c/parseq_ft_vn_c/*`, `reports/figures/e1_e2_c/`, `reports/figures/c2/`, `reports/figures/huong345/`, `reports/huong3/`, `reports/huong4/`, `reports/huong5/`, `reports/train_sample/`
 - Lệnh chạy: `scripts/05_train.sh`, `scripts/06_eval.sh`, `scripts/07_report.sh`, `scripts/10_train_scratch_50ep.sh`
