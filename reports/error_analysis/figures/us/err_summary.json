@@ -1,0 +1,110 @@
+{
+  "max_len": 25,
+  "reports": [
+    "/media/vunl/craw/airi/doanchuyennganh1-chay-lai-notebook/reports/error_analysis/parseq_ft_us.csv"
+  ],
+  "rows": [
+    {
+      "model": "parseq_ft",
+      "domain": "US",
+      "n": 2847,
+      "accuracy": {
+        "strict": 2525,
+        "nocase": 2525,
+        "base": 2531
+      },
+      "causes": {
+        "correct": 2525,
+        "too_long": 0,
+        "out_of_charset": 0,
+        "case_only": 0,
+        "diacritics_only": 6,
+        "other": 316
+      },
+      "label_groups": {
+        "plain": {
+          "n": 2837,
+          "strict": 2523,
+          "nocase": 2523,
+          "base": 2523
+        },
+        "lower": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "diacritics": {
+          "n": 10,
+          "strict": 2,
+          "nocase": 2,
+          "base": 8
+        },
+        "too_long": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        },
+        "out_of_charset": {
+          "n": 0,
+          "strict": 0,
+          "nocase": 0,
+          "base": 0
+        }
+      },
+      "drawing_kind": {
+        "standard_character": {
+          "n": 2288,
+          "strict": 2250,
+          "nocase": 2250,
+          "base": 2255
+        },
+        "stylized_words": {
+          "n": 112,
+          "strict": 76,
+          "nocase": 76,
+          "base": 77
+        },
+        "design_with_words": {
+          "n": 418,
+          "strict": 171,
+          "nocase": 171,
+          "base": 171
+        },
+        "typeset_old": {
+          "n": 29,
+          "strict": 28,
+          "nocase": 28,
+          "base": 28
+        }
+      },
+      "char_recall": {
+        "upper": {
+          "n": 28105,
+          "hit": 26886
+        },
+        "lower": {
+          "n": 0,
+          "hit": 0
+        },
+        "diacritic": {
+          "n": 10,
+          "hit": 2
+        },
+        "digit": {
+          "n": 141,
+          "hit": 111
+        },
+        "space": {
+          "n": 1963,
+          "hit": 1790
+        },
+        "other": {
+          "n": 289,
+          "hit": 224
+        }
+      }
+    }
+  ]
+}
