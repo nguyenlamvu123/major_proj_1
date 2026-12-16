@@ -649,7 +649,7 @@ python -m trademark_ocr.error_analysis --reports reports/error_analysis --out-di
 **Nhận xét:**
 
 1. **Trên US, gần như toàn bộ lỗi là lỗi nhận dạng hình ảnh** ("sai khác" 11,1–30,5%); sai hoa/thường bằng 0 vì nhãn USPTO luôn viết hoa. Vì vậy bảng này xác nhận kết luận ở mục 2.4: khoảng cách giữa các model trên US đến từ khả năng đọc ảnh, không phải quy ước nhãn.
-2. **Trên VN, 22,1% mẫu không thể đọc đúng do giới hạn của model** (21,2% quá dài + 0,9% ngoài bảng ký tự) — phần này không phản ánh chất lượng nhận dạng. Trong 1.556 mẫu còn lại, lỗi "sai khác" vẫn là 41,1% với `parseq_ft`, 48,8% `trba_ft`, 61,0% `crnn_ft`, 78,0% `svtrctc`.
+2. **Trên VN, 22,2% mẫu không thể đọc đúng do giới hạn của model** (444/2.000: 425 quá dài + 19 ngoài bảng ký tự; sửa 16/12/2026, bản trước cộng hai số đã làm tròn thành 22,1%) — phần này không phản ánh chất lượng nhận dạng. Trong 1.556 mẫu còn lại, lỗi "sai khác" vẫn là 41,1% với `parseq_ft`, 48,8% `trba_ft`, 61,0% `crnn_ft`, 78,0% `svtrctc`.
 3. **Hai nhóm lỗi do quy ước/thiếu dữ liệu cũng đáng kể trên VN**: chỉ sai hoa/thường 5,0–13,4%, sai dấu (có thể kèm hoa/thường) 0,8–4,8%. Với thước đo chính (bỏ hoa/thường), `parseq_ft` từ 27,6% lên 41,05%; bỏ thêm dấu thì lên 45,8%.
 4. **Recall chữ thường và chữ có dấu trên VN gần bằng 0** (thường: 0,0% ở cả 4 model; có dấu: 0–0,1%).
    - Chữ thường: model đã nhìn thấy chữ thường trên ảnh US nhưng được dạy viết ra chữ HOA (mục "Chọn thước đo chính" ở trên), nên không bao giờ sinh chữ thường.
