@@ -1,10 +1,10 @@
 # Báo cáo tổng kết: dữ liệu & huấn luyện (bản đọc nhanh)
 
-> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026; H3/H4/H5 14/12/2026.
+> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026; H3/H4/H5 14/12/2026; chú thích epoch, sửa mô tả làm sạch dữ liệu, ghi chú chạy lại notebook 16/12/2026.
 
 ## 1. Dữ liệu dùng để train/đánh giá
 
-- Nguồn: crop logo chữ từ USPTO (Text Trademark v2). Sau lọc nhãn rỗng và ảnh hỏng còn **56.923** mẫu.
+- Nguồn: crop logo chữ từ USPTO (Text Trademark v2). Từ 60.000 dòng metadata, bước làm sạch giữ **56.923** mẫu (loại 3.064 nhãn trùng và 13 mẫu thiếu ảnh; bản đầy đủ, mục 1.0).
 - Chia theo `serial_number` (không rò rỉ cùng mã sang tập khác): **train 51.230 / val 2.846 / test_us 2.847**.
 - Bộ test VN riêng (`test_vn`, lấy từ dữ liệu Việt Nam/đa ngữ): gốc 2.000 mẫu. Từ 02/12/2026 tách theo thiết kế 1b thành **1.000 train / 500 val / 500 test** (seed 1111); bản 2.000 lưu backup (`test_vn_full2000_backup`).
 - Nhãn là `word_mark` gốc (NFC), chưa chuẩn hoá hoa/thường hay bỏ dấu. Tập VN có nhãn nhiễu (cả cụm thay vì chỉ wordmark) nên số VN nên đọc là cận dưới; cần duyệt tay.
@@ -19,7 +19,7 @@
 
 **Ghi chú về file CSV/ảnh trên máy (bổ sung 09/12/2026):** `clean.csv` (56.923 dòng) là bảng metadata US sạch sau khi lọc; từ đó chia ra `split_train/val/test_us.csv`. `clean.csv` là tổng của 3 tập US (51.230 + 2.846 + 2.847). Bộ dữ liệu đưa vào train thực tế là **LMDB train 51.230 mẫu** (tương ứng `split_train.csv`), không phải cả `clean.csv`. Ảnh raw đầy đủ không còn trên máy này; máy chỉ còn ~5.000 ảnh raw thử nghiệm ở ổ ngoài và các LMDB (đã chứa ảnh + nhãn). Vì `clean.csv` nặng nên repo chỉ để file đánh dấu `data/processed/clean.csv.empt` (không commit dữ liệu thật). Thư mục `data/processed.bak/` (nếu có) chỉ chứa 3 file tách VN 1b (`split_vn_train/val/test_1b.csv`), khác với bộ `processed/` đầy đủ.
 
-**Muốn chạy lại 2 notebook sau khi clone/checkout:** chỉ cần tải `clean.csv` thật vào `data/processed/clean.csv` là chạy được `01_eda_us.ipynb` (Fig 1–3,5; Fig 4 cần LMDB thì mới vẽ, thiếu LMDB sẽ tự bỏ qua). `02_error_analysis.ipynb` đã có sẵn bộ CSV báo cáo tại `reports/error_analysis/` (4 model cũ + E1 + E2) nên chạy được luôn; lưu ý `crnn_mix_e2_vn.csv` là VN 500 in-domain (1b), không cùng giao thức với VN 2.000 zero-shot.
+**Muốn chạy lại 2 notebook sau khi clone/checkout:** chỉ cần tải `clean.csv` thật vào `data/processed/clean.csv` là chạy được `01_eda_us.ipynb` (Fig 1–3,5; Fig 4 cần LMDB thì mới vẽ, thiếu LMDB sẽ tự bỏ qua). `02_error_analysis.ipynb` đã có sẵn bộ CSV báo cáo tại `reports/error_analysis/` (4 model cũ + E1 + E2) nên chạy được luôn; lưu ý `crnn_mix_e2_vn.csv` là VN 500 in-domain (1b), không cùng giao thức với VN 2.000 zero-shot. Hai notebook đã chạy lại từ đầu đến cuối ngày 15/12/2026. Notebook 02 chỉ in và vẽ mẫu lỗi của tập US; với VN chỉ in số đếm, vì nhãn VN có thể chứa họ tên, số điện thoại.
 
 ## 2. Các mô hình đã chạy
 
@@ -42,6 +42,8 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 | H5 (thêm 1.864 mẫu IP Vietnam) | 30 epoch | 62,23% (epoch 11, val H5 233 mẫu) | 88,76% | chưa chấm (test riêng H5: 56,22%, n=233) | Chưa có mốc trên test riêng |
 
 *Số đo:* thước đo chính từ 11/12/2026 là accuracy exact **bỏ hoa/thường** (đúng toàn bộ chuỗi sau khi đưa về chữ HOA; dấu vẫn phải đúng), vì nhãn USPTO luôn viết HOA kể cả khi ảnh có chữ thường (bản đầy đủ, mục 2.4 "Chọn thước đo chính"). Số strict trong ngoặc. Trên US hai mức trùng nhau. Test US 2.847 mẫu. Test VN 2.000 là zero-shot chưa duyệt tay; test VN 500 (1b) là in-domain.
+
+*Epoch:* epoch của 4 model gốc, E1 và E2 đếm từ 1, như bảng "Tổng hợp các model đã train" ở mục 2.5 bản đầy đủ. Epoch của C, C2 và H3–H5 (ở bảng này và các mục dưới) ghi theo tên file checkpoint, đếm từ 0. Ví dụ "C last, epoch 23" là epoch thứ 24 trong 30.
 
 ### 2.2. So sánh A/B/C trên cùng test VN 500 mẫu (thiết kế 1b)
 
