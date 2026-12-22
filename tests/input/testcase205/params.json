@@ -1,0 +1,28 @@
+{
+  "kind": "cap",
+  "desc": "Ảnh lớn chế độ P/RGBA/L đổi sang RGB như LmdbDataset đọc",
+  "images": [
+    {
+      "w": 3000,
+      "h": 600,
+      "mode": "P",
+      "label": "P"
+    },
+    {
+      "w": 3000,
+      "h": 600,
+      "mode": "RGBA",
+      "label": "RGBA"
+    },
+    {
+      "w": 3000,
+      "h": 600,
+      "mode": "L",
+      "label": "L"
+    }
+  ],
+  "args": [
+    "--max-side",
+    "1500"
+  ]
+}

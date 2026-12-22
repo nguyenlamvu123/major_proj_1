@@ -1,0 +1,14 @@
+{
+  "kind": "cap",
+  "desc": "Không ghi đè LMDB đích đã có",
+  "images": [
+    {
+      "w": 100,
+      "h": 50,
+      "mode": "RGB",
+      "label": "A"
+    }
+  ],
+  "args": [],
+  "dst_exists": true
+}

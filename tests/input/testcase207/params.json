@@ -1,0 +1,7 @@
+{
+  "kind": "cap",
+  "desc": "Nguồn thiếu num-samples thì dừng",
+  "images": [],
+  "args": [],
+  "src_no_num_samples": true
+}

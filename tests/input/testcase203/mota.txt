@@ -1,0 +1,17 @@
+testcase203 — Chỉ thu ảnh quá lớn
+=================================
+
+MỤC ĐÍCH
+    Sửa lỗi K bị OOM (22/12/2026): LMDB train US có ảnh tới 19.565×8.161 px; RandAugment của strhub
+    chạy trên ảnh gốc trước khi resize nên một worker dùng tới 7,96 GB RAM. Bản sao LMDB thu riêng
+    những ảnh quá lớn, ảnh còn lại không đổi.
+
+ĐẦU VÀO
+    LMDB giả 3 ảnh: 3000×1000, 800×300, 500×4096 (nhãn giả); --max-side 2048.
+
+KỲ VỌNG
+    3000×1000 → 2048×683 (PNG, không mất dữ liệu); 800×300 giữ nguyên từng byte; 500×4096 → 250×2048.
+    Nhãn, meta, num-samples giữ nguyên; tóm tắt: capped 2, kept 1.
+
+VÌ SAO QUAN TRỌNG
+    98,6% ảnh train không được phép đổi, để run tiếp tục (resume) vẫn train trên cùng dữ liệu.
