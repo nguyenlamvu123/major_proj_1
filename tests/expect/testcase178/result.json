@@ -1,0 +1,67 @@
+{
+  "img_size": [
+    32,
+    128
+  ],
+  "seq_len": 32,
+  "num_classes": 218,
+  "blank_id": 0,
+  "max_label_length": 25,
+  "params": 443290,
+  "out_shape": [
+    1,
+    32,
+    218
+  ],
+  "layers": {
+    "conv1": [
+      1,
+      32,
+      32,
+      128
+    ],
+    "pool1": [
+      1,
+      32,
+      16,
+      64
+    ],
+    "conv2": [
+      1,
+      64,
+      16,
+      64
+    ],
+    "pool2": [
+      1,
+      64,
+      8,
+      32
+    ],
+    "seq": [
+      1,
+      32,
+      512
+    ],
+    "dense1": [
+      1,
+      32,
+      64
+    ],
+    "rnn1": [
+      1,
+      32,
+      256
+    ],
+    "rnn2": [
+      1,
+      32,
+      128
+    ]
+  },
+  "lr": 0.004,
+  "batch_size": 64,
+  "max_epochs": 20,
+  "accelerator": "cpu",
+  "grayscale": true
+}

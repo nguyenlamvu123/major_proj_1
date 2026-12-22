@@ -1,0 +1,15 @@
+testcase179 — Ảnh quá hẹp cho nhãn 25 ký tự
+=============================================
+
+MỤC ĐÍCH
+    Giữ bất biến của CTC: số bước thời gian phải ≥ max_label_length.
+
+ĐẦU VÀO
+    compose_config("tm_captcha_ctc", ["model.img_size=[32,96]"]) → 96/4 = 24 bước.
+
+KỲ VỌNG
+    Dựng model báo lỗi, thông báo có "L=24 < max_label_length=25".
+
+VÌ SAO QUAN TRỌNG
+    Nếu không chặn, CTC lặng lẽ không bao giờ phát được nhãn 25 ký tự (zero_infinity=True nuốt
+    loss vô hạn), accuracy nhãn dài bằng 0 mà không có lỗi nào hiện ra.

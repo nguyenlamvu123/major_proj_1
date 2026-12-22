@@ -1,0 +1,10 @@
+{
+  "init": {
+    "conv_bias_zero": true,
+    "conv_weight_in_range": true,
+    "linear_bias_zero": true,
+    "recurrent_orthogonal": true,
+    "forget_bias_one": true,
+    "other_bias_zero": true
+  }
+}

@@ -1,0 +1,19 @@
+testcase180 — Đối chiếu với model.summary() của ví dụ Keras
+===========================================================
+
+MỤC ĐÍCH
+    Chứng minh bản PyTorch đúng từng lớp với bản Keras gốc.
+
+ĐẦU VÀO
+    CaptchaNet(img_size=(50, 200), num_classes=21, grayscale=True): cỡ ảnh và 21 lớp (19 ký tự +
+    [UNK] + blank) như trang Keras.
+
+KỲ VỌNG
+    Hình dạng các lớp như summary Keras (đổi trục H/W): conv1 32×50×200, pool1 32×25×100,
+    conv2 64×25×100, pool2 64×12×50, reshape 50×768, dense1 50×64, BiLSTM 50×256, BiLSTM 50×128,
+    đầu ra 50×21. Tham số 434.261 = 432.725 của Keras + 1.536, vì nn.LSTM có hai vector bias mỗi
+    chiều (Keras có một): 2×4×128 + 2×4×64 = 1.536.
+
+VÌ SAO QUAN TRỌNG
+    Thí nghiệm mang tên "mô hình trong ví dụ Keras"; con số tham số khớp từng lớp là bằng chứng
+    port không thêm bớt lớp nào.

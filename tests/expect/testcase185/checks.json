@@ -1,0 +1,8 @@
+{
+  "ctc_step": {
+    "loss_finite": true,
+    "loss_positive": true,
+    "all_grads": true,
+    "n_preds": 3
+  }
+}

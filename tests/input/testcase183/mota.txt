@@ -1,0 +1,17 @@
+testcase183 — Dropout 0,25 của LSTM như Keras
+==============================================
+
+MỤC ĐÍCH
+    Keras LSTM(dropout=0.25) bỏ ngẫu nhiên đầu vào với cùng một mặt nạ cho mọi bước thời gian;
+    nn.LSTM(dropout=…) của PyTorch không làm việc này với LSTM một lớp, nên phải tự viết.
+
+ĐẦU VÀO
+    TimeSharedDropout(0.25) trên tensor toàn 1 cỡ (4, 50, 64), seed 0.
+
+KỲ VỌNG
+    Ở chế độ train: các bước thời gian giống hệt nhau trong từng mẫu; có phần tử bằng 0; phần tử
+    khác 0 bằng 1/(1−0,25). Ở chế độ eval: đầu ra bằng đầu vào.
+
+VÌ SAO QUAN TRỌNG
+    Thiếu dropout này là đổi mô hình so với bản Keras; dùng dropout thường (mặt nạ mỗi bước khác
+    nhau) là một kiểu điều chuẩn khác.
