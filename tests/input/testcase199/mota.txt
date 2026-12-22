@@ -1,0 +1,17 @@
+testcase199 — Bố cục LMDB trộn cho train
+=========================================
+
+MỤC ĐÍCH
+    Train trên US + tổng hợp mà không chép 2,1 GB LMDB US: dựng <root>/lmdb/train/mix/{us,synth} và
+    <root>/lmdb/val bằng symlink.
+
+ĐẦU VÀO
+    Ba LMDB giả: us 3 mẫu, synth 2 mẫu, val 1 mẫu; make_mix_layout(root, ...).
+
+KỲ VỌNG
+    strhub build_tree_dataset(<root>/lmdb/train/mix) thấy 2 LMDB, tổng 5 mẫu; <root>/lmdb/val đọc
+    được 1 mẫu.
+
+VÌ SAO QUAN TRỌNG
+    Nếu glob của strhub không đi qua symlink, run sẽ train chỉ trên một phần dữ liệu mà vẫn chạy
+    bình thường.

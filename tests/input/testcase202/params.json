@@ -1,0 +1,10 @@
+{
+  "kind": "synth",
+  "desc": "CLI build: thoát 0 và in tóm tắt; chạy lại vào cùng thư mục thì thoát 1",
+  "mode": "cli",
+  "n": 5,
+  "seed": 8,
+  "fonts": [
+    "<MPL>/DejaVuSans.ttf"
+  ]
+}

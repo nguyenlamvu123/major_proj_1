@@ -1,0 +1,14 @@
+testcase194 — Tái lập được
+===========================
+
+MỤC ĐÍCH
+    Bộ tổng hợp phải dựng lại y hệt từ seed, để kết quả T2 tái lập được.
+
+ĐẦU VÀO
+    make_labels(n=50) với seed 3, seed 3 lần nữa, rồi seed 4.
+
+KỲ VỌNG
+    Hai lần seed 3 cho cùng danh sách (nhãn và kiểu chữ); seed 4 cho danh sách khác.
+
+VÌ SAO QUAN TRỌNG
+    Dữ liệu train không dựng lại được thì không ai kiểm được kết quả.

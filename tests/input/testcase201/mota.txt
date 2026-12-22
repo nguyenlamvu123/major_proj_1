@@ -1,0 +1,16 @@
+testcase201 — Config thí nghiệm T2
+===================================
+
+MỤC ĐÍCH
+    Chốt cấu hình sẽ chạy theo lịch.
+
+ĐẦU VÀO
+    compose_config("tm_parseq_ft_synth").
+
+KỲ VỌNG
+    Lớp PARSeq, khởi tạo từ checkpoint parseq_ft dùng trong báo cáo (runs/parseq_ft/2026-11-05_20-59-08/
+    checkpoints/last.ckpt, model chấm test US 88,7%); lr 1,4e-4 như C; ảnh 32×128; 25 ký tự; bảng 217
+    ký tự; dữ liệu <DATA_ROOT>/t2_synth/lmdb, train_dir mix; 2 epoch trên CPU; tên run parseq_ft_synth.
+
+VÌ SAO QUAN TRỌNG
+    Khởi tạo nhầm checkpoint hay nhầm thư mục dữ liệu là cả run vài giờ vô ích.

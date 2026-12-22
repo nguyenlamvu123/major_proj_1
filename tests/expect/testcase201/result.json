@@ -1,0 +1,16 @@
+{
+  "name": "parseq_ft_synth",
+  "target": "strhub.models.parseq.system.PARSeq",
+  "init_from_tail": "runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt",
+  "lr": 0.00014,
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25,
+  "charset_len": 217,
+  "root_dir_tail": "t2_synth/lmdb",
+  "train_dir": "mix",
+  "max_epochs": 2,
+  "accelerator": "cpu"
+}

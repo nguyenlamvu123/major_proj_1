@@ -1,0 +1,11 @@
+{
+  "kind": "synth",
+  "desc": "Cùng seed cho cùng nhãn; khác seed cho nhãn khác",
+  "mode": "determinism",
+  "n": 50,
+  "seeds": [
+    3,
+    3,
+    4
+  ]
+}

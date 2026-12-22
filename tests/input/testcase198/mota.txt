@@ -1,0 +1,14 @@
+testcase198 — Đích đã tồn tại
+==============================
+
+MỤC ĐÍCH
+    Không ghi đè dữ liệu đã dựng.
+
+ĐẦU VÀO
+    build vào thư mục đã có data.mdb.
+
+KỲ VỌNG
+    Lỗi, thông báo có "đã có LMDB".
+
+VÌ SAO QUAN TRỌNG
+    Chạy lại nhầm với seed khác sẽ đổi dữ liệu train của một run đã xong mà không ai biết.

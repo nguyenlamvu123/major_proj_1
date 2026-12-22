@@ -1,0 +1,9 @@
+{
+  "n": 300,
+  "all_len_ok": true,
+  "all_in_charset": true,
+  "all_upper": true,
+  "all_nfc": true,
+  "mostly_distinct": true,
+  "all_have_vn_letter": true
+}
