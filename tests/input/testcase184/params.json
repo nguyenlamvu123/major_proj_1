@@ -1,0 +1,8 @@
+{
+  "kind": "captcha",
+  "desc": "Khởi tạo trọng số theo mặc định Keras",
+  "mode": "checks",
+  "checks": [
+    "init"
+  ]
+}

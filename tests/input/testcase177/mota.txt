@@ -1,0 +1,19 @@
+testcase177 — Config tm_captcha_ctc mặc định
+=============================================
+
+MỤC ĐÍCH
+    Chốt cấu hình thí nghiệm K: bản PyTorch của mô hình trong ví dụ Keras "OCR model for reading
+    Captchas" (keras.io/examples/vision/captcha_ocr), train từ đầu bằng khung train của parseq.
+
+ĐẦU VÀO
+    compose_config("tm_captcha_ctc") không override, instantiate model, chạy một ảnh 0 cỡ 1×3×50×200.
+
+KỲ VỌNG
+    Ảnh 50×200 (H×W) như Keras; 50 bước thời gian; 218 lớp (217 ký tự + blank); 459.674 tham số
+    (= 434.261 của bản Keras 21 lớp − 2.709 + 28.122 cho lớp ra 218); hình dạng từng lớp như bảng
+    model.summary() của Keras (đổi trục: Keras để W trước H). lr 4e-3 để lr đỉnh thật = 4e-3 × 64/256
+    = 1e-3, bằng Adam mặc định của Keras. Batch 64, 20 epoch, train trên CPU.
+
+VÌ SAO QUAN TRỌNG
+    Đây đúng là cấu hình sẽ chạy theo lịch; sai cỡ ảnh, số bước hay lr là thí nghiệm sai mà không ai
+    thấy cho tới khi đọc kết quả.

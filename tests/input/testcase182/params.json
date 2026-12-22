@@ -1,0 +1,9 @@
+{
+  "kind": "captcha",
+  "desc": "Thứ tự trải đặc trưng như Reshape của Keras; công thức ảnh xám",
+  "mode": "checks",
+  "checks": [
+    "reshape_order",
+    "gray"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "kind": "captcha",
+  "desc": "CaptchaNet nhận ảnh màu (grayscale=false): conv1 3 kênh",
+  "mode": "net",
+  "net": {
+    "img_size": [
+      50,
+      200
+    ],
+    "num_classes": 218,
+    "grayscale": false
+  }
+}

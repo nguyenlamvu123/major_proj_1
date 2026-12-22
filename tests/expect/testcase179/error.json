@@ -1,0 +1,4 @@
+{
+  "code": 1,
+  "stderr_contains": "L=24 < max_label_length=25"
+}

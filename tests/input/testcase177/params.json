@@ -1,0 +1,6 @@
+{
+  "kind": "captcha",
+  "desc": "Config tm_captcha_ctc mặc định: ảnh xám 50×200 như ví dụ Keras",
+  "mode": "config",
+  "overrides": []
+}

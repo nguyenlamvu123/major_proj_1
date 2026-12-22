@@ -1,0 +1,8 @@
+{
+  "kind": "captcha",
+  "desc": "Loss CTC và giải mã trên nhãn có dấu tiếng Việt",
+  "mode": "checks",
+  "checks": [
+    "ctc_step"
+  ]
+}

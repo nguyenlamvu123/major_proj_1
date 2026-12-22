@@ -1,0 +1,14 @@
+testcase181 — Biến thể ảnh màu
+===============================
+
+MỤC ĐÍCH
+    Cho phép tắt bước đổi ảnh xám (Keras đọc PNG 1 kênh) khi muốn so với model dùng RGB.
+
+ĐẦU VÀO
+    CaptchaNet(img_size=(50, 200), num_classes=218, grayscale=False).
+
+KỲ VỌNG
+    conv1 có 3×32×9 + 32 = 896 tham số thay vì 320; tổng 460.250; các hình dạng khác không đổi.
+
+VÌ SAO QUAN TRỌNG
+    Cờ grayscale chỉ được đổi số kênh vào; nếu nó làm đổi chỗ khác thì hai biến thể không so được.
