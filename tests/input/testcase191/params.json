@@ -1,0 +1,7 @@
+{
+  "kind": "degrade",
+  "desc": "Nguồn không phải LMDB parseq (thiếu num-samples) thì dừng",
+  "images": [],
+  "args": [],
+  "src_no_num_samples": true
+}

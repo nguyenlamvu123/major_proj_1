@@ -1,0 +1,17 @@
+{
+  "kind": "degrade",
+  "desc": "Quality thấp hơn cho file nhỏ hơn",
+  "images": [
+    {
+      "w": 400,
+      "h": 160,
+      "mode": "RGB",
+      "label": "NHIEU",
+      "noise": true
+    }
+  ],
+  "compare_quality": [
+    30,
+    90
+  ]
+}

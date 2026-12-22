@@ -1,0 +1,19 @@
+testcase186 — Thu ảnh về cỡ thumbnail WIPO
+===========================================
+
+MỤC ĐÍCH
+    Thí nghiệm T1: tạo bản test US có cùng cỡ và kiểu nén với ảnh VN tải từ WIPO, để tách yếu tố
+    "ảnh nhỏ" khỏi các khác biệt khác giữa US và VN.
+
+ĐẦU VÀO
+    LMDB giả 4 ảnh: 600×250, 150×100, 100×400, 200×50 (nhãn giả, không phải nhãn thật);
+    --box 200 --quality 75 (thumbnail WIPO: JPEG q75, nằm trong khung 200×200).
+
+KỲ VỌNG
+    600×250 → 200×83 (cạnh dài về 200, làm tròn); 150×100 giữ nguyên (không phóng to);
+    100×400 → 50×200 (ảnh đứng thì chiều cao về 200); 200×50 giữ nguyên. Mọi ảnh ra là JPEG;
+    nhãn, meta và num-samples giữ nguyên.
+
+VÌ SAO QUAN TRỌNG
+    Phóng to ảnh nhỏ hay méo tỉ lệ là đổi thêm một biến ngoài ý muốn; kết luận của T1 chỉ đúng nếu
+    khác biệt duy nhất là cỡ ảnh và nén.
