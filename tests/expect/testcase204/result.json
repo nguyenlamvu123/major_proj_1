@@ -1,0 +1,28 @@
+{
+  "num_samples": 2,
+  "sizes": [
+    [
+      2048,
+      2048
+    ],
+    [
+      2048,
+      10
+    ]
+  ],
+  "formats": [
+    "PNG",
+    "PNG"
+  ],
+  "small_bytes_identical": [
+    true,
+    false
+  ],
+  "labels_same": true,
+  "meta_same": true,
+  "summary": {
+    "n": 2,
+    "capped": 1,
+    "kept": 1
+  }
+}
