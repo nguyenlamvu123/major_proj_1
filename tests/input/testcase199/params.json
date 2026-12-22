@@ -1,0 +1,10 @@
+{
+  "kind": "synth",
+  "desc": "Bố cục train/mix = US + tổng hợp bằng symlink; strhub đọc đủ 2 LMDB",
+  "mode": "layout",
+  "sizes": {
+    "us": 3,
+    "synth": 2,
+    "val": 1
+  }
+}

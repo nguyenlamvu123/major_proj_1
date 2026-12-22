@@ -1,0 +1,16 @@
+testcase192 — Nhãn tổng hợp hợp lệ
+===================================
+
+MỤC ĐÍCH
+    Thí nghiệm T2: mọi nhãn sinh ra phải dùng được ngay cho train mà không bị parseq lọc bỏ.
+
+ĐẦU VÀO
+    make_labels(n=300, seed=1).
+
+KỲ VỌNG
+    Mọi nhãn dài 1–25 ký tự, mọi ký tự thuộc bảng 217 ký tự, nhãn viết HOA (label == label.upper()),
+    ở dạng NFC; ít nhất 90% nhãn khác nhau; mọi nhãn có ít nhất một chữ Việt (đ hoặc có dấu).
+
+VÌ SAO QUAN TRỌNG
+    Nhãn > 25 ký tự hay có ký tự ngoài bảng bị LmdbDataset lặng lẽ bỏ hoặc cắt; nhãn chữ thường
+    mâu thuẫn quy ước viết HOA của USPTO (bài học C2).

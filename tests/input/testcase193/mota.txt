@@ -1,0 +1,17 @@
+testcase193 — Đủ mẫu cho từng chữ có dấu
+=========================================
+
+MỤC ĐÍCH
+    Lý do chính của T2: 115/134 chữ Việt chưa từng có trong train US, và 1.000 nhãn VN thật chỉ cho
+    1–9 lượt mỗi chữ. Bộ tổng hợp phải phủ đều mọi chữ.
+
+ĐẦU VÀO
+    make_labels(n=1500, seed=2).
+
+KỲ VỌNG
+    Cả 67 chữ Việt viết HOA (Đ, Ă, Â, Ê, Ô, Ơ, Ư và 60 nguyên âm mang thanh) đều xuất hiện; chữ ít nhất
+    ≥ 30 lượt; chữ nhiều nhất ≤ 2 lần chữ ít nhất.
+
+VÌ SAO QUAN TRỌNG
+    Chọn nguyên âm ngẫu nhiên đều sẽ lặp lại đúng vấn đề của dữ liệu thật: chữ hiếm (ỹ, ỵ, ẳ…) vẫn
+    gần như không có mẫu.

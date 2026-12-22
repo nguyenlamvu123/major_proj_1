@@ -1,0 +1,15 @@
+testcase197 — Dựng LMDB tổng hợp
+=================================
+
+MỤC ĐÍCH
+    LMDB ra phải đúng định dạng parseq và kèm thống kê để báo cáo số lượt từng chữ.
+
+ĐẦU VÀO
+    build(out, n=12, seed=6, fonts=[DejaVuSans, DejaVuSans-Bold]).
+
+KỲ VỌNG
+    num-samples = 12; nhãn trùng make_labels(12, seed=6); ảnh đọc được bằng PIL; meta có source =
+    "synth_vi", font, style; stats.json có tổng lượt chữ Việt bằng số đếm lại từ nhãn.
+
+VÌ SAO QUAN TRỌNG
+    Lệch giữa nhãn ghi vào LMDB và nhãn đã sinh (vd sau khi đổi kiểu chữ) là lỗi im lặng.

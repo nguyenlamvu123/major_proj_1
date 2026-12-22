@@ -1,0 +1,10 @@
+{
+  "kind": "synth",
+  "desc": "Vẽ một nhãn bằng font DejaVu: ảnh RGB có chữ, ngang hơn dọc",
+  "mode": "render",
+  "text": "Đường Ếch Ỹ",
+  "fonts": [
+    "<MPL>/DejaVuSans.ttf"
+  ],
+  "seed": 0
+}

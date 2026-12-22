@@ -1,0 +1,15 @@
+testcase196 — Vẽ chữ có dấu
+============================
+
+MỤC ĐÍCH
+    Kiểm bước vẽ: font hỗ trợ tiếng Việt, ảnh có chữ thật, cỡ hợp lý.
+
+ĐẦU VÀO
+    render_text("Đường Ếch Ỹ", font DejaVuSans của matplotlib, seed 0).
+
+KỲ VỌNG
+    Ảnh RGB, cao 24–160 px, rộng > cao, không phải ảnh một màu (có nét chữ); mã hoá lại thành JPEG đọc
+    được.
+
+VÌ SAO QUAN TRỌNG
+    Font thiếu glyph sẽ vẽ ô vuông thay cho chữ có dấu; ảnh vẫn "hợp lệ" nhưng dạy model sai.

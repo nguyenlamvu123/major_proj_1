@@ -1,0 +1,5 @@
+{
+  "kind": "synth",
+  "desc": "Config tm_parseq_ft_synth: fine-tune parseq_ft trên US + tổng hợp",
+  "mode": "config"
+}

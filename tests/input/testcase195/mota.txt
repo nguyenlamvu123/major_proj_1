@@ -1,0 +1,16 @@
+testcase195 — Kiểu chữ trên ảnh
+================================
+
+MỤC ĐÍCH
+    Ảnh hiện cả chữ thường (như ảnh nhãn hiệu thật), còn nhãn luôn viết HOA giữ dấu, đúng quy ước
+    USPTO mà model đã học.
+
+ĐẦU VÀO
+    make_labels(n=400, seed=5): mỗi mục (nhãn, kiểu, chữ vẽ lên ảnh).
+
+KỲ VỌNG
+    Có đủ ba kiểu upper/title/lower; kiểu upper chiếm 40–60%; chữ vẽ lên ảnh viết HOA lại thì
+    trùng nhãn (kiểu chữ không làm đổi nội dung).
+
+VÌ SAO QUAN TRỌNG
+    Nếu chữ vẽ khác nhãn ngoài chuyện hoa/thường (mất dấu khi đổi kiểu), model học sai đích.
