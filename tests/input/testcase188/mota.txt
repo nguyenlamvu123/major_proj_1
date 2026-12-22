@@ -1,0 +1,16 @@
+testcase188 — Chế độ màu của ảnh gốc
+=====================================
+
+MỤC ĐÍCH
+    Ảnh USPTO có nhiều chế độ màu (L, 1, RGBA); JPEG không lưu được alpha hay 1 bit.
+
+ĐẦU VÀO
+    Ba ảnh 300×100 ở chế độ L, RGBA, 1; tham số mặc định (--box 200 --quality 75).
+
+KỲ VỌNG
+    Cả ba ra JPEG chế độ RGB, cỡ 200×67. Đổi màu dùng Image.convert("RGB"), đúng cách
+    strhub LmdbDataset đọc ảnh, nên model thấy cùng nội dung như với ảnh gốc, chỉ khác cỡ và nén.
+
+VÌ SAO QUAN TRỌNG
+    Nếu tự ghép nền trắng cho ảnh alpha trong khi parseq thì không, bản thu nhỏ sẽ khác bản gốc
+    ở cả màu nền, và T1 đo nhầm.

@@ -1,0 +1,22 @@
+{
+  "kind": "degrade",
+  "desc": "Làm tròn tỉ lệ và cạnh tối thiểu 1 px",
+  "images": [
+    {
+      "w": 333,
+      "h": 100,
+      "mode": "RGB",
+      "label": "A"
+    },
+    {
+      "w": 1000,
+      "h": 3,
+      "mode": "RGB",
+      "label": "B"
+    }
+  ],
+  "args": [
+    "--box",
+    "200"
+  ]
+}

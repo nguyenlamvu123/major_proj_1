@@ -1,0 +1,14 @@
+testcase189 — Đích đã tồn tại
+==============================
+
+MỤC ĐÍCH
+    Không bao giờ ghi đè một LMDB đã có.
+
+ĐẦU VÀO
+    LMDB nguồn 1 ảnh; thư mục đích đã có data.mdb.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo có "đã có LMDB"; file đích không bị đổi.
+
+VÌ SAO QUAN TRỌNG
+    Gõ nhầm --dst thành data/lmdb/test/test_us sẽ phá bộ test thật dùng cho mọi số trong báo cáo.

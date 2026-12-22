@@ -1,0 +1,15 @@
+testcase187 — Làm tròn kích thước
+==================================
+
+MỤC ĐÍCH
+    Chốt cách làm tròn khi thu nhỏ.
+
+ĐẦU VÀO
+    Ảnh 333×100 và 1000×3; --box 200, quality mặc định.
+
+KỲ VỌNG
+    333×100 → 200×60 (100·200/333 = 60,06 → 60). 1000×3 → 200×1 (0,6 làm tròn lên tối thiểu 1 px,
+    không được ra 0 px làm PIL lỗi).
+
+VÌ SAO QUAN TRỌNG
+    Test US có ảnh rất dẹt (dòng chữ dài); cạnh 0 px làm hỏng cả lượt dựng LMDB.

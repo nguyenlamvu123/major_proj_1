@@ -47,6 +47,15 @@ kind = "curves"   trademark_ocr.train_curves.build trên <WORK>/runs dựng từ
                   Lightning: validate ở bước cuối epoch). params["models"], params["plot"].
                   -> result.json, files.json (file trong out-dir), md.json (các dòng train_curves.md)
 
+kind = "degrade"  trademark_ocr.degrade_lmdb.main (thí nghiệm T1) trên LMDB nguồn dựng từ
+                  params["images"] [{"w", "h", "mode", "label", "noise"?}] (meta serial giả s1, s2…);
+                  params["args"] = cờ thêm. Cờ phụ: "dst_exists" (đích có sẵn 1 mẫu),
+                  "src_no_num_samples" (nguồn thiếu khoá num-samples), "compare_quality" [q1, q2]
+                  (dựng hai lần, so dung lượng ảnh).
+                  -> result.json (num_samples, cỡ/định dạng/chế độ màu từng ảnh, nhãn & meta giữ
+                     nguyên, tóm tắt), error.json {"code", "stderr"} nếu lỗi, dst_unchanged.json /
+                     dst_created.json cho hai cờ phụ đầu.
+
 MỌI lệnh bash chạy với REPORTS_DIR=<WORK>/reports: 06_eval.sh chuyển báo cáo cũ vào archive,
 để mặc định thì test sẽ dọn reports/ THẬT của repo (đã xảy ra một lần khi viết tính năng này).
 
@@ -306,9 +315,108 @@ def run_case(name: str) -> Path:
         dump(out / "files.json", sorted(p.name for p in out_dir.iterdir()))
         dump(out / "md.json", (out_dir / "train_curves.md").read_text(encoding="utf-8").splitlines())
 
+    elif kind == "degrade":
+        run_degrade(params, out)
+
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
     return out
+
+
+def _write_src_lmdb(path: Path, images: list[dict], with_num_samples: bool = True) -> None:
+    """LMDB nguồn kiểu parseq: ảnh PNG dựng bằng PIL (nhãn giả), meta serial giả."""
+    import io
+    import lmdb
+    import numpy as np
+    from PIL import Image
+    path.mkdir(parents=True, exist_ok=True)
+    env = lmdb.open(str(path), map_size=1 << 26)
+    rng = np.random.default_rng(0)
+    with env.begin(write=True) as txn:
+        for i, spec in enumerate(images, start=1):
+            if spec.get("noise"):
+                arr = rng.integers(0, 256, (spec["h"], spec["w"], 3), dtype=np.uint8)
+                im = Image.fromarray(arr, "RGB")
+            else:
+                im = Image.new(spec["mode"], (spec["w"], spec["h"]))
+            buf = io.BytesIO()
+            im.save(buf, "PNG")
+            txn.put(f"image-{i:09d}".encode(), buf.getvalue())
+            txn.put(f"label-{i:09d}".encode(), spec["label"].encode("utf-8"))
+            txn.put(f"meta-{i:09d}".encode(), json.dumps({"serial_number": f"s{i}"}).encode())
+        if with_num_samples:
+            txn.put(b"num-samples", str(len(images)).encode())
+        else:
+            txn.put(b"khoa-khac", b"x")
+    env.close()
+
+
+def _read_lmdb(path: Path) -> dict:
+    import io
+    import lmdb
+    from PIL import Image
+    env = lmdb.open(str(path), readonly=True, lock=False)
+    with env.begin() as txn:
+        n = int(txn.get(b"num-samples"))
+        rows = []
+        for i in range(1, n + 1):
+            raw = txn.get(f"image-{i:09d}".encode())
+            im = Image.open(io.BytesIO(raw))
+            meta = txn.get(f"meta-{i:09d}".encode())
+            rows.append({"size": list(im.size), "format": im.format, "mode": im.mode, "bytes": len(raw),
+                         "label": txn.get(f"label-{i:09d}".encode()).decode("utf-8"),
+                         "meta": json.loads(meta) if meta else None})
+    env.close()
+    return {"n": n, "rows": rows}
+
+
+def _call_degrade(argv: list[str]) -> tuple[int, str, dict | None]:
+    import contextlib
+    import io
+    from trademark_ocr.degrade_lmdb import main
+    err, std = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(std):
+        code = main(argv)
+    lines = std.getvalue().strip().splitlines()
+    summary = json.loads(lines[-1]) if code == 0 and lines else None   # main in tóm tắt ở dòng cuối
+    return code, err.getvalue(), summary
+
+
+def run_degrade(params: dict, out: Path) -> None:
+    work = out / "work"
+    src, dst = work / "src", work / "dst"
+    _write_src_lmdb(src, params["images"], with_num_samples=not params.get("src_no_num_samples"))
+    if params.get("compare_quality"):
+        sizes, nbytes = [], []
+        for q in params["compare_quality"]:
+            d = work / f"dst_q{q}"
+            code, err, _ = _call_degrade(["--src", str(src), "--dst", str(d), "--quality", str(q)])
+            assert code == 0, err
+            r = _read_lmdb(d)["rows"][0]
+            sizes.append(r["size"]); nbytes.append(r["bytes"])
+        dump(out / "result.json", {"smaller_at_low_quality": nbytes[0] < nbytes[1], "sizes": sizes})
+        return
+    if params.get("dst_exists"):
+        _write_src_lmdb(dst, [{"w": 10, "h": 10, "mode": "RGB", "label": "CU"}])
+        before = (dst / "data.mdb").read_bytes()
+    code, err, summary = _call_degrade(["--src", str(src), "--dst", str(dst), *params.get("args", [])])
+    if params.get("dst_exists"):
+        dump(out / "dst_unchanged.json", (dst / "data.mdb").read_bytes() == before)
+    if params.get("src_no_num_samples"):
+        dump(out / "dst_created.json", (dst / "data.mdb").exists())
+    if code != 0:
+        dump(out / "error.json", {"code": code, "stderr": err})
+        return
+    got, want = _read_lmdb(dst), _read_lmdb(src)
+    dump(out / "result.json", {
+        "num_samples": got["n"],
+        "sizes": [r["size"] for r in got["rows"]],
+        "formats": [r["format"] for r in got["rows"]],
+        "modes": [r["mode"] for r in got["rows"]],
+        "labels_same": [r["label"] for r in got["rows"]] == [r["label"] for r in want["rows"]],
+        "meta_same": [r["meta"] for r in got["rows"]] == [r["meta"] for r in want["rows"]],
+        "summary": {k: summary[k] for k in ("n", "resized", "kept_size")},
+    })
 
 
 def write_events(run_dir: Path, ev: dict) -> None:

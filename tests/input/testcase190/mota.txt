@@ -1,0 +1,14 @@
+testcase190 — Tham số quality có tác dụng
+==========================================
+
+MỤC ĐÍCH
+    Bảo đảm --quality thật sự được truyền vào bộ nén JPEG.
+
+ĐẦU VÀO
+    Một ảnh nhiễu 400×160 (seed cố định), dựng hai lần với --quality 30 và --quality 90.
+
+KỲ VỌNG
+    Bản q30 nhỏ hơn bản q90; cả hai cỡ 200×80.
+
+VÌ SAO QUAN TRỌNG
+    Nếu quality bị bỏ qua (dùng mặc định của PIL), T1 không còn giống cách nén của WIPO.
