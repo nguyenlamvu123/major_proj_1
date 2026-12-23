@@ -1,0 +1,22 @@
+{
+  "kind": "cap",
+  "desc": "Ảnh đúng bằng ngưỡng không bị đổi",
+  "images": [
+    {
+      "w": 2048,
+      "h": 2048,
+      "mode": "RGB",
+      "label": "BIEN"
+    },
+    {
+      "w": 2049,
+      "h": 10,
+      "mode": "RGB",
+      "label": "QUA"
+    }
+  ],
+  "args": [
+    "--max-side",
+    "2048"
+  ]
+}

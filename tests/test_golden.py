@@ -74,6 +74,13 @@ kind = "synth"    trademark_ocr.synth_vi (thí nghiệm T2: ảnh chữ Việt t
                   "cli"    -> synth_vi.main(["build", ...]) hai lần (lần 2 phải lỗi) -> result.json;
                   "config" -> compose_config("tm_parseq_ft_synth") -> result.json.
                   Font "<MPL>/x.ttf" = font đi kèm matplotlib (có sẵn trong venv, không phụ thuộc máy).
+kind = "cap"      trademark_ocr.cap_lmdb.main (sửa OOM khi train K/T2: thu ảnh quá lớn) trên LMDB
+                  nguồn dựng từ params["images"] [{"w", "h", "mode", "label"}] (meta serial giả);
+                  params["args"] = cờ thêm. Cờ phụ: "dst_exists", "src_no_num_samples".
+                  -> result.json (cỡ/định dạng/chế độ màu, ảnh nào giữ nguyên từng byte, nhãn & meta,
+                     tóm tắt), error.json {"code", "stderr"} nếu lỗi, dst_unchanged.json /
+                     dst_created.json cho hai cờ phụ.
+
 
 MỌI lệnh bash chạy với REPORTS_DIR=<WORK>/reports: 06_eval.sh chuyển báo cáo cũ vào archive,
 để mặc định thì test sẽ dọn reports/ THẬT của repo (đã xảy ra một lần khi viết tính năng này).
@@ -340,6 +347,8 @@ def run_case(name: str) -> Path:
         run_degrade(params, out)
     elif kind == "synth":
         run_synth(params, out)
+    elif kind == "cap":
+        run_cap(params, out)
 
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
@@ -723,6 +732,83 @@ def run_synth(params: dict, out: Path) -> None:
         raise ValueError(f"synth: mode lạ {mode!r}")
 
 
+
+def _cap_write_src(path: Path, images: list[dict], with_num_samples: bool = True) -> None:
+    """LMDB nguồn kiểu parseq: ảnh PNG một màu dựng bằng PIL (nhãn giả), meta serial giả."""
+    import io
+    import lmdb
+    from PIL import Image
+    path.mkdir(parents=True, exist_ok=True)
+    env = lmdb.open(str(path), map_size=1 << 27)
+    with env.begin(write=True) as txn:
+        for i, spec in enumerate(images, start=1):
+            im = Image.new(spec["mode"], (spec["w"], spec["h"]))
+            buf = io.BytesIO()
+            im.save(buf, "PNG")
+            txn.put(f"image-{i:09d}".encode(), buf.getvalue())
+            txn.put(f"label-{i:09d}".encode(), spec["label"].encode("utf-8"))
+            txn.put(f"meta-{i:09d}".encode(), json.dumps({"serial_number": f"s{i}"}).encode())
+        if with_num_samples:
+            txn.put(b"num-samples", str(len(images)).encode())
+        else:
+            txn.put(b"khoa-khac", b"x")
+    env.close()
+
+
+def _cap_read(path: Path) -> list[dict]:
+    import io
+    import lmdb
+    from PIL import Image
+    env = lmdb.open(str(path), readonly=True, lock=False)
+    rows = []
+    with env.begin() as txn:
+        for i in range(1, int(txn.get(b"num-samples")) + 1):
+            raw = txn.get(f"image-{i:09d}".encode())
+            im = Image.open(io.BytesIO(raw))
+            meta = txn.get(f"meta-{i:09d}".encode())
+            rows.append({"raw": raw, "size": list(im.size), "format": im.format, "mode": im.mode,
+                         "label": txn.get(f"label-{i:09d}".encode()).decode("utf-8"),
+                         "meta": json.loads(meta) if meta else None})
+    env.close()
+    return rows
+
+
+def run_cap(params: dict, out: Path) -> None:
+    import contextlib
+    import io
+    from trademark_ocr.cap_lmdb import main
+    work = out / "work"
+    src, dst = work / "src", work / "dst"
+    _cap_write_src(src, params["images"], with_num_samples=not params.get("src_no_num_samples"))
+    if params.get("dst_exists"):
+        _cap_write_src(dst, [{"w": 10, "h": 10, "mode": "RGB", "label": "CU"}])
+        before = (dst / "data.mdb").read_bytes()
+    err, std = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(std):
+        code = main(["--src", str(src), "--dst", str(dst), *params.get("args", [])])
+    if params.get("dst_exists"):
+        dump(out / "dst_unchanged.json", (dst / "data.mdb").read_bytes() == before)
+    if params.get("src_no_num_samples"):
+        dump(out / "dst_created.json", (dst / "data.mdb").exists())
+    if code != 0:
+        dump(out / "error.json", {"code": code, "stderr": err.getvalue()})
+        return
+    summary = json.loads(std.getvalue().strip().splitlines()[-1])     # main in tóm tắt ở dòng cuối
+    got, want = _cap_read(dst), _cap_read(src)
+    res = {
+        "num_samples": len(got),
+        "sizes": [r["size"] for r in got],
+        "formats": [r["format"] for r in got],
+        "small_bytes_identical": [g["raw"] == w["raw"] for g, w in zip(got, want)],
+        "labels_same": [r["label"] for r in got] == [r["label"] for r in want],
+        "meta_same": [r["meta"] for r in got] == [r["meta"] for r in want],
+        "summary": {k: summary[k] for k in ("n", "capped", "kept")},
+    }
+    if any(spec["mode"] != "RGB" for spec in params["images"]):
+        res = {**res, "modes": [r["mode"] for r in got]}
+        res = {k: res[k] for k in ("num_samples", "sizes", "formats", "modes", "small_bytes_identical",
+                                   "labels_same", "meta_same", "summary")}
+    dump(out / "result.json", res)
 def write_events(run_dir: Path, ev: dict) -> None:
     """Một file events TensorBoard đúng tên ``ev["name"]`` (thứ tự file theo tên quyết định
     run nào "train tiếp" sau), cùng bố cục bước như parseq/Lightning ghi thật."""

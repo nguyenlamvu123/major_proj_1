@@ -1,0 +1,15 @@
+testcase205 — Chế độ màu của ảnh bị thu
+========================================
+
+MỤC ĐÍCH
+    Ảnh bị thu được convert("RGB") trước khi resize, đúng như strhub LmdbDataset làm lúc đọc,
+    nên model thấy cùng nội dung; resize ảnh P trực tiếp chỉ dùng được NEAREST và làm răng cưa.
+
+ĐẦU VÀO
+    Ba ảnh 3000×600 ở chế độ P, RGBA, L; --max-side 1500.
+
+KỲ VỌNG
+    Cả ba ra PNG RGB 1500×300.
+
+VÌ SAO QUAN TRỌNG
+    Giữ nguyên chế độ P khi resize sẽ đổi chất lượng ảnh so với đường đọc gốc.

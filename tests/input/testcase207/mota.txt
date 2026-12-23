@@ -1,0 +1,14 @@
+testcase207 — Nguồn hỏng
+=========================
+
+MỤC ĐÍCH
+    Dừng sớm khi nguồn không phải LMDB parseq hoàn chỉnh.
+
+ĐẦU VÀO
+    data.mdb không có khoá num-samples.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo có "không có num-samples"; không tạo LMDB đích.
+
+VÌ SAO QUAN TRỌNG
+    LMDB dựng dở bị đọc như tập rỗng sẽ cho một run train 0 mẫu.

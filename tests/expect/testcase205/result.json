@@ -1,0 +1,39 @@
+{
+  "num_samples": 3,
+  "sizes": [
+    [
+      1500,
+      300
+    ],
+    [
+      1500,
+      300
+    ],
+    [
+      1500,
+      300
+    ]
+  ],
+  "formats": [
+    "PNG",
+    "PNG",
+    "PNG"
+  ],
+  "modes": [
+    "RGB",
+    "RGB",
+    "RGB"
+  ],
+  "small_bytes_identical": [
+    false,
+    false,
+    false
+  ],
+  "labels_same": true,
+  "meta_same": true,
+  "summary": {
+    "n": 3,
+    "capped": 3,
+    "kept": 0
+  }
+}

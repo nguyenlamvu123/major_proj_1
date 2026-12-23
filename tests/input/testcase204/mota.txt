@@ -1,0 +1,14 @@
+testcase204 — Biên của ngưỡng
+==============================
+
+MỤC ĐÍCH
+    Chốt điều kiện "cạnh dài > max_side" (lớn hơn hẳn mới thu).
+
+ĐẦU VÀO
+    Ảnh 2048×2048 và 2049×10; --max-side 2048.
+
+KỲ VỌNG
+    2048×2048 giữ nguyên từng byte; 2049×10 → 2048×10.
+
+VÌ SAO QUAN TRỌNG
+    Lệch biên một pixel thì số ảnh bị đổi khác với số báo cáo.
