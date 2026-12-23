@@ -1,0 +1,7 @@
+Mục đích: kiểm config Hydra tm_parseq_ft_wipo của W1.
+Đầu vào: compose_config("tm_parseq_ft_wipo") không override.
+Kỳ vọng: khởi tạo từ last.ckpt của parseq_ft (checkpoint chấm trong báo cáo); lr ghi 7e-4 như
+parseq_ft (strhub nhân 64/256 nên lr đỉnh thật 1,75e-4, gấp 5 lần T2); 3 epoch; batch 64; charset 217;
+dữ liệu ${DATA_ROOT}/w1_wipo/lmdb, train_dir mix; normalize_unicode=false để giữ dấu; 3 worker; CPU.
+Vì sao quan trọng: T2 học chậm một phần vì lr thật chỉ 3,5e-5; quên normalize_unicode=false thì strhub
+xoá hết dấu tiếng Việt và W1 vô nghĩa.

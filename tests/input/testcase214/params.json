@@ -1,0 +1,18 @@
+{
+  "kind": "wipo",
+  "mode": "dst_exists",
+  "desc": "build từ chối ghi đè LMDB đã có",
+  "rows": [
+    {
+      "serial_number": "4300000001",
+      "word_mark": "sông hồng",
+      "img": {
+        "kind": "blocks",
+        "seed": 21
+      }
+    }
+  ],
+  "n_vn": 1,
+  "n_plain": 0,
+  "seed": 1
+}

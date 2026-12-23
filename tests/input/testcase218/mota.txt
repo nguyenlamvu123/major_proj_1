@@ -1,0 +1,5 @@
+Mục đích: make_layout phải từ chối hai tình huống sai.
+Đầu vào: (1) val_vn trỏ tới thư mục không có LMDB; (2) thư mục gốc đã có lmdb/.
+Kỳ vọng: (1) WipoError "không thấy LMDB" và không tạo dở thư mục lmdb/; (2) WipoError "đã có".
+Vì sao quan trọng: thiếu một LMDB val thì strhub vẫn chạy nhưng chọn checkpoint chỉ theo US; ghi đè
+bố cục cũ thì lượt train khác đang đọc bị đổi dữ liệu.

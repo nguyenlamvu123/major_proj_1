@@ -47,6 +47,19 @@ kind = "curves"   trademark_ocr.train_curves.build trên <WORK>/runs dựng từ
                   Lightning: validate ở bước cuối epoch). params["models"], params["plot"].
                   -> result.json, files.json (file trong out-dir), md.json (các dòng train_curves.md)
 
+kind = "wipo"     trademark_ocr.wipo_lmdb (thí nghiệm W1: dữ liệu train từ lượt cào WIPO). params["mode"]:
+                  "normalize" -> normalize_label / mark_key trên params["inputs"] / ["key_inputs"];
+                  "scan"      -> scan_rows trên lượt cào giả dựng từ params["rows"] + params["exclude"];
+                  "order"     -> order_pools + take (khử trùng nhãn, tái lập theo seed, thiếu mẫu);
+                  "rare"      -> order_pools với từng params["cases"] {rare_below, take}: nhãn có chữ hiếm đứng đầu;
+                  "near_dup"  -> NearDupChecker(params["refs"]) trên params["cands"] -> result.json;
+                  "build"     -> build(...) -> result.json; "dst_exists" -> error.json;
+                  "subset"    -> subset_lmdb trên LMDB giả 10 mẫu -> result.json / error.json;
+                  "layout"    -> make_layout + đọc lại bằng strhub build_tree_dataset;
+                  "layout_err"-> các lỗi của make_layout; "cli" -> main([...]); "config" -> compose_config.
+       Ảnh giả: {"kind": "blocks"|"white_text"|"blank"|"corrupt", "seed", "w", "h", "quality"}; hàng
+       có "img" thì có file images/<serial>.jpg. Mỗi hàng thêm "applicant" giả để kiểm không lọt vào LMDB.
+
 MỌI lệnh bash chạy với REPORTS_DIR=<WORK>/reports: 06_eval.sh chuyển báo cáo cũ vào archive,
 để mặc định thì test sẽ dọn reports/ THẬT của repo (đã xảy ra một lần khi viết tính năng này).
 
@@ -306,9 +319,270 @@ def run_case(name: str) -> Path:
         dump(out / "files.json", sorted(p.name for p in out_dir.iterdir()))
         dump(out / "md.json", (out_dir / "train_curves.md").read_text(encoding="utf-8").splitlines())
 
+    elif kind == "wipo":
+        run_wipo(params, out)
+
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
     return out
+
+
+#: chủ đơn giả ghi vào rows.jsonl của lượt cào giả: không được xuất hiện trong LMDB sinh ra
+_FAKE_APPLICANT = "NGUYỄN VĂN GIẢ"
+
+
+def _wipo_image(spec: dict) -> bytes:
+    """Ảnh giả tất định theo ``spec`` (xem docstring kind "wipo")."""
+    import io
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    kind = spec.get("kind", "blocks")
+    w, h, q = spec.get("w", 128), spec.get("h", 64), spec.get("quality", 95)
+    if kind == "corrupt":
+        return b"khong phai anh"
+    if kind == "blocks":
+        grid = np.random.RandomState(spec["seed"]).randint(0, 256, (4, 8)).astype("uint8")
+        im = Image.fromarray(grid, "L").resize((w, h), Image.NEAREST).convert("RGB")
+    elif kind == "white_text":
+        # nền trắng + một khối đen nhỏ (giả dòng chữ); seed đổi vị trí khối
+        im = Image.new("RGB", (w, h), "white")
+        x0 = 8 + 28 * (spec["seed"] % 4)
+        ImageDraw.Draw(im).rectangle([x0, 25, x0 + 30, 39], fill="black")
+    elif kind == "blank":
+        im = Image.new("RGB", (w, h), "white")
+    else:
+        raise ValueError(f"ảnh giả: kind lạ {kind!r}")
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=q)
+    return buf.getvalue()
+
+
+def _wipo_run(work: Path, rows: list[dict]) -> Path:
+    """Thư mục lượt cào giả: rows.jsonl + images/<serial>.jpg (chỉ hàng có "img")."""
+    run = work / "run"
+    (run / "images").mkdir(parents=True)
+    with (run / "rows.jsonl").open("w", encoding="utf-8") as fh:
+        for r in rows:
+            rec = {"serial_number": r["serial_number"], "word_mark": r.get("word_mark"),
+                   "applicant": _FAKE_APPLICANT, "filing_date": "01.01.2020"}
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            if "img" in r:
+                (run / "images" / f"{r['serial_number']}.jpg").write_bytes(_wipo_image(r["img"]))
+    return run
+
+
+def _wipo_exclude_csv(work: Path, rows: list[dict]) -> Path:
+    import csv
+    path = work / "exclude.csv"
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["serial_number", "word_mark", "applicant"])
+        w.writeheader()
+        for r in rows:
+            w.writerow({"serial_number": r["serial_number"], "word_mark": r["word_mark"],
+                        "applicant": _FAKE_APPLICANT})
+    return path
+
+
+def _wipo_lmdb(path: Path, images: list[bytes], labels: list[str] | None = None,
+               metas: list[dict] | None = None) -> None:
+    import lmdb
+    path.mkdir(parents=True, exist_ok=True)
+    env = lmdb.open(str(path), map_size=1 << 24)
+    with env.begin(write=True) as txn:
+        for i, img in enumerate(images, 1):
+            txn.put(f"image-{i:09d}".encode(), img)
+            txn.put(f"label-{i:09d}".encode(), (labels[i - 1] if labels else "REF").encode())
+            if metas:
+                txn.put(f"meta-{i:09d}".encode(), json.dumps(metas[i - 1]).encode())
+        txn.put(b"num-samples", str(len(images)).encode())
+    env.close()
+
+
+def _read_lmdb(path: Path) -> list[dict]:
+    import lmdb
+    env = lmdb.open(str(path), readonly=True, lock=False)
+    rows = []
+    with env.begin() as txn:
+        n = int(txn.get(b"num-samples"))
+        for i in range(1, n + 1):
+            meta = txn.get(f"meta-{i:09d}".encode())
+            rows.append({"image": txn.get(f"image-{i:09d}".encode()),
+                         "label": txn.get(f"label-{i:09d}".encode()).decode("utf-8"),
+                         "meta": json.loads(meta) if meta else None})
+        all_values = b"".join(v for _, v in txn.cursor())
+    env.close()
+    return rows, all_values
+
+
+def run_wipo(params: dict, out: Path) -> None:
+    import contextlib
+    import io
+    from trademark_ocr import wipo_lmdb as wl
+
+    mode = params["mode"]
+    work = out / "work"
+    work.mkdir(parents=True, exist_ok=True)
+    if mode == "normalize":
+        dump(out / "result.json", {"labels": [wl.normalize_label(s) for s in params["inputs"]],
+                                   "keys": [wl.mark_key(s) for s in params["key_inputs"]]})
+    elif mode == "scan":
+        run = _wipo_run(work, params["rows"])
+        excl = params.get("exclude", [])
+        cands, counts = wl.scan_rows(run / "rows.jsonl", run / "images",
+                                     exclude_serials={r["serial_number"] for r in excl},
+                                     exclude_keys={wl.mark_key(r["word_mark"]) for r in excl})
+        dump(out / "result.json", {"counts": counts, "kept": [[c.serial, c.label] for c in cands]})
+    elif mode in ("order", "rare"):
+        run = _wipo_run(work, params["rows"])
+        cands, _ = wl.scan_rows(run / "rows.jsonl", run / "images", exclude_serials=set(), exclude_keys=set())
+        if mode == "order":
+            a = wl.order_pools(cands, seed=params["seed"], rare_below=0)
+            b = wl.order_pools(cands, seed=params["seed"], rare_below=0)
+            c = wl.order_pools(cands, seed=params["other_seed"], rare_below=0)
+            sig = lambda p: ([x.serial for x in p.vn], [x.serial for x in p.plain])
+            dump(out / "result.json", {
+                "n_cands": len(cands), "deduped_away": a.deduped_away,
+                "pool_vn": len(a.vn), "pool_plain": len(a.plain),
+                "vn_labels": sorted(x.label for x in a.vn),
+                "plain_keys": sorted(wl.mark_key(x.label) for x in a.plain),
+                "same_seed_equal": sig(a) == sig(b), "diff_seed_differs": sig(a) != sig(c),
+                "take_vn": len(wl.take(a.vn, params["take_vn"])[0]),
+                "take_plain": len(wl.take(a.plain, params["take_plain"])[0])})
+        else:
+            res = {}
+            for case in params["cases"]:
+                p = wl.order_pools(cands, seed=params["seed"], rare_below=case["rare_below"])
+                taken, _ = wl.take(p.vn, case["take"])
+                res[f"rare_below={case['rare_below']}"] = {"rare": p.rare, "taken": sorted(x.label for x in taken)}
+            dump(out / "result.json", res)
+    elif mode == "near_dup":
+        checker = wl.NearDupChecker([_wipo_image(s) for s in params["refs"]], min_corr=params.get("min_corr", 0.95))
+        dump(out / "result.json", [checker(_wipo_image(s)) for s in params["cands"]])
+    elif mode in ("build", "dst_exists"):
+        run = _wipo_run(work, params["rows"])
+        excl = _wipo_exclude_csv(work, params.get("exclude", []))
+        ref = work / "ref"
+        _wipo_lmdb(ref, [_wipo_image(s) for s in params.get("refs", [])])
+        dst = work / "w1"
+        if mode == "dst_exists":
+            _wipo_lmdb(dst, [_wipo_image({"seed": 1})])
+        try:
+            wl.build(run, dst, exclude_csv=excl, ref_lmdbs=[ref], n_vn=params["n_vn"],
+                     n_plain=params["n_plain"], seed=params["seed"], rare_below=params.get("rare_below", 0))
+        except wl.WipoError as exc:
+            dump(out / "error.json", {"code": 1, "stderr": str(exc)})
+            return
+        from strhub.data.dataset import build_tree_dataset
+        from trademark_ocr.charset import CHARSET_VI
+        rows, values = _read_lmdb(dst)
+        src = {r["serial_number"]: r for r in params["rows"]}
+        stats = json.loads((dst / "stats.json").read_text(encoding="utf-8"))
+        vn = [r["label"] for r in rows if any(not ch.isascii() and ch.isalpha() for ch in r["label"])]
+        n_vn_letters = sum(1 for r in rows for ch in r["label"] if not ch.isascii() and ch.isalpha())
+        dump(out / "result.json", {
+            "num_samples": len(rows),
+            "labels_upper": all(r["label"] == r["label"].upper() for r in rows),
+            "vn_labels_ok": len(vn) == params["expect_n_vn"] and set(vn) <= set(params["vn_pool"]),
+            "plain_labels": sorted(r["label"] for r in rows if r["label"] not in vn),
+            "images_identical": all(r["image"] == _wipo_image(src[r["meta"]["serial_number"]]["img"]) for r in rows),
+            "meta_ok": all(set(r["meta"]) == {"source", "serial_number"} and r["meta"]["source"] == "wipo" for r in rows),
+            "no_applicant": _FAKE_APPLICANT.encode() not in values,
+            "strhub_len": len(build_tree_dataset(str(dst), CHARSET_VI, 25, 0, False, False)),
+            "stats": {k: stats[k] for k in ("n", "n_vn", "n_plain", "rejected", "pool_vn", "pool_plain")},
+            "stats_scan_excluded_serial": stats["scan"]["excluded_serial"],
+            "stats_letters_sum_ok": sum(stats["vn_letter_counts"].values()) == n_vn_letters})
+    elif mode == "subset":
+        n_src = 10
+        src = work / "src"
+        _wipo_lmdb(src, [_wipo_image({"seed": 100 + i}) for i in range(n_src)],
+                   [f"L{i:02d}" for i in range(1, n_src + 1)],
+                   [{"serial_number": f"S{i:02d}"} for i in range(1, n_src + 1)])
+        try:
+            summary = wl.subset_lmdb(src, work / "a", n=params["n"], seed=params["seed"])
+        except wl.WipoError as exc:
+            dump(out / "error.json", {"code": 1, "stderr": str(exc)})
+            return
+        wl.subset_lmdb(src, work / "b", n=params["n"], seed=params["seed"])
+        wl.subset_lmdb(src, work / "c", n=params["n"], seed=params["other_seed"])
+        src_rows = {r["label"]: r for r in _read_lmdb(src)[0]}
+        a, b, c = (_read_lmdb(work / k)[0] for k in "abc")
+        dump(out / "result.json", {
+            "summary": summary, "num_samples": len(a),
+            "all_from_src": all(r["image"] == src_rows[r["label"]]["image"] and r["meta"] == src_rows[r["label"]]["meta"] for r in a),
+            "distinct": len({r["label"] for r in a}) == len(a),
+            "same_seed_equal": [r["label"] for r in a] == [r["label"] for r in b],
+            "diff_seed_differs": {r["label"] for r in a} != {r["label"] for r in c}})
+    elif mode in ("layout", "layout_err"):
+        from strhub.data.dataset import build_tree_dataset
+        from trademark_ocr.charset import CHARSET_VI
+        src = {k: work / "src" / k for k in ("wipo", "us", "val_us", "val_vn")}
+        for k, p in src.items():
+            _wipo_lmdb(p, [_wipo_image({"seed": 1})] * params["sizes"][k])
+        root = work / "w1"
+        if mode == "layout":
+            wl.make_layout(root, **src)
+            train = build_tree_dataset(str(root / "lmdb" / "train" / "mix"), CHARSET_VI, 25, 0, False, False)
+            val = build_tree_dataset(str(root / "lmdb" / "val"), CHARSET_VI, 25, 0, False, False)
+            links = [root / "lmdb" / "train" / "mix" / "wipo", root / "lmdb" / "train" / "mix" / "us",
+                     root / "lmdb" / "val" / "us", root / "lmdb" / "val" / "vn"]
+            dump(out / "result.json", {
+                "train_datasets": len(train.datasets), "train_total": len(train),
+                "val_datasets": len(val.datasets), "val_total": len(val),
+                "links_absolute": all(l.is_symlink() and Path(os.readlink(l)).is_absolute() for l in links)})
+        else:
+            res = {}
+            bad = dict(src, val_vn=work / "khong_co")
+            try:
+                wl.make_layout(work / "w1_missing", **bad)
+                res["missing_lmdb_err"] = False
+            except wl.WipoError as exc:
+                res["missing_lmdb_err"] = "không thấy LMDB" in str(exc)
+            res["missing_left_nothing"] = not (work / "w1_missing" / "lmdb").exists()
+            (root / "lmdb").mkdir(parents=True)
+            try:
+                wl.make_layout(root, **src)
+                res["root_exists_err"] = False
+            except wl.WipoError as exc:
+                res["root_exists_err"] = "đã có" in str(exc)
+            dump(out / "result.json", res)
+    elif mode == "cli":
+        run = _wipo_run(work, params["rows"])
+        excl = _wipo_exclude_csv(work, [])
+        ref = work / "ref"
+        _wipo_lmdb(ref, [_wipo_image({"kind": "blank"})])
+        build_argv = ["build", "--run", str(run), "--out", str(work / "w1"), "--exclude-csv", str(excl),
+                      "--ref-lmdb", str(ref), "--n-vn", "5", "--n-plain", "5", "--seed", "1", "--rare-below", "0"]
+        res = {}
+        for tag, argv in (("build1", build_argv), ("build2", build_argv),
+                          ("subset", ["subset", "--src", str(work / "w1"), "--dst", str(work / "w1s"), "--n", "1", "--seed", "1"]),
+                          ("layout", ["layout", "--root", str(work / "lay"), "--wipo", str(work / "w1"), "--us", str(work / "w1s"),
+                                      "--val-us", str(ref), "--val-vn", str(ref)])):
+            so, se = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(so), contextlib.redirect_stderr(se):
+                code = wl.main(argv)
+            res[f"{tag}_code"] = code
+            if code == 0:
+                last = json.loads(so.getvalue().strip().splitlines()[-1])
+                res[f"{tag}_out"] = {k: last[k] for k in ("n", "links") if k in last}
+            else:
+                res[f"{tag}_err_ok"] = "đã có LMDB" in se.getvalue()
+        dump(out / "result.json", res)
+    elif mode == "config":
+        from trademark_ocr.train_utils import compose_config
+        cfg = compose_config("tm_parseq_ft_wipo", [])
+        m = cfg.model
+        dump(out / "result.json", {
+            "name": m.name, "target": m.target,
+            "init_from_tail": "/".join(Path(str(m.init_from)).parts[-5:]),
+            "lr": float(m.lr), "batch_size": int(m.batch_size), "img_size": list(m.img_size),
+            "max_label_length": int(m.max_label_length), "charset_len": len(m.charset_train),
+            "root_dir_tail": "/".join(Path(str(cfg.data.root_dir)).parts[-2:]),
+            "train_dir": cfg.data.train_dir, "normalize_unicode": bool(cfg.data.normalize_unicode),
+            "remove_whitespace": bool(cfg.data.remove_whitespace), "num_workers": int(cfg.data.num_workers),
+            "max_epochs": int(cfg.trainer.max_epochs), "accelerator": cfg.trainer.accelerator})
+    else:
+        raise ValueError(f"wipo: mode lạ {mode!r}")
 
 
 def write_events(run_dir: Path, ev: dict) -> None:

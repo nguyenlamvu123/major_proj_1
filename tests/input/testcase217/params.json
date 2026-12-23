@@ -1,0 +1,11 @@
+{
+  "kind": "wipo",
+  "mode": "layout",
+  "desc": "make_layout: train/mix/{wipo,us} và val/{us,vn} bằng symlink tuyệt đối, strhub đọc được",
+  "sizes": {
+    "wipo": 3,
+    "us": 2,
+    "val_us": 2,
+    "val_vn": 1
+  }
+}

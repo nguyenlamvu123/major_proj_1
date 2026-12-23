@@ -1,0 +1,96 @@
+{
+  "kind": "wipo",
+  "mode": "build",
+  "desc": "build: LMDB W1 đủ số mẫu, nhãn HOA, ảnh giữ nguyên byte, meta không có chủ đơn, stats đúng",
+  "rows": [
+    {
+      "serial_number": "4300000001",
+      "word_mark": "sông hồng",
+      "img": {
+        "kind": "blocks",
+        "seed": 21
+      }
+    },
+    {
+      "serial_number": "4300000002",
+      "word_mark": "cầu giấy",
+      "img": {
+        "kind": "blocks",
+        "seed": 22
+      }
+    },
+    {
+      "serial_number": "4300000003",
+      "word_mark": "Đà Nẵng",
+      "img": {
+        "kind": "blocks",
+        "seed": 23
+      }
+    },
+    {
+      "serial_number": "4300000004",
+      "word_mark": "alpha",
+      "img": {
+        "kind": "blocks",
+        "seed": 24
+      }
+    },
+    {
+      "serial_number": "4300000005",
+      "word_mark": "beta",
+      "img": {
+        "kind": "blocks",
+        "seed": 25
+      }
+    },
+    {
+      "serial_number": "4300000006",
+      "word_mark": "gamma",
+      "img": {
+        "kind": "blocks",
+        "seed": 26
+      }
+    },
+    {
+      "serial_number": "4300000007",
+      "word_mark": "delta",
+      "img": {
+        "kind": "corrupt"
+      }
+    },
+    {
+      "serial_number": "4300000008",
+      "word_mark": "omega",
+      "img": {
+        "kind": "blocks",
+        "seed": 27
+      }
+    }
+  ],
+  "exclude": [
+    {
+      "serial_number": "4300000008",
+      "word_mark": "không liên quan"
+    }
+  ],
+  "refs": [
+    {
+      "kind": "blocks",
+      "seed": 26
+    },
+    {
+      "kind": "blocks",
+      "seed": 99
+    }
+  ],
+  "n_vn": 2,
+  "n_plain": 3,
+  "seed": 7,
+  "rare_below": 0,
+  "expect_n_vn": 2,
+  "vn_pool": [
+    "SÔNG HỒNG",
+    "CẦU GIẤY",
+    "ĐÀ NẴNG"
+  ]
+}

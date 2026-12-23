@@ -1,0 +1,8 @@
+{
+  "kind": "wipo",
+  "mode": "subset",
+  "desc": "subset_lmdb: chép đúng n mẫu ngẫu nhiên, giữ nguyên ảnh/nhãn/meta, tái lập theo seed",
+  "n": 4,
+  "seed": 3,
+  "other_seed": 4
+}

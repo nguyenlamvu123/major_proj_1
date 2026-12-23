@@ -1,0 +1,11 @@
+Mục đích: kiểm NearDupChecker loại ảnh train trùng hoặc gần trùng ảnh tập test VN.
+Đầu vào: 3 ảnh tham chiếu (ảnh khối ngẫu nhiên seed 11; nền trắng có một khối đen; ảnh trắng trơn).
+9 ảnh ứng viên: seed 11 nén lại q40; seed 11 phóng to cùng tỉ lệ; seed 12 khác hẳn; nền trắng khối đen
+cùng vị trí nén q60; khối đen ở vị trí khác; ảnh trắng giống từng byte; ảnh trắng khác cỡ; byte không
+phải ảnh; seed 11 nhưng dựng đứng (tỉ lệ khác).
+Kỳ vọng: near_dup cho ảnh nén lại, phóng to, nền trắng cùng chữ, ảnh trắng trùng byte; None cho ảnh
+khác nội dung, khác vị trí chữ, ảnh trắng khác cỡ (ảnh phẳng không có tương quan, chỉ loại khi trùng
+byte), ảnh khác tỉ lệ; bad_image cho byte hỏng.
+Vì sao quan trọng: cùng một logo hay được nộp nhiều đơn với chữ nhãn hơi khác; khoá nhãn không bắt
+được, phải so ảnh. Ngược lại nhiều nhãn chỉ là chữ nhỏ trên nền trắng: so kiểu hash thô sẽ loại nhầm
+hàng loạt, nên ảnh gần phẳng không được coi là trùng chỉ vì cùng trắng.

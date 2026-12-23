@@ -1,0 +1,11 @@
+{
+  "kind": "wipo",
+  "mode": "layout_err",
+  "desc": "make_layout báo lỗi khi thiếu LMDB đích hoặc bố cục đã có",
+  "sizes": {
+    "wipo": 1,
+    "us": 1,
+    "val_us": 1,
+    "val_vn": 1
+  }
+}
