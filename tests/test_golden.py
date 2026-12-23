@@ -399,7 +399,7 @@ def _wipo_lmdb(path: Path, images: list[bytes], labels: list[str] | None = None,
     env.close()
 
 
-def _read_lmdb(path: Path) -> list[dict]:
+def _wipo_read_lmdb(path: Path) -> tuple[list[dict], bytes]:
     import lmdb
     env = lmdb.open(str(path), readonly=True, lock=False)
     rows = []
@@ -475,7 +475,7 @@ def run_wipo(params: dict, out: Path) -> None:
             return
         from strhub.data.dataset import build_tree_dataset
         from trademark_ocr.charset import CHARSET_VI
-        rows, values = _read_lmdb(dst)
+        rows, values = _wipo_read_lmdb(dst)
         src = {r["serial_number"]: r for r in params["rows"]}
         stats = json.loads((dst / "stats.json").read_text(encoding="utf-8"))
         vn = [r["label"] for r in rows if any(not ch.isascii() and ch.isalpha() for ch in r["label"])]
@@ -505,8 +505,8 @@ def run_wipo(params: dict, out: Path) -> None:
             return
         wl.subset_lmdb(src, work / "b", n=params["n"], seed=params["seed"])
         wl.subset_lmdb(src, work / "c", n=params["n"], seed=params["other_seed"])
-        src_rows = {r["label"]: r for r in _read_lmdb(src)[0]}
-        a, b, c = (_read_lmdb(work / k)[0] for k in "abc")
+        src_rows = {r["label"]: r for r in _wipo_read_lmdb(src)[0]}
+        a, b, c = (_wipo_read_lmdb(work / k)[0] for k in "abc")
         dump(out / "result.json", {
             "summary": summary, "num_samples": len(a),
             "all_from_src": all(r["image"] == src_rows[r["label"]]["image"] and r["meta"] == src_rows[r["label"]]["meta"] for r in a),
