@@ -1,0 +1,10 @@
+Mục đích: kiểm normalize_label (chữ nhãn WIPO -> nhãn train) và mark_key (khoá khử trùng).
+Đầu vào: 11 chuỗi: khoảng trắng thừa đầu/cuối/giữa, tab, xuống dòng; chữ Việt dạng NFD (e + dấu nặng
++ dấu mũ tách rời); chuỗi rỗng và chỉ có khoảng trắng; đúng 25 và 26 ký tự; ký tự ™ ngoài bảng 217;
+"straße" (ß viết HOA thành SS); chữ Việt có &. Thêm 3 chuỗi cho mark_key.
+Kỳ vọng: nhãn luôn NFC, viết HOA, khoảng trắng gộp thành một dấu cách; nhãn rỗng, dài hơn 25 ký tự
+(tính sau khi viết HOA) hoặc có ký tự ngoài bảng trả None. mark_key bỏ hết khoảng trắng rồi viết HOA,
+nên NFD và NFC cho cùng một khoá.
+Vì sao quan trọng: người dùng chốt ngày 23/12/2026 nhãn train W1 gộp hết về chữ HOA. NFD lọt vào thì
+strhub (normalize_unicode=false) bỏ dấu tách rời và model học sai chữ; khoá khử trùng lệch thì nhãn
+trùng tập test VN 2.000 lọt vào train.

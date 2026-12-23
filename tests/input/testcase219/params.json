@@ -1,0 +1,31 @@
+{
+  "kind": "wipo",
+  "mode": "cli",
+  "desc": "main: build/subset/layout in JSON ở dòng cuối, build lần 2 trả 1",
+  "rows": [
+    {
+      "serial_number": "4400000001",
+      "word_mark": "an bình",
+      "img": {
+        "kind": "blocks",
+        "seed": 1
+      }
+    },
+    {
+      "serial_number": "4400000002",
+      "word_mark": "minh",
+      "img": {
+        "kind": "blocks",
+        "seed": 2
+      }
+    },
+    {
+      "serial_number": "4400000003",
+      "word_mark": "toan",
+      "img": {
+        "kind": "blocks",
+        "seed": 3
+      }
+    }
+  ]
+}

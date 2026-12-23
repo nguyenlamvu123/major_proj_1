@@ -1,0 +1,5 @@
+Mục đích: build không được ghi đè LMDB đích đã có data.mdb.
+Đầu vào: thư mục đích đã có một LMDB 1 mẫu.
+Kỳ vọng: WipoError chứa "đã có LMDB"; LMDB cũ giữ nguyên.
+Vì sao quan trọng: dựng lại nhầm lên dữ liệu đang được một lượt train đọc sẽ làm hỏng lượt train đó;
+muốn dựng lại thì phải tự xoá thư mục cũ.

@@ -1,0 +1,4 @@
+Mục đích: subset_lmdb phải báo lỗi rõ khi xin nhiều mẫu hơn nguồn có.
+Đầu vào: LMDB nguồn 10 mẫu, xin 11.
+Kỳ vọng: WipoError chứa "chỉ có 10 mẫu"; không tạo LMDB đích.
+Vì sao quan trọng: lặng lẽ trả ít mẫu hơn thì tỉ lệ US/WIPO của W1 sai mà không ai biết.

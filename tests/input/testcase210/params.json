@@ -1,0 +1,88 @@
+{
+  "kind": "wipo",
+  "mode": "order",
+  "desc": "order_pools: một mẫu mỗi khoá nhãn, tách nhóm có chữ Việt, tái lập theo seed; take thiếu mẫu",
+  "rows": [
+    {
+      "serial_number": "4100000001",
+      "word_mark": "bình",
+      "img": {
+        "seed": 1
+      }
+    },
+    {
+      "serial_number": "4100000002",
+      "word_mark": "cầu",
+      "img": {
+        "seed": 2
+      }
+    },
+    {
+      "serial_number": "4100000003",
+      "word_mark": "đông",
+      "img": {
+        "seed": 3
+      }
+    },
+    {
+      "serial_number": "4100000004",
+      "word_mark": "hà nội",
+      "img": {
+        "seed": 4
+      }
+    },
+    {
+      "serial_number": "4100000005",
+      "word_mark": "vũ",
+      "img": {
+        "seed": 5
+      }
+    },
+    {
+      "serial_number": "4100000006",
+      "word_mark": "anh",
+      "img": {
+        "seed": 6
+      }
+    },
+    {
+      "serial_number": "4100000007",
+      "word_mark": "ANH",
+      "img": {
+        "seed": 7
+      }
+    },
+    {
+      "serial_number": "4100000008",
+      "word_mark": "A NH",
+      "img": {
+        "seed": 8
+      }
+    },
+    {
+      "serial_number": "4100000009",
+      "word_mark": "minh",
+      "img": {
+        "seed": 9
+      }
+    },
+    {
+      "serial_number": "4100000010",
+      "word_mark": "toan",
+      "img": {
+        "seed": 10
+      }
+    },
+    {
+      "serial_number": "4100000011",
+      "word_mark": "khoa",
+      "img": {
+        "seed": 11
+      }
+    }
+  ],
+  "seed": 5,
+  "other_seed": 6,
+  "take_vn": 3,
+  "take_plain": 10
+}

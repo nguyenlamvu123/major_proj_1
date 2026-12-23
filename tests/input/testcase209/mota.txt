@@ -1,0 +1,8 @@
+Mục đích: kiểm scan_rows đọc rows.jsonl của lượt cào WIPO và lọc đúng từng lý do.
+Đầu vào: 10 hàng giả: 1 hợp lệ không dấu; chữ nhãn rỗng, chỉ khoảng trắng, null (3 hàng); không có
+file ảnh; nhãn 26 ký tự; có ký tự ™; serial nằm trong danh sách loại; nhãn "Test  Mark" trùng khoá với
+nhãn "test mark" của danh sách loại (khác serial); 1 nhãn có dấu viết thường.
+Kỳ vọng: đếm đúng no_mark 3, no_image 1, too_long 1, bad_char 1, excluded_serial 1, excluded_mark 1,
+kept 2; hai hàng giữ lại theo thứ tự file, nhãn đã viết HOA.
+Vì sao quan trọng: danh sách loại là VN 2.000 (gồm cả bộ 1b). Bỏ sót serial hoặc nhãn trùng thì tập
+test bị rò vào train, kết quả W1 trên VN 500 / VN 2.000 không còn đáng tin.

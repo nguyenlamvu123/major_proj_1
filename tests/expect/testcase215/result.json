@@ -1,0 +1,11 @@
+{
+  "summary": {
+    "n": 4,
+    "src_total": 10
+  },
+  "num_samples": 4,
+  "all_from_src": true,
+  "distinct": true,
+  "same_seed_equal": true,
+  "diff_seed_differs": true
+}

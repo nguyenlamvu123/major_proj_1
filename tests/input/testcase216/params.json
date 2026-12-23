@@ -1,0 +1,8 @@
+{
+  "kind": "wipo",
+  "mode": "subset",
+  "desc": "subset_lmdb báo lỗi khi xin nhiều hơn số mẫu nguồn",
+  "n": 11,
+  "seed": 3,
+  "other_seed": 4
+}

@@ -1,0 +1,5 @@
+{
+  "kind": "wipo",
+  "mode": "config",
+  "desc": "config tm_parseq_ft_wipo: init parseq_ft, lr 7e-4 (thật 1,75e-4), 3 epoch, dữ liệu w1_wipo"
+}
