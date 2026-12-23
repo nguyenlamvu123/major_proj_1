@@ -112,15 +112,35 @@ Tên H3/H4/H5 theo tên nhánh `exp/huong*`, không trùng số hướng trong `
   - val đạt 61,37% ngay sau epoch đầu và chỉ tăng 2 mẫu sau 30 epoch.
 - **Đồ thị:** `reports/figures/huong345/` (từng run và so sánh val loss). Tiêu đề ảnh ghi "chưa xong hoặc đang train" là sai nhãn do run thiếu file đánh dấu `DONE`; log có đủ số epoch. H4 có val_loss thấp nhất ở epoch đầu rồi tăng 7% trong khi loss train giảm, nhưng val_accuracy vẫn tăng chậm đến gần cuối và test US tăng rõ.
 
-## 6. Việc còn mở
+## 6. Kết quả K / T1 / T2 (22–23/12/2026)
 
-- Chấm bổ sung trên máy đã chạy H3–H5 (`docs/hand_off_cham_bo_sung_2026-12-14.md`): mốc trên test riêng của H5; H4 và H5 trên VN 500 và VN 2.000; epoch thật trong `last.ckpt`; vẽ lại đồ thị H3–H5.
+Số liệu do máy craw kiểm tra (chỉ tài liệu, không chấm lại ở máy này). Thước đo chính nocase. VN 500 tách từ lượt chấm VN 2.000 theo `serial_number`.
+
+- **K (captcha_ocr PyTorch, train từ đầu US, 0,46M tham số, 20 epoch CPU 3h06, OOM 2 lần → từ epoch 5 dùng `lmdb_cap2048`; val US tốt nhất 77,13% epoch 19=last):**
+  - US 76,12%; VN2000 18,55% nocase (12,90% strict); VN500 18,00% (12,80%). 1.352 mẫu VN đọc được (*): 27,4%. Loại chữ Việt phát/trúng: 0/0.
+  - McNemar vs `crnn_ft`: US p=0,042 (K hơn); VN p=5,5e-39 (K kém). K sai 1.629 mẫu VN: 444 ngoài phạm vi + 204 chữ chưa thấy + 981 mẫu đọc được nhưng vẫn sai.
+  - (*) Bỏ 444 mẫu ngoài phạm vi và 204 mẫu có chữ Việt chưa từng có trong train US.
+  - Nhận định: mô hình nhỏ đọc được chữ in HOA US nhưng tổng quát hoá VN kém nhất; kém chủ yếu ở mẫu đọc được, không chỉ do chữ Việt chưa thấy. Đổi kiến trúc không thay được dữ liệu có dấu.
+
+- **T1 (thu ảnh test US về 200×200 JPEG q75 như thumbnail WIPO; 2.839/2.847 ảnh bị thu nhỏ, trung vị 600×250→200×83 px):**
+  - `parseq_ft` 88,69%→88,76% (McNemar p=0,754); `crnn_ft` 74,89%→75,34% (p=0,066).
+  - Nhận định: cỡ ảnh/nén thumbnail WIPO không phải nguyên nhân VN thấp (model đều resize về 32×128).
+
+- **T2 (fine-tune `parseq_ft` 2 epoch, US + 20.000 ảnh chữ Việt tổng hợp; best=last epoch 1, val 89,04%; lr đỉnh thật 3,5e-5 do strhub nhân `batch/256`; loss train còn giảm):**
+  - US 88,69%→88,76% (p=0,87); VN2000 41,05%→41,35% nocase (27,60%→27,85%, p=0,54); VN500 40,80%→40,80%.
+  - 204 mẫu chữ Việt chưa thấy: 0%→0%. 267 mẫu có dấu: nocase 0,75%→2,62% (p=0,0625) nhưng chấm bỏ dấu 36,33%→29,21% (p=0,0034). Held-out tổng hợp 0,40%→0,70%. Loại chữ Việt phát/trúng 11/2→88/9.
+  - Nhận định: 2 epoch + lr nhỏ chưa đủ học lớp có dấu mới; model bắt đầu phát dấu nhưng phần lớn sai dấu nên điểm bỏ-dấu giảm. T2 dài hơn mới là đề xuất, chưa chạy.
+
+## 7. Việc còn mở
+
+- W1 (`wipo_lmdb.py`, `tm_parseq_ft_wipo.yaml`, nhánh `33-wipo-train`): đang train trên máy craw (dự kiến xong sáng 24/12), chưa có kết quả. Khi có kết quả phải ghi rõ: train cùng nguồn WIPO với test VN 2.000 (đã loại 1.556 trùng serial, 5.824 trùng nhãn, 3 ảnh gần trùng) nên VN 2.000 là test in-domain với W1.
+- Chấm bổ sung H3–H5 đã làm trên nhánh `25-cham-bo-sung` (`reports/cham_bo_sung/`); cần hợp nhất số liệu vào báo cáo trên nhánh chính khi chốt.
 - Quyết định có dò `lr` và có chạy lại E2 50 epoch (cùng ngân sách E1) hay không; nếu dò thì chỉ nhìn val VN, không nhìn test. Tăng epoch đã thử ở C2b, đổi batch đã thử ở H3; VN đều không tăng.
 - Duyệt tay nhãn VN (góp ý #4) và hỏi lại góp ý #7.
 - Bổ sung `charset_test.txt`/quy tắc chuẩn hoá cho dấu tiếng Việt (ý 1b.3) nếu tiếp tục nhánh VN.
 - Baseline train từ đầu: đã có E1 (`crnn`, 50 epoch) và `svtrctc` (10 epoch). Chưa có cặp cùng số epoch giữa bản train từ đầu và bản fine-tune.
 
-## 7. Tài liệu tham chiếu
+## 8. Tài liệu tham chiếu
 
 - Bản đầy đủ: `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`
 - Handoff: `docs/hand_off_bao_cao_2026-12-04.md`, `docs/hand_off_nhanh_c_2026-12-03.md`, `docs/hand_off_phan_tich_vn_2026-12-10.md`, `docs/hand_off_cham_bo_sung_2026-12-14.md`

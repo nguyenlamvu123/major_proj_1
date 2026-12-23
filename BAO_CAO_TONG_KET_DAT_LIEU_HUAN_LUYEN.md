@@ -1334,6 +1334,65 @@ trên Colab ở [`docs/nhat_ky_chay.md`](docs/nhat_ky_chay.md) mục "Việc ti�
 - H4: val_loss đáy 0,4877 (epoch 1 trên đồ thị) rồi tăng 7% tới 0,5219 (epoch 15) trong khi loss train tiếp tục giảm (0,2141 → 0,1625). Theo val_loss có dấu hiệu overfit, nhưng val_accuracy vẫn cao nhất ở epoch 13 trên đồ thị (checkpoint epoch 12) và test US tăng rõ.
 - H5: val_loss giảm 2,4670 → đáy 2,1933 (epoch 28 trên đồ thị), epoch cuối 2,2942 (+5%) — gần bão hoà, chưa rõ overfit.
 
+### 2.8 Thí nghiệm K / T1 / T2 (22–23/12/2026)
+
+> Số liệu do máy craw kiểm tra (22–23/12/2026). Chỉ cập nhật tài liệu; không train/chấm lại trên máy này. Checkpoint và `data/runs` của các thí nghiệm này chỉ có trên máy craw. Thước đo chính là nocase. VN 500 là tập con tách từ lượt chấm VN 2.000 theo `serial_number`.
+
+#### K — mô hình captcha Keras viết lại bằng PyTorch (train từ đầu chỉ trên US)
+
+- Mã/config: `captcha_ctc.py`, `configs/hydra/tm_captcha_ctc.yaml` (nhánh `29-keras-captcha`). Mô hình nhỏ kiểu ví dụ Keras `captcha_ocr`, 0,46 triệu tham số.
+- Train: 20 epoch trên CPU, 3 giờ 6 phút; gặp OOM 2 lần, từ epoch 5 train trên `lmdb_cap2048` (nhánh `32-gioi-han-anh-lon`). Val US tốt nhất 77,13% (epoch 19, trùng last).
+
+| | K | crnn_ft | crnn_e1 | parseq_ft |
+|---|---:|---:|---:|---:|
+| Test US | 76,12% | 74,89% | 80,96% | 88,69% |
+| VN 2.000 nocase (strict) | 18,55% (12,90%) | 28,55% (19,40%) | 29,25% (20,00%) | 41,05% (27,60%) |
+| VN 500 nocase (strict) | 18,00% (12,80%) | — | 28,60% (19,40%) | 40,80% (26,60%) |
+| 1.352 mẫu VN đọc được (*) | 27,4% | 42,2% | 43,3% | 60,7% |
+| Loại chữ Việt phát / trúng | 0 / 0 | 2 / 0 | 10 / 1 | 11 / 2 |
+
+(*) Bỏ 444 mẫu ngoài phạm vi và 204 mẫu có chữ Việt chưa từng có trong train US.
+
+- McNemar (K so với `crnn_ft`): US p = 0,042 (K hơn); VN p = 5,5e-39 (K kém).
+- K sai 1.629 mẫu VN: 444 mẫu ngoài phạm vi, 204 mẫu có chữ chưa thấy, 981 mẫu đọc được mà vẫn sai.
+- **Nhận định:** mô hình nhỏ đủ đọc chữ in HOA của US, nhưng tổng quát hoá sang ảnh VN kém nhất. K kém chủ yếu vì đọc sai cả những mẫu đọc được, không chỉ vì chữ Việt chưa thấy. Đổi kiến trúc không thay được dữ liệu có dấu.
+
+#### T1 — ảnh test US thu nhỏ như thumbnail WIPO
+
+- Mã: `degrade_lmdb.py` (nhánh `30-t1-anh-nho`). Thu ảnh test US về khung 200×200, JPEG q75 như thumbnail WIPO.
+- 2.839/2.847 ảnh test US bị thu nhỏ, cỡ trung vị 600×250 → 200×83 px.
+
+| Mô hình | US gốc | US sau T1 | McNemar p |
+|---|---:|---:|---:|
+| parseq_ft | 88,69% | 88,76% | 0,754 |
+| crnn_ft | 74,89% | 75,34% | 0,066 |
+
+- **Nhận định:** cỡ ảnh và kiểu nén của thumbnail WIPO không phải nguyên nhân VN thấp, vì mọi model đều resize ảnh về 32×128 khi vào model.
+
+#### T2 — fine-tune thêm chữ Việt tổng hợp
+
+- Mã/config: `synth_vi.py`, `configs/hydra/tm_parseq_ft_synth.yaml` (nhánh `31-t2-chu-viet-tong-hop`). Fine-tune `parseq_ft` 2 epoch với US + 20.000 ảnh chữ Việt tổng hợp.
+- best = last (epoch 1, val 89,04%). lr đỉnh thật 3,5e-5 (config ghi 1,4e-4 và strhub nhân thêm `batch/256`). Loss train vẫn đang giảm khi dừng.
+
+| | parseq_ft | T2 | McNemar p |
+|---|---:|---:|---:|
+| Test US | 88,69% | 88,76% | 0,87 |
+| VN 2.000 nocase (strict) | 41,05% (27,60%) | 41,35% (27,85%) | 0,54 |
+| VN 500 nocase | 40,80% | 40,80% | — |
+| 204 mẫu có chữ Việt chưa thấy | 0% | 0% | — |
+| 267 mẫu có dấu, nocase | 0,75% | 2,62% | 0,0625 |
+| 267 mẫu có dấu, chấm bỏ dấu | 36,33% | 29,21% | 0,0034 |
+| Held-out tổng hợp | 0,40% | 0,70% | — |
+| Loại chữ Việt phát / trúng | 11 / 2 | 88 / 9 | — |
+
+- **Nhận định:** 2 epoch với lr nhỏ chưa đủ để học các lớp có dấu mới. Mô hình bắt đầu phát dấu nhưng phần lớn sai dấu, nên điểm chấm bỏ dấu giảm. T2 dài hơn mới chỉ là đề xuất, chưa chạy.
+
+#### W1 — fine-tune trên WIPO (đang chạy, chưa có kết quả)
+
+- Mã/config: `wipo_lmdb.py`, `configs/hydra/tm_parseq_ft_wipo.yaml` (nhánh `33-wipo-train`). Kế hoạch: fine-tune `parseq_ft` trên 60.000 mẫu WIPO + 20.000 US, nhãn HOA.
+- Trạng thái: đang train trên máy craw (dự kiến xong sáng 24/12), chưa có kết quả; chỉ ghi nhận kế hoạch.
+- **Caveat khi có kết quả:** dữ liệu train cùng nguồn WIPO với test VN 2.000. Đã loại 1.556 mẫu trùng serial, 5.824 mẫu trùng nhãn và 3 ảnh gần trùng, nhưng với W1 thì VN 2.000 là test in-domain.
+
 ## 3. Lệnh tổng kết nhanh
 
 ```bash
