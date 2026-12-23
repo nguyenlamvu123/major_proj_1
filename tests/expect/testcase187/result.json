@@ -1,0 +1,28 @@
+{
+  "num_samples": 2,
+  "sizes": [
+    [
+      200,
+      60
+    ],
+    [
+      200,
+      1
+    ]
+  ],
+  "formats": [
+    "JPEG",
+    "JPEG"
+  ],
+  "modes": [
+    "RGB",
+    "RGB"
+  ],
+  "labels_same": true,
+  "meta_same": true,
+  "summary": {
+    "n": 2,
+    "resized": 2,
+    "kept_size": 0
+  }
+}

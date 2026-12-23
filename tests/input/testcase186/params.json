@@ -1,0 +1,36 @@
+{
+  "kind": "degrade",
+  "desc": "Thu ảnh về khung 200×200 giữ tỉ lệ, không phóng to, nén JPEG q75",
+  "images": [
+    {
+      "w": 600,
+      "h": 250,
+      "mode": "RGB",
+      "label": "MẪU MỘT"
+    },
+    {
+      "w": 150,
+      "h": 100,
+      "mode": "RGB",
+      "label": "MAU HAI"
+    },
+    {
+      "w": 100,
+      "h": 400,
+      "mode": "RGB",
+      "label": "BA"
+    },
+    {
+      "w": 200,
+      "h": 50,
+      "mode": "RGB",
+      "label": "BỐN 4"
+    }
+  ],
+  "args": [
+    "--box",
+    "200",
+    "--quality",
+    "75"
+  ]
+}

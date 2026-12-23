@@ -1,0 +1,14 @@
+{
+  "kind": "degrade",
+  "desc": "Không ghi đè LMDB đích đã có",
+  "images": [
+    {
+      "w": 300,
+      "h": 100,
+      "mode": "RGB",
+      "label": "A"
+    }
+  ],
+  "args": [],
+  "dst_exists": true
+}

@@ -1,0 +1,15 @@
+testcase191 — Nguồn hỏng
+=========================
+
+MỤC ĐÍCH
+    Dừng sớm khi nguồn không đúng định dạng LMDB của parseq.
+
+ĐẦU VÀO
+    Thư mục nguồn có data.mdb nhưng không có khoá num-samples.
+
+KỲ VỌNG
+    Thoát mã 1, thông báo có "không có num-samples"; không tạo LMDB đích.
+
+VÌ SAO QUAN TRỌNG
+    LMDB dựng dở (bị ngắt giữa chừng) không có num-samples; đọc nó như tập rỗng sẽ cho một bản
+    test 0 mẫu và accuracy vô nghĩa.

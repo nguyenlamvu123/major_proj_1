@@ -1,0 +1,25 @@
+{
+  "kind": "degrade",
+  "desc": "Ảnh xám, ảnh có kênh alpha, ảnh 1 bit đều ra JPEG RGB như parseq đọc",
+  "images": [
+    {
+      "w": 300,
+      "h": 100,
+      "mode": "L",
+      "label": "XÁM"
+    },
+    {
+      "w": 300,
+      "h": 100,
+      "mode": "RGBA",
+      "label": "TRONG SUOT"
+    },
+    {
+      "w": 300,
+      "h": 100,
+      "mode": "1",
+      "label": "MOT BIT"
+    }
+  ],
+  "args": []
+}
