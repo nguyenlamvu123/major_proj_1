@@ -1,0 +1,23 @@
+{
+  "n_cands": 11,
+  "deduped_away": 2,
+  "pool_vn": 5,
+  "pool_plain": 4,
+  "vn_labels": [
+    "BÌNH",
+    "CẦU",
+    "HÀ NỘI",
+    "VŨ",
+    "ĐÔNG"
+  ],
+  "plain_keys": [
+    "ANH",
+    "KHOA",
+    "MINH",
+    "TOAN"
+  ],
+  "same_seed_equal": true,
+  "diff_seed_differs": true,
+  "take_vn": 3,
+  "take_plain": 4
+}

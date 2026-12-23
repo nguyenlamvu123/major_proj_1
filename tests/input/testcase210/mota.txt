@@ -1,0 +1,8 @@
+Mục đích: kiểm order_pools và take.
+Đầu vào: 11 hàng: 5 nhãn có chữ Việt, 3 nhãn cùng khoá "ANH" (anh / ANH / A NH, khác serial), 3 nhãn
+không dấu khác. Seed 5, đối chứng seed 6.
+Kỳ vọng: khử trùng còn 9 (bỏ 2 bản cùng khoá); nhóm có chữ Việt 5, nhóm không dấu 4 (mỗi khoá một
+mẫu); cùng seed cho cùng thứ tự, khác seed cho thứ tự khác; take lấy đủ 3 khi nhóm có 5, và chỉ lấy
+được 4 khi xin 10 (thiếu mẫu thì lấy hết, không lỗi).
+Vì sao quan trọng: dữ liệu WIPO có 781.141 mẫu nhưng chỉ 586.319 nhãn khác nhau; không khử trùng thì
+cùng một nhãn lặp nhiều lần trong 60.000 mẫu W1. Thứ tự phải tái lập được để dựng lại đúng dữ liệu.

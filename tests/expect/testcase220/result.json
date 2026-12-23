@@ -1,0 +1,20 @@
+{
+  "name": "parseq_ft_wipo",
+  "target": "strhub.models.parseq.system.PARSeq",
+  "init_from_tail": "runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt",
+  "lr": 0.0007,
+  "batch_size": 64,
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25,
+  "charset_len": 217,
+  "root_dir_tail": "w1_wipo/lmdb",
+  "train_dir": "mix",
+  "normalize_unicode": false,
+  "remove_whitespace": false,
+  "num_workers": 3,
+  "max_epochs": 3,
+  "accelerator": "cpu"
+}

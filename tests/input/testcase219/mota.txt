@@ -1,0 +1,6 @@
+Mục đích: kiểm CLI wipo_lmdb.main với ba lệnh con build, subset, layout.
+Đầu vào: lượt cào giả 3 hàng; build 2 lần cùng đích; subset 1 mẫu; layout.
+Kỳ vọng: build lần 1 trả 0 và dòng cuối stdout là JSON có n=3; lần 2 trả 1, stderr có "đã có LMDB";
+subset trả 0 với n=1; layout trả 0 với links=4.
+Vì sao quan trọng: lịch chạy W1 gọi qua CLI và đọc dòng JSON cuối để ghi sổ; mã thoát sai thì lịch
+không biết bước dựng dữ liệu đã hỏng.

@@ -1,0 +1,23 @@
+{
+  "kind": "wipo",
+  "mode": "normalize",
+  "desc": "normalize_label/mark_key: NFC, HOA, gộp khoảng trắng, loại nhãn rỗng/dài/ký tự lạ",
+  "inputs": [
+    "  abc  def ",
+    "việt nam",
+    "Phở\t24",
+    "",
+    "   ",
+    "AAAAAAAAAAAAAAAAAAAAAAAAA",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "ABC™",
+    "straße",
+    "đồng tâm & co.",
+    "A\nB"
+  ],
+  "key_inputs": [
+    "Việt  Nam ",
+    "việt nam",
+    "a b\tc"
+  ]
+}

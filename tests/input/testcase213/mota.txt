@@ -1,0 +1,9 @@
+Mục đích: kiểm build dựng LMDB train W1 từ lượt cào WIPO, từ đầu tới cuối.
+Đầu vào: 8 hàng: 3 nhãn có dấu, 4 nhãn không dấu (1 ảnh trùng ảnh tham chiếu, 1 byte hỏng), 1 serial
+bị loại. Xin 2 mẫu có dấu và 3 mẫu không dấu. Mỗi hàng có tên chủ đơn giả.
+Kỳ vọng: 4 mẫu (2 có dấu trong 3 nhãn, ALPHA, BETA); thiếu mẫu không dấu thì lấy hết, không lỗi; nhãn
+viết HOA; ảnh trong LMDB giống từng byte file ảnh gốc; meta chỉ có source=wipo và serial_number; không
+byte nào của tên chủ đơn lọt vào LMDB; strhub đọc được đủ 4 mẫu; stats.json ghi đúng số loại (1 trùng
+ảnh, 1 ảnh hỏng, 1 serial bị loại) và tổng lượt chữ Việt.
+Vì sao quan trọng: đây là dữ liệu train thật của W1. Nhãn có tên người, số điện thoại không được kèm
+thêm dữ liệu cá nhân khác (chủ đơn); ảnh phải là thumbnail gốc để train đúng miền ảnh WIPO.

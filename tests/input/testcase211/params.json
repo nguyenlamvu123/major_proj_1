@@ -1,0 +1,95 @@
+{
+  "kind": "wipo",
+  "mode": "rare",
+  "desc": "order_pools: nhãn chứa chữ Việt hiếm (ít hơn rare_below lượt) đứng đầu nhóm",
+  "rows": [
+    {
+      "serial_number": "4200000001",
+      "word_mark": "bà1",
+      "img": {
+        "seed": 1
+      }
+    },
+    {
+      "serial_number": "4200000002",
+      "word_mark": "bà2",
+      "img": {
+        "seed": 2
+      }
+    },
+    {
+      "serial_number": "4200000003",
+      "word_mark": "bà3",
+      "img": {
+        "seed": 3
+      }
+    },
+    {
+      "serial_number": "4200000004",
+      "word_mark": "bà4",
+      "img": {
+        "seed": 4
+      }
+    },
+    {
+      "serial_number": "4200000005",
+      "word_mark": "bà5",
+      "img": {
+        "seed": 5
+      }
+    },
+    {
+      "serial_number": "4200000006",
+      "word_mark": "cữ1",
+      "img": {
+        "seed": 6
+      }
+    },
+    {
+      "serial_number": "4200000007",
+      "word_mark": "cữ2",
+      "img": {
+        "seed": 7
+      }
+    },
+    {
+      "serial_number": "4200000008",
+      "word_mark": "kể1",
+      "img": {
+        "seed": 8
+      }
+    },
+    {
+      "serial_number": "4200000009",
+      "word_mark": "kể2",
+      "img": {
+        "seed": 9
+      }
+    },
+    {
+      "serial_number": "4200000010",
+      "word_mark": "kể3",
+      "img": {
+        "seed": 10
+      }
+    },
+    {
+      "serial_number": "4200000011",
+      "word_mark": "x1",
+      "img": {
+        "seed": 11
+      }
+    }
+  ],
+  "seed": 9,
+  "cases": [
+    {
+      "rare_below": 3,
+      "take": 2
+    },
+    {
+      "rare_below": 6,
+      "take": 10
+    }
+  ]
+}

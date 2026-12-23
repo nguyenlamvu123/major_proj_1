@@ -1,0 +1,62 @@
+{
+  "kind": "wipo",
+  "mode": "near_dup",
+  "desc": "NearDupChecker: ảnh trùng/gần trùng tập test bị loại, ảnh trắng chỉ loại khi trùng từng byte",
+  "refs": [
+    {
+      "kind": "blocks",
+      "seed": 11
+    },
+    {
+      "kind": "white_text",
+      "seed": 0
+    },
+    {
+      "kind": "blank"
+    }
+  ],
+  "cands": [
+    {
+      "kind": "blocks",
+      "seed": 11,
+      "quality": 40
+    },
+    {
+      "kind": "blocks",
+      "seed": 11,
+      "w": 192,
+      "h": 96,
+      "quality": 90
+    },
+    {
+      "kind": "blocks",
+      "seed": 12
+    },
+    {
+      "kind": "white_text",
+      "seed": 0,
+      "quality": 60
+    },
+    {
+      "kind": "white_text",
+      "seed": 2
+    },
+    {
+      "kind": "blank"
+    },
+    {
+      "kind": "blank",
+      "w": 64,
+      "h": 64
+    },
+    {
+      "kind": "corrupt"
+    },
+    {
+      "kind": "blocks",
+      "seed": 11,
+      "w": 64,
+      "h": 128
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "counts": {
+    "rows": 10,
+    "no_mark": 3,
+    "no_image": 1,
+    "too_long": 1,
+    "bad_char": 1,
+    "excluded_serial": 1,
+    "excluded_mark": 1,
+    "kept": 2
+  },
+  "kept": [
+    [
+      "4000000001",
+      "ALPHA"
+    ],
+    [
+      "4000000009",
+      "SÔNG HỒNG"
+    ]
+  ]
+}

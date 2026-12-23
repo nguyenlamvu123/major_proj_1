@@ -1,0 +1,7 @@
+Mục đích: kiểm subset_lmdb (lấy 20.000 mẫu US từ data/lmdb_cap2048 cho W1).
+Đầu vào: LMDB nguồn 10 mẫu, mỗi mẫu ảnh, nhãn, meta khác nhau. Lấy 4 mẫu, seed 3; lặp lại seed 3;
+đối chứng seed 4.
+Kỳ vọng: 4 mẫu khác nhau; ảnh và meta đi đúng với nhãn như ở nguồn; cùng seed cho cùng kết quả,
+khác seed cho tập khác; tóm tắt {n: 4, src_total: 10}.
+Vì sao quan trọng: phần US giữ cho model không quên US (mốc 88,69%). Chép lệch ảnh với nhãn thì model
+học nhãn sai.

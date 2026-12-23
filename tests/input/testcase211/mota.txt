@@ -1,0 +1,6 @@
+Mục đích: kiểm order_pools ưu tiên nhãn có chữ Việt hiếm.
+Đầu vào: 10 nhãn có dấu: À xuất hiện 5 lượt, Ữ 2 lượt, Ể 3 lượt; thêm 1 nhãn không dấu.
+Kỳ vọng: rare_below=3 -> chỉ Ữ là chữ hiếm (3 lượt không tính là hiếm), take 2 lấy đúng hai nhãn có Ữ
+dù xếp ngẫu nhiên; rare_below=6 -> cả À, Ể, Ữ đều hiếm (xếp theo mã ký tự), take 10 lấy đủ 10 nhãn.
+Vì sao quan trọng: T2 cho thấy lớp chữ có dấu mới cần đủ mẫu. Trong WIPO có chữ chỉ 47 lượt; lấy
+ngẫu nhiên 40.000/120.739 nhãn có dấu sẽ chỉ còn khoảng 1/3 số đó, nên phải giữ hết nhãn có chữ hiếm.

@@ -1,0 +1,6 @@
+Mục đích: kiểm make_layout dựng bố cục thư mục mà strhub đọc khi train W1.
+Đầu vào: 4 LMDB giả: wipo 3 mẫu, us 2, val_us 2, val_vn 1.
+Kỳ vọng: strhub build_tree_dataset thấy 2 LMDB train (5 mẫu) và 2 LMDB val (3 mẫu); cả 4 symlink trỏ
+đường dẫn tuyệt đối.
+Vì sao quan trọng: val gộp US và VN viết HOA là căn cứ chọn checkpoint của W1. Symlink tương đối dễ
+gãy khi chạy từ worktree khác.

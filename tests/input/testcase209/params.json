@@ -1,0 +1,84 @@
+{
+  "kind": "wipo",
+  "mode": "scan",
+  "desc": "scan_rows: đếm lý do bỏ từng hàng, giữ nhãn hợp lệ theo thứ tự file",
+  "rows": [
+    {
+      "serial_number": "4000000001",
+      "word_mark": "ALPHA",
+      "img": {
+        "seed": 1
+      }
+    },
+    {
+      "serial_number": "4000000002",
+      "word_mark": "",
+      "img": {
+        "seed": 2
+      }
+    },
+    {
+      "serial_number": "4000000003",
+      "word_mark": "   ",
+      "img": {
+        "seed": 3
+      }
+    },
+    {
+      "serial_number": "4000000004",
+      "word_mark": "BETA"
+    },
+    {
+      "serial_number": "4000000005",
+      "word_mark": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "img": {
+        "seed": 5
+      }
+    },
+    {
+      "serial_number": "4000000006",
+      "word_mark": "GAMMA™",
+      "img": {
+        "seed": 6
+      }
+    },
+    {
+      "serial_number": "4000000007",
+      "word_mark": "DELTA",
+      "img": {
+        "seed": 7
+      }
+    },
+    {
+      "serial_number": "4000000008",
+      "word_mark": "Test  Mark",
+      "img": {
+        "seed": 8
+      }
+    },
+    {
+      "serial_number": "4000000009",
+      "word_mark": "sông hồng",
+      "img": {
+        "seed": 9
+      }
+    },
+    {
+      "serial_number": "4000000010",
+      "word_mark": null,
+      "img": {
+        "seed": 10
+      }
+    }
+  ],
+  "exclude": [
+    {
+      "serial_number": "4000000007",
+      "word_mark": "OTHER"
+    },
+    {
+      "serial_number": "4999999999",
+      "word_mark": "test mark"
+    }
+  ]
+}
