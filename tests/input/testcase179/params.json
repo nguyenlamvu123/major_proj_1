@@ -1,0 +1,8 @@
+{
+  "kind": "captcha",
+  "desc": "Ảnh quá hẹp: 24 bước < 25 ký tự thì dừng ngay lúc dựng",
+  "mode": "config",
+  "overrides": [
+    "model.img_size=[32,96]"
+  ]
+}

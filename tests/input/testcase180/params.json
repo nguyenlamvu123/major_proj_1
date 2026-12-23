@@ -1,0 +1,13 @@
+{
+  "kind": "captcha",
+  "desc": "CaptchaNet đúng bản Keras: 50×200 xám, 21 lớp -> 434.261 tham số",
+  "mode": "net",
+  "net": {
+    "img_size": [
+      50,
+      200
+    ],
+    "num_classes": 21,
+    "grayscale": true
+  }
+}

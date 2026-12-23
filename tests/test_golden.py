@@ -47,6 +47,15 @@ kind = "curves"   trademark_ocr.train_curves.build trên <WORK>/runs dựng từ
                   Lightning: validate ở bước cuối epoch). params["models"], params["plot"].
                   -> result.json, files.json (file trong out-dir), md.json (các dòng train_curves.md)
 
+kind = "captcha"  trademark_ocr.captcha_ctc (bản PyTorch của mô hình trong ví dụ Keras captcha_ocr).
+                  params["mode"]:
+                  "config" -> compose_config("tm_captcha_ctc", params["overrides"]), dựng model,
+                              chạy ảnh 0 -> result.json (cỡ ảnh, số bước, số lớp, tham số, hình dạng
+                              từng lớp, lr/batch/epoch), error.json {"code", "stderr"} nếu dựng lỗi;
+                  "net"    -> CaptchaNet(**params["net"]) -> result.json (tham số, hình dạng);
+                  "checks" -> các phép kiểm trong params["checks"] -> checks.json
+                              (reshape_order, gray, time_shared_dropout, init, ctc_step).
+
 MỌI lệnh bash chạy với REPORTS_DIR=<WORK>/reports: 06_eval.sh chuyển báo cáo cũ vào archive,
 để mặc định thì test sẽ dọn reports/ THẬT của repo (đã xảy ra một lần khi viết tính năng này).
 
@@ -306,9 +315,149 @@ def run_case(name: str) -> Path:
         dump(out / "files.json", sorted(p.name for p in out_dir.iterdir()))
         dump(out / "md.json", (out_dir / "train_curves.md").read_text(encoding="utf-8").splitlines())
 
+    elif kind == "captcha":
+        run_captcha(params, out)
+
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
     return out
+
+
+def _captcha_shapes(net, images) -> dict:
+    """Hình dạng đầu ra của từng lớp có tên trong CaptchaNet (hook chỉ đọc, trả None)."""
+    import torch
+    names = {"conv1": "conv1", "pool1": "pool1", "conv2": "conv2", "pool2": "pool2",
+             "reshape": "seq", "dense1": "dense1", "rnn1": "rnn1", "rnn2": "rnn2"}
+    shapes, hooks = {}, []
+    for attr, label in names.items():
+        hooks.append(getattr(net, attr).register_forward_hook(
+            lambda m, i, o, label=label: shapes.__setitem__(label, list(o.shape)) or None))
+    net.eval()
+    with torch.no_grad():
+        out = net(images)
+    for h in hooks:
+        h.remove()
+    return {"out_shape": list(out.shape), "layers": shapes}
+
+
+def run_captcha(params: dict, out: Path) -> None:
+    import torch
+    from trademark_ocr import captcha_ctc as cc
+
+    mode = params["mode"]
+    if mode == "config":
+        import hydra
+        from trademark_ocr.train_utils import compose_config
+        cfg = compose_config("tm_captcha_ctc", params.get("overrides", []))
+        try:
+            model = hydra.utils.instantiate(cfg.model)
+        except Exception as exc:  # lỗi dựng model là kết quả cần so, không phải lỗi test
+            dump(out / "error.json", {"code": 1, "stderr": f"{type(exc).__name__}: {exc}"})
+            return
+        h, w = cfg.model.img_size
+        res = {"img_size": [h, w], "seq_len": model.seq_len, "num_classes": len(model.tokenizer),
+               "blank_id": model.blank_id, "max_label_length": model.max_label_length,
+               "params": sum(p.numel() for p in model.parameters())}
+        res.update(_captcha_shapes(model.model, torch.zeros(1, 3, h, w)))
+        res.update({"lr": float(cfg.model.lr), "batch_size": int(cfg.model.batch_size),
+                    "max_epochs": int(cfg.trainer.max_epochs), "accelerator": cfg.trainer.accelerator,
+                    "grayscale": bool(cfg.model.grayscale)})
+        dump(out / "result.json", res)
+    elif mode == "net":
+        torch.manual_seed(0)
+        net = cc.CaptchaNet(**params["net"])
+        h, w = params["net"]["img_size"]
+        res = {"params": sum(p.numel() for p in net.parameters())}
+        res.update(_captcha_shapes(net, torch.zeros(1, 3, h, w)))
+        dump(out / "result.json", res)
+    elif mode == "checks":
+        dump(out / "checks.json", {c: _CAPTCHA_CHECKS[c]() for c in params["checks"]})
+    else:
+        raise ValueError(f"captcha: mode lạ {mode!r}")
+
+
+def _check_reshape_order():
+    import torch
+    from trademark_ocr.captcha_ctc import ColumnsToSequence
+    c, f, t = torch.meshgrid(torch.arange(64), torch.arange(3), torch.arange(5), indexing="ij")
+    x = (1000 * t + 64 * f + c).float().unsqueeze(0)          # (1, C=64, H'=3, W'=5)
+    y = ColumnsToSequence()(x)
+    want = torch.tensor([[1000 * tt + j for j in range(3 * 64)] for tt in range(5)]).float()
+    return list(y.shape) == [1, 5, 192] and bool(torch.equal(y[0], want))
+
+
+def _check_gray():
+    import torch
+    from trademark_ocr.captcha_ctc import to_gray
+    px = torch.tensor([1.0, -1.0, 0.5]).view(1, 3, 1, 1)
+    return round(float(to_gray(px)), 4)
+
+
+def _check_time_shared_dropout():
+    import torch
+    from trademark_ocr.captcha_ctc import TimeSharedDropout
+    torch.manual_seed(0)
+    d = TimeSharedDropout(0.25)
+    x = torch.ones(4, 50, 64)
+    d.train()
+    y = d(x)
+    same = bool((y == y[:, :1, :]).all())
+    kept = y[y != 0]
+    d.eval()
+    return {"same_mask_over_time": same, "has_zeros": bool((y == 0).any()),
+            "kept_value_ok": bool(torch.allclose(kept, torch.full_like(kept, 1 / 0.75))),
+            "eval_identity": bool(torch.equal(d(x), x))}
+
+
+def _check_init():
+    import torch
+    from trademark_ocr.captcha_ctc import CaptchaNet
+    torch.manual_seed(0)
+    net = CaptchaNet(img_size=(50, 200), num_classes=21, grayscale=True)
+    convs = [net.conv1, net.conv2]
+    conv_range = all(float(cv.weight.detach().abs().max()) <= 2 * (2 / (cv.weight[0].numel())) ** 0.5 + 1e-6
+                     for cv in convs)
+    lstms = [net.rnn1.lstm, net.rnn2.lstm]
+    ortho, forget_one, other_zero = True, True, True
+    for lstm in lstms:
+        hs = lstm.hidden_size
+        for sfx in ("_l0", "_l0_reverse"):
+            w_hh = getattr(lstm, "weight_hh" + sfx)
+            for g in range(4):                      # trực giao theo từng cổng (H×H), như Keras
+                blk = w_hh[g * hs:(g + 1) * hs]
+                ortho &= bool(torch.allclose(blk @ blk.T, torch.eye(hs), atol=1e-4))
+            b_ih, b_hh = getattr(lstm, "bias_ih" + sfx), getattr(lstm, "bias_hh" + sfx)
+            forget_one &= bool(torch.all(b_ih[hs:2 * hs] == 1))
+            rest = torch.cat([b_ih[:hs], b_ih[2 * hs:], b_hh])
+            other_zero &= bool(torch.all(rest == 0))
+    return {"conv_bias_zero": all(bool(torch.all(cv.bias == 0)) for cv in convs),
+            "conv_weight_in_range": conv_range,
+            "linear_bias_zero": all(bool(torch.all(l.bias == 0)) for l in (net.dense1, net.head)),
+            "recurrent_orthogonal": ortho, "forget_bias_one": forget_one, "other_bias_zero": other_zero}
+
+
+def _check_ctc_step():
+    import hydra
+    import torch
+    from trademark_ocr.train_utils import compose_config
+    torch.manual_seed(0)
+    cfg = compose_config("tm_captcha_ctc", ["model.batch_size=3"])
+    model = hydra.utils.instantiate(cfg.model)
+    model.train()
+    images = torch.rand(3, 3, 50, 200) * 2 - 1
+    logits, loss, _ = model.forward_logits_loss(images, ["ĐÔNG Á", "HANOI 25", "A"])
+    loss.backward()
+    grads = all(p.grad is not None for p in model.parameters() if p.requires_grad)
+    model.eval()
+    with torch.no_grad():
+        preds, _ = model.tokenizer.decode(model(images).softmax(-1))
+    return {"loss_finite": bool(torch.isfinite(loss)), "loss_positive": float(loss) > 0,
+            "all_grads": grads, "n_preds": len(preds)}
+
+
+_CAPTCHA_CHECKS = {"reshape_order": _check_reshape_order, "gray": _check_gray,
+                   "time_shared_dropout": _check_time_shared_dropout, "init": _check_init,
+                   "ctc_step": _check_ctc_step}
 
 
 def write_events(run_dir: Path, ev: dict) -> None:

@@ -1,0 +1,17 @@
+testcase184 — Khởi tạo như Keras
+=================================
+
+MỤC ĐÍCH
+    Giữ cách khởi tạo của bản Keras, vì mặc định của PyTorch khác.
+
+ĐẦU VÀO
+    CaptchaNet(img_size=(50, 200), num_classes=21, grayscale=True), seed 0.
+
+KỲ VỌNG
+    Conv: bias = 0, trọng số trong ±2·sqrt(2/fan_in) (he_normal cắt ở 2 độ lệch chuẩn).
+    Dense và lớp ra: bias = 0. LSTM: ma trận hồi quy trực giao (W·Wᵀ ≈ I, theo từng cổng),
+    bias cổng quên = 1 (unit_forget_bias), mọi bias khác = 0.
+
+VÌ SAO QUAN TRỌNG
+    Bias cổng quên = 1 giúp LSTM nhớ lâu ngay từ đầu; với thí nghiệm "train từ đầu", khởi tạo là
+    một phần của mô hình được so sánh.

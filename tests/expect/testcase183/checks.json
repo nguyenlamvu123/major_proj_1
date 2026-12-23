@@ -1,0 +1,8 @@
+{
+  "time_shared_dropout": {
+    "same_mask_over_time": true,
+    "has_zeros": true,
+    "kept_value_ok": true,
+    "eval_identity": true
+  }
+}

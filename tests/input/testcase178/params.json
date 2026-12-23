@@ -1,0 +1,8 @@
+{
+  "kind": "captcha",
+  "desc": "Config với ảnh 32×128 như các model khác của đồ án",
+  "mode": "config",
+  "overrides": [
+    "model.img_size=[32,128]"
+  ]
+}

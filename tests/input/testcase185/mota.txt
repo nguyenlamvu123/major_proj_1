@@ -1,0 +1,17 @@
+testcase185 — Một bước loss CTC và giải mã
+===========================================
+
+MỤC ĐÍCH
+    Bảo đảm model nối đúng với CTCSystem của parseq: loss tính được, lan truyền ngược được,
+    giải mã trả chuỗi.
+
+ĐẦU VÀO
+    Config tm_captcha_ctc, batch 3 ảnh ngẫu nhiên seed 0 cỡ 3×50×200, nhãn giả "ĐÔNG Á", "HANOI 25",
+    "A" (không phải nhãn thật).
+
+KỲ VỌNG
+    Loss hữu hạn và dương; mọi tham số học được đều có gradient; giải mã ra 3 chuỗi.
+
+VÌ SAO QUAN TRỌNG
+    Lỗi nối (sai trục thời gian, sai blank) chỉ lộ ra khi train thật; testcase này bắt nó trong
+    vài giây.

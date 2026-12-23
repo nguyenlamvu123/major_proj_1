@@ -1,0 +1,8 @@
+{
+  "kind": "captcha",
+  "desc": "Dropout trước LSTM dùng chung một mặt nạ cho mọi bước thời gian",
+  "mode": "checks",
+  "checks": [
+    "time_shared_dropout"
+  ]
+}

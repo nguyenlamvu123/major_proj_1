@@ -1,0 +1,18 @@
+testcase182 — Reshape và ảnh xám
+=================================
+
+MỤC ĐÍCH
+    Kiểm hai phép biến đổi không có tham số nhưng dễ sai âm thầm.
+
+ĐẦU VÀO
+    reshape_order: tensor (1, 64, 3, 5) mà ô (c, f, t) mang giá trị 1000·t + 64·f + c.
+    gray: một điểm ảnh đã chuẩn hoá (R, G, B) = (1, −1, 0,5).
+
+KỲ VỌNG
+    reshape_order: đầu ra (1, 5, 192) và ô [t, 64·f + c] = 1000·t + 64·f + c, tức mỗi bước thời gian
+    là một CỘT ảnh (đi trái → phải) và đặc trưng xếp theo thứ tự (hàng, kênh) như Keras.
+    gray: 0,2989·1 + 0,5870·(−1) + 0,1140·0,5 = −0,2311 (hệ số của tf.image.rgb_to_grayscale).
+
+VÌ SAO QUAN TRỌNG
+    Trải sai trục thì chuỗi CTC không còn đi theo chiều đọc (lỗi đã gặp ở SVTR bản đầu, REVIEW §4.4);
+    model vẫn train được nhưng accuracy thấp mà không báo lỗi.
