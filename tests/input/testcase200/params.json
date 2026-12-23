@@ -1,0 +1,11 @@
+{
+  "kind": "synth",
+  "desc": "Không dựng đè bố cục đã có",
+  "mode": "layout",
+  "sizes": {
+    "us": 1,
+    "synth": 1,
+    "val": 1
+  },
+  "root_exists": true
+}

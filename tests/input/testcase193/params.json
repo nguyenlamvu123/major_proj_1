@@ -1,0 +1,7 @@
+{
+  "kind": "synth",
+  "desc": "Cân bằng lớp: đủ 67 chữ Việt viết HOA, chênh lệch nhỏ",
+  "mode": "coverage",
+  "n": 1500,
+  "seed": 2
+}

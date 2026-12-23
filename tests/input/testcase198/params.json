@@ -1,0 +1,11 @@
+{
+  "kind": "synth",
+  "desc": "Không ghi đè LMDB tổng hợp đã có",
+  "mode": "build",
+  "n": 3,
+  "seed": 7,
+  "fonts": [
+    "<MPL>/DejaVuSans.ttf"
+  ],
+  "dst_exists": true
+}

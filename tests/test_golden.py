@@ -63,6 +63,17 @@ kind = "degrade"  trademark_ocr.degrade_lmdb.main (thí nghiệm T1) trên LMDB 
                   -> result.json (num_samples, cỡ/định dạng/chế độ màu từng ảnh, nhãn & meta giữ
                      nguyên, tóm tắt), error.json {"code", "stderr"} nếu lỗi, dst_unchanged.json /
                      dst_created.json cho hai cờ phụ đầu.
+kind = "synth"    trademark_ocr.synth_vi (thí nghiệm T2: ảnh chữ Việt tổng hợp). params["mode"]:
+                  "labels" | "coverage" | "determinism" | "styles" -> make_labels(n, seed) rồi kiểm
+                              tính hợp lệ / độ phủ 67 chữ Việt HOA / tái lập / kiểu chữ -> result.json;
+                  "render" -> render_text(text, font, seed) -> result.json;
+                  "build"  -> build(out, n, seed, fonts) -> result.json, error.json nếu lỗi
+                              ("dst_exists": đích có sẵn data.mdb);
+                  "layout" -> make_mix_layout trên 3 LMDB giả cỡ params["sizes"], đọc lại bằng
+                              strhub build_tree_dataset -> result.json ("root_exists": lỗi);
+                  "cli"    -> synth_vi.main(["build", ...]) hai lần (lần 2 phải lỗi) -> result.json;
+                  "config" -> compose_config("tm_parseq_ft_synth") -> result.json.
+                  Font "<MPL>/x.ttf" = font đi kèm matplotlib (có sẵn trong venv, không phụ thuộc máy).
 
 MỌI lệnh bash chạy với REPORTS_DIR=<WORK>/reports: 06_eval.sh chuyển báo cáo cũ vào archive,
 để mặc định thì test sẽ dọn reports/ THẬT của repo (đã xảy ra một lần khi viết tính năng này).
@@ -327,6 +338,8 @@ def run_case(name: str) -> Path:
         run_captcha(params, out)
     elif kind == "degrade":
         run_degrade(params, out)
+    elif kind == "synth":
+        run_synth(params, out)
 
     else:
         raise ValueError(f"{name}: kind lạ {kind!r}")
@@ -562,6 +575,152 @@ def run_degrade(params: dict, out: Path) -> None:
         "meta_same": [r["meta"] for r in got["rows"]] == [r["meta"] for r in want["rows"]],
         "summary": {k: summary[k] for k in ("n", "resized", "kept_size")},
     })
+def _mpl_fonts(paths: list[str]) -> list[str]:
+    import matplotlib
+    mpl = Path(matplotlib.get_data_path()) / "fonts" / "ttf"
+    return [p.replace("<MPL>", str(mpl)) for p in paths]
+
+
+def _fake_lmdb(path: Path, n: int, label: str = "MAU") -> None:
+    import io
+    import lmdb
+    from PIL import Image
+    path.mkdir(parents=True, exist_ok=True)
+    env = lmdb.open(str(path), map_size=1 << 24)
+    buf = io.BytesIO()
+    Image.new("RGB", (40, 16), "white").save(buf, "PNG")
+    with env.begin(write=True) as txn:
+        for i in range(1, n + 1):
+            txn.put(f"image-{i:09d}".encode(), buf.getvalue())
+            txn.put(f"label-{i:09d}".encode(), label.encode())
+        txn.put(b"num-samples", str(n).encode())
+    env.close()
+
+
+def run_synth(params: dict, out: Path) -> None:
+    import unicodedata
+    from trademark_ocr import synth_vi as sv
+    from trademark_ocr.charset import CHARSET_VI
+
+    mode = params["mode"]
+    vn_upper = [c for c in CHARSET_VI if not c.isascii() and c.isupper()]
+    if mode == "labels":
+        items = sv.make_labels(params["n"], seed=params["seed"])
+        labels = [it.label for it in items]
+        dump(out / "result.json", {
+            "n": len(labels),
+            "all_len_ok": all(1 <= len(l) <= 25 for l in labels),
+            "all_in_charset": all(c in CHARSET_VI for l in labels for c in l),
+            "all_upper": all(l == l.upper() for l in labels),
+            "all_nfc": all(l == unicodedata.normalize("NFC", l) for l in labels),
+            "mostly_distinct": len(set(labels)) >= 0.9 * len(labels),
+            "all_have_vn_letter": all(any(c in vn_upper for c in l) for l in labels)})
+    elif mode == "coverage":
+        from collections import Counter
+        cnt = Counter(c for it in sv.make_labels(params["n"], seed=params["seed"]) for c in it.label)
+        per = [cnt[c] for c in vn_upper]
+        dump(out / "result.json", {"n_covered": sum(1 for v in per if v > 0),
+                                   "min_ge_30": min(per) >= 30, "max_le_2x_min": max(per) <= 2 * min(per)})
+    elif mode == "determinism":
+        a, b, c = (sv.make_labels(params["n"], seed=s) for s in params["seeds"])
+        dump(out / "result.json", {"same_seed_equal": a == b, "diff_seed_differs": a != c})
+    elif mode == "styles":
+        items = sv.make_labels(params["n"], seed=params["seed"])
+        styles = [it.style for it in items]
+        dump(out / "result.json", {
+            "has_all_styles": set(styles) == {"upper", "title", "lower"},
+            "upper_share_ok": 0.4 <= styles.count("upper") / len(styles) <= 0.6,
+            "text_matches_label": all(unicodedata.normalize("NFC", it.text.upper()) == it.label for it in items)})
+    elif mode == "render":
+        import io
+        import numpy as np
+        from PIL import Image
+        font = _mpl_fonts(params["fonts"])[0]
+        im = sv.render_text(params["text"], font, seed=params["seed"])
+        arr = np.asarray(im)
+        jpeg = sv.encode_jpeg(im, quality=75)
+        dump(out / "result.json", {
+            "mode": im.mode, "h_ok": 24 <= im.height <= 160, "wider_than_tall": im.width > im.height,
+            "has_ink": float(arr.std()) > 5, "jpeg_ok": Image.open(io.BytesIO(jpeg)).format == "JPEG",
+            "glyphs_ok": sv.font_supports(font, params["text"])})
+    elif mode == "build":
+        import io
+        import lmdb
+        from collections import Counter
+        from PIL import Image
+        dst = out / "work" / "synth"
+        if params.get("dst_exists"):
+            _fake_lmdb(dst, 1)
+        try:
+            sv.build(dst, n=params["n"], seed=params["seed"], fonts=_mpl_fonts(params["fonts"]))
+        except sv.SynthError as exc:
+            dump(out / "error.json", {"code": 1, "stderr": str(exc)})
+            return
+        want = [it.label for it in sv.make_labels(params["n"], seed=params["seed"])]
+        env = lmdb.open(str(dst), readonly=True, lock=False)
+        with env.begin() as txn:
+            n = int(txn.get(b"num-samples"))
+            labels = [txn.get(f"label-{i:09d}".encode()).decode() for i in range(1, n + 1)]
+            imgs_ok = all(Image.open(io.BytesIO(txn.get(f"image-{i:09d}".encode()))).size[0] > 0
+                          for i in range(1, n + 1))
+            metas = [json.loads(txn.get(f"meta-{i:09d}".encode())) for i in range(1, n + 1)]
+        env.close()
+        stats = json.loads((dst / "stats.json").read_text(encoding="utf-8"))
+        cnt = Counter(c for l in labels for c in l if c in vn_upper)
+        dump(out / "result.json", {
+            "num_samples": n, "labels_match": labels == want, "images_ok": imgs_ok,
+            "meta_ok": all(m.get("source") == "synth_vi" and m.get("font") and m.get("style") for m in metas),
+            "stats_sum_ok": sum(stats["vn_letter_counts"].values()) == sum(cnt.values())})
+    elif mode == "layout":
+        from strhub.data.dataset import build_tree_dataset
+        work = out / "work"
+        src = {k: work / "src" / k for k in ("us", "synth", "val")}
+        for k, p in src.items():
+            _fake_lmdb(p, params["sizes"][k])
+        root = work / "t2"
+        if params.get("root_exists"):
+            (root / "lmdb").mkdir(parents=True)
+        try:
+            sv.make_mix_layout(root, us_train=src["us"], synth_train=src["synth"], us_val=src["val"])
+        except sv.SynthError as exc:
+            dump(out / "error.json", {"code": 1, "stderr": str(exc)})
+            return
+        ds = build_tree_dataset(root / "lmdb" / "train" / "mix", CHARSET_VI, 25, 0, False, False)
+        val = build_tree_dataset(root / "lmdb" / "val", CHARSET_VI, 25, 0, False, False)
+        dump(out / "result.json", {"n_datasets": len(ds.datasets), "total": len(ds), "val_total": len(val)})
+    elif mode == "cli":
+        import contextlib
+        import io
+        argv = ["build", "--out", str(out / "work" / "cli"), "--n", str(params["n"]),
+                "--seed", str(params["seed"])]
+        for f in _mpl_fonts(params["fonts"]):
+            argv += ["--font", f]
+        res = {}
+        for tag in ("first", "second"):
+            so, se = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(so), contextlib.redirect_stderr(se):
+                code = sv.main(argv)
+            res[f"{tag}_code"] = code
+            if tag == "first":
+                res["first_n"] = json.loads(so.getvalue().strip().splitlines()[-1])["n"]
+            else:
+                res["second_err_ok"] = "đã có LMDB" in se.getvalue()
+        dump(out / "result.json", res)
+    elif mode == "config":
+        from trademark_ocr.train_utils import compose_config
+        cfg = compose_config("tm_parseq_ft_synth", [])
+        m = cfg.model
+        init = str(m.init_from)
+        root_dir = str(cfg.data.root_dir)
+        dump(out / "result.json", {
+            "name": m.name, "target": m.target,
+            "init_from_tail": "/".join(Path(init).parts[-5:]),
+            "lr": float(m.lr), "img_size": list(m.img_size), "max_label_length": int(m.max_label_length),
+            "charset_len": len(m.charset_train), "root_dir_tail": "/".join(Path(root_dir).parts[-2:]),
+            "train_dir": cfg.data.train_dir, "max_epochs": int(cfg.trainer.max_epochs),
+            "accelerator": cfg.trainer.accelerator})
+    else:
+        raise ValueError(f"synth: mode lạ {mode!r}")
 
 
 def write_events(run_dir: Path, ev: dict) -> None:

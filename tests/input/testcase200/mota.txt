@@ -1,0 +1,14 @@
+testcase200 — Bố cục đã tồn tại
+================================
+
+MỤC ĐÍCH
+    Không ghi đè bố cục của một run khác.
+
+ĐẦU VÀO
+    <root>/lmdb đã có sẵn.
+
+KỲ VỌNG
+    Lỗi, thông báo có "đã có".
+
+VÌ SAO QUAN TRỌNG
+    Ghi đè symlink có thể làm run đang chạy đọc nhầm dữ liệu.

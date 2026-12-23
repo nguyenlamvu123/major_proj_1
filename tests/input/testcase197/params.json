@@ -1,0 +1,11 @@
+{
+  "kind": "synth",
+  "desc": "Dựng LMDB tổng hợp: num-samples, nhãn, meta, thống kê lớp",
+  "mode": "build",
+  "n": 12,
+  "seed": 6,
+  "fonts": [
+    "<MPL>/DejaVuSans.ttf",
+    "<MPL>/DejaVuSans-Bold.ttf"
+  ]
+}

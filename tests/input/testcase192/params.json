@@ -1,0 +1,7 @@
+{
+  "kind": "synth",
+  "desc": "Nhãn tổng hợp hợp lệ: ≤25 ký tự, trong bảng ký tự, viết HOA, NFC",
+  "mode": "labels",
+  "n": 300,
+  "seed": 1
+}

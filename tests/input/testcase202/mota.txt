@@ -1,0 +1,16 @@
+testcase202 — CLI build
+=====================
+
+MỤC ĐÍCH
+    Lệnh sẽ chạy theo lịch là `python -m trademark_ocr.synth_vi build ...`; kiểm đường CLI chứ không
+    chỉ hàm.
+
+ĐẦU VÀO
+    main(["build", "--out", <tạm>, "--n", "5", "--seed", "8", "--font", DejaVuSans]) hai lần liên tiếp.
+
+KỲ VỌNG
+    Lần 1 thoát 0, dòng cuối stdout là JSON có n = 5 và vn_letter_min ≥ 0; lần 2 thoát 1, stderr có
+    "đã có LMDB".
+
+VÌ SAO QUAN TRỌNG
+    Lỗi parse cờ hay mã thoát sai chỉ lộ ra lúc job chạy lúc không ai ngồi xem.
