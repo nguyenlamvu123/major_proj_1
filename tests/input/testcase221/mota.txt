@@ -1,0 +1,7 @@
+Mục đích: kiểm build ở chế độ W2, lấy toàn bộ kho sau khử trùng thay vì một số mẫu cố định.
+Đầu vào: 7 hàng (3 nhãn có dấu, 4 không dấu), ảnh khác nhau, không serial nào bị loại; ảnh tham chiếu
+là một ảnh trắng không trùng ảnh nào. n_vn = n_plain = 1.000.000.000.
+Kỳ vọng: không lỗi, lấy đủ 7 mẫu (3 có dấu + 4 không dấu), nhãn HOA, ảnh giữ nguyên byte, không lọt
+tên chủ đơn; stats ghi n = pool_vn + pool_plain, rejected rỗng.
+Vì sao quan trọng: W2 gọi build với n lớn hơn kho để lấy hết; nếu thiếu mẫu mà báo lỗi hoặc lấy thiếu
+thì W2 train trên tập khác thiết kế.

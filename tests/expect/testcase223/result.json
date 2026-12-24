@@ -1,0 +1,5 @@
+{
+  "n": 30,
+  "total_mb_ge_3": true,
+  "peak_lt_half_total": true
+}

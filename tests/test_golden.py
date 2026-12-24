@@ -57,7 +57,10 @@ kind = "wipo"     trademark_ocr.wipo_lmdb (thí nghiệm W1: dữ liệu train t
                   "subset"    -> subset_lmdb trên LMDB giả 10 mẫu -> result.json / error.json;
                   "layout"    -> make_layout + đọc lại bằng strhub build_tree_dataset;
                   "layout_err"-> các lỗi của make_layout; "cli" -> main([...]); "config" -> compose_config.
-       Ảnh giả: {"kind": "blocks"|"white_text"|"blank"|"corrupt", "seed", "w", "h", "quality"}; hàng
+                  (W2) "build_mem"   -> build lấy hết kho dưới tracemalloc: đỉnh bộ nhớ so với tổng byte ảnh;
+                  "build_twice" -> build 2 lần cùng seed + 1 lần khác seed, so từng khoá/giá trị LMDB;
+                  "config_diff" -> các khoá lá khác nhau giữa params["base"] và params["config"].
+       Ảnh giả: {"kind": "blocks"|"white_text"|"blank"|"noise"|"corrupt", "seed", "w", "h", "quality"}; hàng
        có "img" thì có file images/<serial>.jpg. Mỗi hàng thêm "applicant" giả để kiểm không lọt vào LMDB.
 
 MỌI lệnh bash chạy với REPORTS_DIR=<WORK>/reports: 06_eval.sh chuyển báo cáo cũ vào archive,
@@ -351,6 +354,9 @@ def _wipo_image(spec: dict) -> bytes:
         ImageDraw.Draw(im).rectangle([x0, 25, x0 + 30, 39], fill="black")
     elif kind == "blank":
         im = Image.new("RGB", (w, h), "white")
+    elif kind == "noise":
+        # nhiễu màu gần như không nén được: file JPEG lớn, để đo bộ nhớ khi build (testcase223)
+        im = Image.fromarray(np.random.RandomState(spec["seed"]).randint(0, 256, (h, w, 3)).astype("uint8"), "RGB")
     else:
         raise ValueError(f"ảnh giả: kind lạ {kind!r}")
     buf = io.BytesIO()
@@ -581,6 +587,63 @@ def run_wipo(params: dict, out: Path) -> None:
             "train_dir": cfg.data.train_dir, "normalize_unicode": bool(cfg.data.normalize_unicode),
             "remove_whitespace": bool(cfg.data.remove_whitespace), "num_workers": int(cfg.data.num_workers),
             "max_epochs": int(cfg.trainer.max_epochs), "accelerator": cfg.trainer.accelerator})
+    elif mode == "build_mem":
+        import tracemalloc
+        rows = [{"serial_number": f"45{i:08d}", "word_mark": f"mẫu số {i}" if i % 2 else f"mau so {i}",
+                 "img": dict(params["img"], seed=1000 + i)} for i in range(params["n_rows"])]
+        run = _wipo_run(work, rows)
+        excl = _wipo_exclude_csv(work, [])
+        ref = work / "ref"
+        _wipo_lmdb(ref, [_wipo_image({"kind": "blank"})])
+        total = sum(f.stat().st_size for f in (run / "images").iterdir())
+        tracemalloc.start()
+        try:
+            stats = wl.build(run, work / "w2", exclude_csv=excl, ref_lmdbs=[ref], n_vn=10 ** 9, n_plain=10 ** 9,
+                             seed=params["seed"], rare_below=0)
+            peak = tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+        dump(out / "result.json", {"n": stats["n"], "total_mb_ge_3": total >= 3 * 2 ** 20,
+                                   "peak_lt_half_total": peak < total / 2})
+    elif mode == "build_twice":
+        import lmdb
+        run = _wipo_run(work, params["rows"])
+        excl = _wipo_exclude_csv(work, [])
+        ref = work / "ref"
+        _wipo_lmdb(ref, [_wipo_image({"kind": "blank"})])
+
+        def one(tag: str, seed: int):
+            dst = work / tag
+            wl.build(run, dst, exclude_csv=excl, ref_lmdbs=[ref], n_vn=10 ** 9, n_plain=10 ** 9, seed=seed, rare_below=0)
+            env = lmdb.open(str(dst), readonly=True, lock=False)
+            with env.begin() as txn:
+                kv = list(txn.cursor())
+            env.close()
+            return kv, json.loads((dst / "stats.json").read_text(encoding="utf-8"))
+
+        (a, sa), (b, sb), (c, _) = one("a", params["seed"]), one("b", params["seed"]), one("c", params["other_seed"])
+        dump(out / "result.json", {"num_samples": int(dict(a)[b"num-samples"]), "same_seed_identical": a == b,
+                                   "stats_equal": sa == sb, "diff_seed_differs": a != c})
+    elif mode == "config_diff":
+        from omegaconf import OmegaConf
+        from trademark_ocr.train_utils import compose_config
+
+        def flat(cfg) -> dict:
+            res: dict = {}
+
+            def walk(x, pre: str) -> None:
+                if isinstance(x, dict):
+                    for k, v in x.items():
+                        walk(v, f"{pre}{k}.")
+                else:
+                    res[pre[:-1]] = x
+            walk(OmegaConf.to_container(cfg, resolve=True), "")
+            return res
+        a, b = flat(compose_config(params["base"])), flat(compose_config(params["config"]))
+        keys = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
+        # root_dir tuyệt đối phụ thuộc máy: chỉ so 2 phần cuối
+        dump(out / "result.json", {"diff_keys": keys, "values": {
+            k: "/".join(Path(str(b.get(k))).parts[-2:]) if k == "data.root_dir" else b.get(k) for k in keys}})
     else:
         raise ValueError(f"wipo: mode lạ {mode!r}")
 

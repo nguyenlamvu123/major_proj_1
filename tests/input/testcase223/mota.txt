@@ -1,0 +1,6 @@
+Mục đích: kiểm build không giữ toàn bộ byte ảnh trong RAM (ghi LMDB dần từng ảnh).
+Đầu vào: 30 hàng, mỗi hàng một ảnh nhiễu 384×384 JPEG q95 (khoảng 170 KB, tổng khoảng 5 MB), nhãn khác
+nhau, nửa có dấu nửa không; lấy hết kho. Đo đỉnh bộ nhớ Python bằng tracemalloc trong lúc build.
+Kỳ vọng: lấy đủ 30 mẫu; tổng byte ảnh ≥ 3 MB (để phép đo có ý nghĩa); đỉnh bộ nhớ < một nửa tổng byte ảnh.
+Vì sao quan trọng: W2 lấy cả kho WIPO (~586.000 ảnh, ~3,8 GB). Bản cũ giữ mọi ảnh trong bộ nhớ đệm rồi
+mới ghi, sẽ hết RAM trên máy 15 GB đang chạy W1 song song.

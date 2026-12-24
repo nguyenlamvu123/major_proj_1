@@ -1,0 +1,7 @@
+{
+  "kind": "wipo",
+  "mode": "config_diff",
+  "desc": "config W2 chỉ khác W1 ở tên, dữ liệu, số epoch, tần suất val",
+  "base": "tm_parseq_ft_wipo",
+  "config": "tm_parseq_ft_wipo2"
+}

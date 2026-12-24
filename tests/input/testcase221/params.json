@@ -1,0 +1,79 @@
+{
+  "kind": "wipo",
+  "mode": "build",
+  "desc": "build lấy hết kho (W2): n_vn/n_plain rất lớn, không mẫu nào bị loại",
+  "rows": [
+    {
+      "serial_number": "4400000001",
+      "word_mark": "sông hồng",
+      "img": {
+        "kind": "blocks",
+        "seed": 41
+      }
+    },
+    {
+      "serial_number": "4400000002",
+      "word_mark": "hà nội",
+      "img": {
+        "kind": "blocks",
+        "seed": 42
+      }
+    },
+    {
+      "serial_number": "4400000003",
+      "word_mark": "Đà Nẵng",
+      "img": {
+        "kind": "blocks",
+        "seed": 43
+      }
+    },
+    {
+      "serial_number": "4400000004",
+      "word_mark": "alpha",
+      "img": {
+        "kind": "blocks",
+        "seed": 44
+      }
+    },
+    {
+      "serial_number": "4400000005",
+      "word_mark": "beta",
+      "img": {
+        "kind": "blocks",
+        "seed": 45
+      }
+    },
+    {
+      "serial_number": "4400000006",
+      "word_mark": "gamma",
+      "img": {
+        "kind": "blocks",
+        "seed": 46
+      }
+    },
+    {
+      "serial_number": "4400000007",
+      "word_mark": "delta",
+      "img": {
+        "kind": "blocks",
+        "seed": 47
+      }
+    }
+  ],
+  "exclude": [],
+  "refs": [
+    {
+      "kind": "blank"
+    }
+  ],
+  "n_vn": 1000000000,
+  "n_plain": 1000000000,
+  "seed": 11,
+  "rare_below": 0,
+  "expect_n_vn": 3,
+  "vn_pool": [
+    "SÔNG HỒNG",
+    "HÀ NỘI",
+    "ĐÀ NẴNG"
+  ]
+}

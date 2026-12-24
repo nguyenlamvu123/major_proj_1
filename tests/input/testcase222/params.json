@@ -1,0 +1,90 @@
+{
+  "kind": "wipo",
+  "mode": "build",
+  "desc": "build lấy hết kho có ảnh trùng tham chiếu ở cả hai nhóm, nhãn trùng, ảnh hỏng",
+  "rows": [
+    {
+      "serial_number": "4400000011",
+      "word_mark": "sông hồng",
+      "img": {
+        "kind": "blocks",
+        "seed": 51
+      }
+    },
+    {
+      "serial_number": "4400000012",
+      "word_mark": "SÔNG  HỒNG",
+      "img": {
+        "kind": "blocks",
+        "seed": 52
+      }
+    },
+    {
+      "serial_number": "4400000013",
+      "word_mark": "đà lạt",
+      "img": {
+        "kind": "blocks",
+        "seed": 53
+      }
+    },
+    {
+      "serial_number": "4400000014",
+      "word_mark": "hà nội",
+      "img": {
+        "kind": "blocks",
+        "seed": 54
+      }
+    },
+    {
+      "serial_number": "4400000015",
+      "word_mark": "alpha",
+      "img": {
+        "kind": "blocks",
+        "seed": 55
+      }
+    },
+    {
+      "serial_number": "4400000016",
+      "word_mark": "beta",
+      "img": {
+        "kind": "blocks",
+        "seed": 56
+      }
+    },
+    {
+      "serial_number": "4400000017",
+      "word_mark": "gamma",
+      "img": {
+        "kind": "corrupt"
+      }
+    },
+    {
+      "serial_number": "4400000018",
+      "word_mark": "delta",
+      "img": {
+        "kind": "blocks",
+        "seed": 57
+      }
+    }
+  ],
+  "exclude": [],
+  "refs": [
+    {
+      "kind": "blocks",
+      "seed": 53
+    },
+    {
+      "kind": "blocks",
+      "seed": 56
+    }
+  ],
+  "n_vn": 1000000000,
+  "n_plain": 1000000000,
+  "seed": 12,
+  "rare_below": 0,
+  "expect_n_vn": 2,
+  "vn_pool": [
+    "SÔNG HỒNG",
+    "HÀ NỘI"
+  ]
+}

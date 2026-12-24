@@ -1,0 +1,81 @@
+{
+  "kind": "wipo",
+  "mode": "build_twice",
+  "desc": "build tái lập: cùng seed ra LMDB giống hệt, khác seed ra thứ tự khác",
+  "rows": [
+    {
+      "serial_number": "4400000031",
+      "word_mark": "sông hồng",
+      "img": {
+        "kind": "blocks",
+        "seed": 61
+      }
+    },
+    {
+      "serial_number": "4400000032",
+      "word_mark": "sông hồng",
+      "img": {
+        "kind": "blocks",
+        "seed": 62
+      }
+    },
+    {
+      "serial_number": "4400000033",
+      "word_mark": "hà nội",
+      "img": {
+        "kind": "blocks",
+        "seed": 63
+      }
+    },
+    {
+      "serial_number": "4400000034",
+      "word_mark": "huế",
+      "img": {
+        "kind": "blocks",
+        "seed": 64
+      }
+    },
+    {
+      "serial_number": "4400000035",
+      "word_mark": "alpha",
+      "img": {
+        "kind": "blocks",
+        "seed": 65
+      }
+    },
+    {
+      "serial_number": "4400000036",
+      "word_mark": "beta",
+      "img": {
+        "kind": "blocks",
+        "seed": 66
+      }
+    },
+    {
+      "serial_number": "4400000037",
+      "word_mark": "gamma",
+      "img": {
+        "kind": "blocks",
+        "seed": 67
+      }
+    },
+    {
+      "serial_number": "4400000038",
+      "word_mark": "delta",
+      "img": {
+        "kind": "blocks",
+        "seed": 68
+      }
+    },
+    {
+      "serial_number": "4400000039",
+      "word_mark": "epsilon",
+      "img": {
+        "kind": "blocks",
+        "seed": 69
+      }
+    }
+  ],
+  "seed": 14,
+  "other_seed": 15
+}

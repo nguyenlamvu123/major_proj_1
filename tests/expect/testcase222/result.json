@@ -1,0 +1,26 @@
+{
+  "num_samples": 4,
+  "labels_upper": true,
+  "vn_labels_ok": true,
+  "images_identical": true,
+  "meta_ok": true,
+  "no_applicant": true,
+  "plain_labels": [
+    "ALPHA",
+    "DELTA"
+  ],
+  "strhub_len": 4,
+  "stats": {
+    "n": 4,
+    "n_vn": 2,
+    "n_plain": 2,
+    "rejected": {
+      "near_dup": 2,
+      "bad_image": 1
+    },
+    "pool_vn": 3,
+    "pool_plain": 4
+  },
+  "stats_scan_excluded_serial": 0,
+  "stats_letters_sum_ok": true
+}

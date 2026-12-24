@@ -1,0 +1,14 @@
+{
+  "diff_keys": [
+    "data.root_dir",
+    "model.name",
+    "trainer.max_epochs",
+    "trainer.val_check_interval"
+  ],
+  "values": {
+    "data.root_dir": "w2_wipo/lmdb",
+    "model.name": "parseq_ft_wipo2",
+    "trainer.max_epochs": 2,
+    "trainer.val_check_interval": 0.25
+  }
+}

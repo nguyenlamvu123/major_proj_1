@@ -1,0 +1,8 @@
+Mục đích: kiểm config Hydra tm_parseq_ft_wipo2 của W2 so với W1.
+Đầu vào: compose_config hai config tm_parseq_ft_wipo và tm_parseq_ft_wipo2, không override; so từng khoá lá.
+Kỳ vọng: chỉ khác 4 khoá: model.name = parseq_ft_wipo2; data.root_dir = .../w2_wipo/lmdb; trainer.max_epochs
+= 2; trainer.val_check_interval = 0.25. Mọi thứ khác (khởi tạo từ parseq_ft, lr, charset, normalize_unicode
+= false, 3 worker, CPU) giữ như W1.
+Vì sao quan trọng: W2 phải so được với W1, chỉ khác lượng dữ liệu. 2 epoch vì với 1 epoch, SWA của strhub
+(bắt đầu ở int(0,75 × max_epochs)) chạy từ epoch 0 và thay lịch lr OneCycle ngay từ đầu; val mỗi 1/4
+epoch để có checkpoint giữa chừng, vì một epoch W2 trên CPU kéo dài khoảng 16 giờ.

@@ -1,0 +1,6 @@
+{
+  "num_samples": 8,
+  "same_seed_identical": true,
+  "stats_equal": true,
+  "diff_seed_differs": true
+}
