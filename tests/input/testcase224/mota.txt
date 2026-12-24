@@ -1,0 +1,5 @@
+Mục đích: kiểm build tái lập được khi ảnh được đọc lại từ đĩa lúc ghi (không còn bộ nhớ đệm).
+Đầu vào: 9 hàng (có một cặp trùng nhãn), lấy hết kho; dựng hai lần cùng seed và một lần khác seed.
+Kỳ vọng: hai lần cùng seed cho LMDB giống nhau từng khoá và giá trị, stats.json giống nhau; khác seed
+thì thứ tự mẫu khác.
+Vì sao quan trọng: kết quả W2 phải dựng lại được đúng như lúc train để đối chiếu và tái lập trong báo cáo.

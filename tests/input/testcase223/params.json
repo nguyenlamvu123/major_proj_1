@@ -1,0 +1,13 @@
+{
+  "kind": "wipo",
+  "mode": "build_mem",
+  "desc": "build ghi dần: đỉnh bộ nhớ Python dưới một nửa tổng byte ảnh",
+  "n_rows": 30,
+  "img": {
+    "kind": "noise",
+    "w": 384,
+    "h": 384,
+    "quality": 95
+  },
+  "seed": 13
+}
