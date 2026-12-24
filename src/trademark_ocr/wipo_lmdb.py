@@ -307,28 +307,35 @@ def _refuse_existing(dst: Path) -> None:
         raise WipoError(f"đã có LMDB ở {dst}; xoá thư mục cũ nếu muốn dựng lại")
 
 
-def _write_lmdb(dst: Path, items: Sequence[tuple[bytes, str, bytes | None]], commit_every: int = 1000) -> None:
-    """Ghi (ảnh, nhãn, meta-json | None) thành LMDB định dạng strhub; num-samples ghi sau cùng để LMDB
-    dựng dở (bị ngắt giữa chừng) bị strhub/evaluate từ chối thay vì đọc thiếu."""
+def _write_lmdb(dst: Path, items: Iterable[tuple[bytes, str, bytes | None]], *, size_hint: int,
+                commit_every: int = 1000) -> int:
+    """Ghi (ảnh, nhãn, meta-json | None) thành LMDB định dạng strhub, trả số mẫu đã ghi.
+
+    ``items`` có thể là generator: mỗi mẫu được ghi rồi bỏ ngay, nên bộ nhớ không tăng theo số mẫu
+    (W2 ghi ~586.000 ảnh, ~3,8 GB). ``size_hint`` là tổng byte ước lượng của mọi mẫu, dùng đặt
+    ``map_size`` (gấp đôi + 16 MB dư cho cấu trúc B-tree của LMDB). num-samples ghi sau cùng để LMDB
+    dựng dở (bị ngắt giữa chừng) bị strhub/evaluate từ chối thay vì đọc thiếu.
+    """
     import lmdb
 
     dst.mkdir(parents=True, exist_ok=True)
-    total = sum(len(img) + len(lab.encode()) + len(meta or b"") for img, lab, meta in items)
-    env = lmdb.open(str(dst), map_size=max(1 << 26, 2 * total + (1 << 24)))
+    env = lmdb.open(str(dst), map_size=max(1 << 26, 2 * size_hint + (1 << 24)))
+    n = 0
     try:
         txn = env.begin(write=True)
-        for i, (img, lab, meta) in enumerate(items, 1):
-            txn.put(f"image-{i:09d}".encode(), img)
-            txn.put(f"label-{i:09d}".encode(), lab.encode("utf-8"))
+        for n, (img, lab, meta) in enumerate(items, 1):
+            txn.put(f"image-{n:09d}".encode(), img)
+            txn.put(f"label-{n:09d}".encode(), lab.encode("utf-8"))
             if meta is not None:
-                txn.put(f"meta-{i:09d}".encode(), meta)
-            if i % commit_every == 0:
+                txn.put(f"meta-{n:09d}".encode(), meta)
+            if n % commit_every == 0:
                 txn.commit()
                 txn = env.begin(write=True)
-        txn.put(b"num-samples", str(len(items)).encode())
+        txn.put(b"num-samples", str(n).encode())
         txn.commit()
     finally:
         env.close()
+    return n
 
 
 def build(run_dir: Path | str, out_dir: Path | str, *, exclude_csv: Path | str, ref_lmdbs: Sequence[Path | str],
@@ -347,22 +354,21 @@ def build(run_dir: Path | str, out_dir: Path | str, *, exclude_csv: Path | str, 
                             exclude_keys=excl_keys, max_len=max_len)
     pools = order_pools(cands, seed=seed, rare_below=rare_below)
     checker = NearDupChecker((img for p in ref_lmdbs for img in _read_lmdb_images(p)), min_corr=min_corr)
-    cache: dict[str, bytes] = {}
 
+    # Hai lượt đọc ảnh: lượt chọn chỉ đọc để kiểm rồi bỏ byte; lượt ghi đọc lại từng ảnh. Giữ byte của
+    # mọi mẫu đã chọn (bản W1) cần ~3,8 GB RAM khi W2 lấy cả kho; đọc lại tốn thêm I/O nhưng ảnh nhỏ
+    # (~6,5 KB) và đã nằm trong page cache của lượt chọn.
     def check(c: Candidate) -> str | None:
-        data = c.image.read_bytes()
-        reason = checker(data)
-        if reason is None:
-            cache[c.serial] = data
-        return reason
+        return checker(c.image.read_bytes())
 
     vn, rej_vn = take(pools.vn, n_vn, check)
     plain, rej_plain = take(pools.plain, n_plain, check)
     items = vn + plain
     random.Random(seed + 1).shuffle(items)  # trộn hai nhóm; strhub cũng xáo, đây chỉ để file tái lập được
-    _write_lmdb(out_dir, [(cache[c.serial], c.label,
-                           json.dumps({"source": "wipo", "serial_number": c.serial}).encode()) for c in items],
-                commit_every=commit_every)
+    size_hint = sum(c.image.stat().st_size + len(c.label.encode()) + 64 for c in items)  # 64 ~ meta-json
+    _write_lmdb(out_dir, ((c.image.read_bytes(), c.label,
+                           json.dumps({"source": "wipo", "serial_number": c.serial}).encode()) for c in items),
+                size_hint=size_hint, commit_every=commit_every)
     letters = Counter(ch for c in items for ch in c.label if ch in VN_LETTERS)
     stats = {
         "n": len(items), "n_vn": len(vn), "n_plain": len(plain), "seed": seed, "rare_below": rare_below,
@@ -396,7 +402,8 @@ def subset_lmdb(src: Path | str, dst: Path | str, *, n: int, seed: int, commit_e
                       txn.get(f"meta-{i:09d}".encode())) for i in idx]
     finally:
         env.close()
-    _write_lmdb(dst, items, commit_every=commit_every)
+    size_hint = sum(len(img) + len(lab.encode()) + len(meta or b"") for img, lab, meta in items)
+    _write_lmdb(dst, items, size_hint=size_hint, commit_every=commit_every)
     return {"n": n, "src_total": total}
 
 

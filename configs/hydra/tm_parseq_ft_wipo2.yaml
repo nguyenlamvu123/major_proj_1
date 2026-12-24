@@ -1,0 +1,81 @@
+# Thí nghiệm W2 (24/12/2026): như W1 (tm_parseq_ft_wipo) nhưng lấy CẢ kho WIPO sau khử trùng nhãn
+# (src/trademark_ocr/wipo_lmdb.py build với n rất lớn: ~94.000 nhãn có chữ Việt + ~492.000 không dấu,
+# nhãn viết HOA, đã loại serial / nhãn / ảnh trùng VN 2.000) + toàn bộ 51.230 mẫu US (lmdb_cap2048).
+# Chỉ khác W1 ở: name, root_dir, max_epochs, val_check_interval (testcase225).
+# - 2 epoch, không phải 1: SWA của strhub bắt đầu ở int(0,75 × max_epochs); với 1 epoch là epoch 0,
+#   tức SWALR thay lịch lr OneCycle ngay từ đầu.
+# - val mỗi 1/4 epoch: một epoch ~637.000 mẫu trên CPU mất khoảng 16 giờ; val giữa chừng cho checkpoint
+#   (last.ckpt) để chạy tiếp nếu bị ngắt, và cho đường cong val sớm.
+# lr ghi 7e-4 như W1: strhub nhân batch/256 nên lr đỉnh thật 1,75e-4.
+# Dữ liệu: ${DATA_ROOT}/w2_wipo/lmdb/{train/mix/{wipo,us}, val/{us,vn}} (wipo_lmdb layout).
+# Chạy train thật:  bash scripts/05_train.sh tm_parseq_ft_wipo2 --accelerator cpu --num-workers 3
+defaults:
+  - _self_
+  - charset: charset_vi   # # @package _global_ -> nạp charset_train/charset_test (tiếng Việt NFC)
+
+model:
+  _convert_: all
+  name: parseq_ft_wipo2
+  _target_: trademark_ocr.pretrained.finetune
+  target: strhub.models.parseq.system.PARSeq
+  init_from: ${oc.env:DATA_ROOT,data}/runs/parseq_ft/2026-11-05_20-59-08/checkpoints/last.ckpt
+  img_size: [32, 128]          # [H, W]
+  max_label_length: 25
+  batch_size: 64
+  weight_decay: 0.0
+  warmup_pct: 0.075
+  # architecture (strhub.models.parseq) — perm_num phai chan khi perm_mirrored
+  patch_size: [4, 8]
+  embed_dim: 384
+  enc_num_heads: 6
+  enc_mlp_ratio: 4
+  enc_depth: 12
+  dec_num_heads: 12
+  dec_mlp_ratio: 4
+  dec_depth: 1
+  perm_num: 6
+  perm_forward: true
+  perm_mirrored: true
+  dropout: 0.1
+  decode_ar: true
+  refine_iters: 1
+  lr: 7e-4                      # như parseq_ft; lr đỉnh thật = 7e-4 × 64/256 = 1,75e-4
+
+data:
+  _target_: strhub.data.module.SceneTextDataModule
+  root_dir: ${oc.env:DATA_ROOT,data}/w2_wipo/lmdb
+  train_dir: mix                 # == w2_wipo/lmdb/train/mix/{wipo,us}
+  batch_size: ${model.batch_size}
+  img_size: ${model.img_size}
+  charset_train: ${model.charset_train}
+  charset_test: ${model.charset_test}
+  max_label_length: ${model.max_label_length}
+  remove_whitespace: false       # charset có space
+  normalize_unicode: false       # BẮT BUỘC: nếu true sẽ NFKD->ASCII mất dấu tiếng Việt
+  min_image_dim: 0
+  augment: true
+  num_workers: 3                 # 3 như T2: máy 15 GB RAM, PSS tiến trình chính ~3,8 GB
+
+trainer:
+  _target_: pytorch_lightning.Trainer
+  _convert_: all
+  max_epochs: 2
+  val_check_interval: 0.25  # validate mỗi 1/4 epoch (~10.000 step/epoch @bs=64, ~16 giờ/epoch trên CPU)
+  gradient_clip_val: 20
+  limit_train_batches: 1.0    # ghi đè: --limit-train-batches 2  (khi smoke test)
+  limit_val_batches: 1.0
+  max_steps: -1
+  log_every_n_steps: 1    # in loss mỗi step (smoke test 2 batch vẫn thấy loss)
+  accelerator: cpu
+  devices: 1
+
+ckpt_path: null
+pretrained: null
+
+hydra:
+  output_subdir: config
+  run:
+    dir: ${oc.env:DATA_ROOT,data}/runs/${model.name}/${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: ${oc.env:DATA_ROOT,data}/runs/${model.name}/multirun/${now:%Y-%m-%d_%H-%M-%S}
+    subdir: ${hydra.job.override_dirname}
