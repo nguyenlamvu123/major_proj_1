@@ -1,6 +1,6 @@
 # Tổng kết: Dữ liệu train/test và quá trình huấn luyện
 
-*Tài liệu tổng hợp cho nhánh `16-fix-review`, lập ngày **15/11/2026** từ dữ liệu thực tế trong `data/` và kết quả đánh giá trong `reports/`; bổ sung nhiều đợt: C2, H3/H4/H5 ngày 14/12/2026; K/T1/T2 ngày 23/12/2026; gần nhất **25/12/2026** (kết quả W1, trạng thái W2, mục 2.8).*
+*Tài liệu tổng hợp cho nhánh `16-fix-review`, lập ngày **15/11/2026** từ dữ liệu thực tế trong `data/` và kết quả đánh giá trong `reports/`; bổ sung nhiều đợt: C2, H3/H4/H5 ngày 14/12/2026; K/T1/T2 ngày 23/12/2026; gần nhất **25/12/2026** (kết quả W1, trạng thái W2, mục 2.8; kiến trúc chi tiết: bảng ký tự, các lớp, đầu ra, cuối mục 2.1).*
 
 > **Thước đo chính (từ 11/12/2026): accuracy exact bỏ hoa/thường** (mức `nocase`: đưa cả dự đoán lẫn nhãn về chữ HOA rồi so khớp nguyên chuỗi; dấu vẫn phải đúng).
 > - Lý do: nhãn USPTO luôn viết HOA kể cả khi ảnh có chữ thường, nên model train trên US không thể học hoa/thường. Chi tiết ở mục 2.4, "Chọn thước đo chính".
@@ -360,7 +360,79 @@ Repo tích hợp với **[baudm/parseq](https://github.com/baudm/parseq)** (clon
 - **SVTR-CTC** là kiến trúc tự viết thêm trong `src/trademark_ocr/svtr_ctc.py`, chỉ dùng chung framework train/data của parseq.
 - Các biến thể `*_ft` **không phải kiến trúc mới** và là **run riêng**, không nối tiếp checkpoint train-from-scratch: nạp pretrained weights tương ứng (`crnn`/`trba`/`parseq` phát hành kèm repo parseq; bộ dữ liệu huấn luyện của các trọng số này chưa đối chiếu với tài liệu gốc nên không nêu tên ở đây), bỏ head phụ thuộc charset rồi fine-tune trên dữ liệu nhãn hiệu.
 
-**Bảng ký tự:** Tiếng Việt Unicode NFC, cấu hình tại `configs/charset/charset_vi.yaml` và `src/trademark_ocr/charset.py`. Đã đảm bảo `charset_test == charset_train` và xử lý đúng 2 bẫy parseq: `normalize_unicode: false`, `remove_whitespace: false`.
+**Bảng ký tự:** Tiếng Việt Unicode NFC, cấu hình tại `configs/hydra/charset/charset_vi.yaml` (bản text `configs/charset_vi.txt`), sinh bằng `src/trademark_ocr/charset.py`. Đã đảm bảo `charset_test == charset_train` và xử lý đúng 2 bẫy parseq: `normalize_unicode: false`, `remove_whitespace: false`. *(Sửa 25/12/2026: bản trước ghi nhầm đường dẫn `configs/charset/charset_vi.yaml`.)*
+
+#### Kiến trúc chi tiết: bảng ký tự, các lớp, hình dạng đầu ra (kiểm 22/12/2026, bổ sung 25/12/2026)
+
+> Phần này trả lời ý "nghiên cứu về vocab, xem output layer (số chiều…)" ở buổi checkpoint 2.
+>
+> **Nguồn:** mã `third_party/parseq/strhub/models/{crnn,trba,parseq}/` và `src/trademark_ocr/svtr_ctc.py`. Nạp checkpoint thật của `crnn_ft` (`2026-11-07_20-44-52`), `trba_ft` (`2026-11-05_08-28-47`), `parseq_ft` (`2026-11-05_20-59-08`), `svtrctc` (`2026-11-06_04-21-57`) trên CPU rồi chạy một ảnh giả toàn số 0 để đọc hình dạng đầu ra. Không train, không chấm. Các số đếm trên nhãn chỉ là số đếm, không in nhãn.
+
+**Bảng ký tự (vocab): 217 ký tự, Unicode NFC**
+
+| Nhóm | Số ký tự | Gồm |
+|---|---:|---|
+| Chữ số | 10 | 0–9 |
+| Chữ Latin | 52 | a–z, A–Z (cả f, j, w, z, tuy không thuộc bảng chữ cái tiếng Việt) |
+| Chữ Việt ngoài Latin | 134 | 67 thường + 67 hoa. 67 = đ (1) + 6 nguyên âm có dấu phụ, thanh ngang (ă â ê ô ơ ư) + 12 nguyên âm × 5 thanh (sắc, huyền, hỏi, ngã, nặng) = 60 |
+| Dấu câu, ký hiệu, khoảng trắng | 21 | khoảng trắng và `. , - ' ’ & / ( ) ! + * @ # % : ; = ? _` |
+
+- **Vì sao 134 chứ không phải 58:** bảng chữ cái tiếng Việt có 29 chữ = 22 chữ Latin (đã nằm trong nhóm 52) + 7 chữ riêng (ă â đ ê ô ơ ư; × 2 hoa/thường = 14). 120 ký tự còn lại là nguyên âm **mang thanh**: 12 nguyên âm (a ă â e ê i o ô ơ u ư y) × 5 thanh × 2. Ở dạng NFC mỗi tổ hợp "nguyên âm + thanh" là một mã Unicode riêng (ví dụ "ế"), nên là **một lớp đầu ra riêng**.
+- Thanh **không** phải token riêng: thanh ngang là chữ không dấu, 5 thanh còn lại ghép sẵn vào nguyên âm. Con số 21 là dấu câu và ký hiệu, không phải dấu thanh.
+- *Phương án khác, chưa thử:* tách NFD, để dấu thanh và dấu phụ thành token riêng (5 dấu thanh + 3 dấu phụ: trăng, mũ, móc; đ không tách). Bảng còn khoảng 93 ký tự và mỗi dấu thanh được học chung trên mọi nguyên âm. Đánh đổi: nhãn dài thêm (một chữ có dấu thành 2–3 token) nên nhiều nhãn vượt 25 hơn; và train US vẫn gần như không có dấu, nên tự nó không giải quyết được zero-shot.
+
+**Token đặc biệt và số lớp đầu ra:**
+
+| Kiểu | Mô hình | Số token | Token đặc biệt (chỉ số) | Số lớp đầu ra |
+|---|---|---:|---|---:|
+| CTC | CRNN, SVTR-CTC, K | 218 | `blank` = 0 | 218 |
+| Decoder dừng bằng EOS | PARSeq | 220 | `EOS` = 0, `BOS` = 218, `PAD` = 219 | 218 (không dự đoán BOS/PAD) |
+| Decoder dừng bằng EOS | TRBA | 220 | như PARSeq | 220 (có logit BOS/PAD nhưng không bao giờ là đích) |
+
+**Các lớp và hình dạng đầu ra.** Đầu vào chung: ảnh RGB resize thẳng về 32×128 (không giữ tỉ lệ, bicubic), chuẩn hoá về [−1, 1]; giới hạn nhãn 25 ký tự.
+
+| | CRNN | SVTR-CTC (tự viết) | TRBA | PARSeq |
+|---|---|---|---|---|
+| Phần đọc ảnh | 7 conv kiểu VGG, không residual → 512×1×33 | 2 conv stride 2 → 192×8×32; 4 khối trộn cục bộ + attention; giảm chiều cao → 192×4×32 | TPS 20 điểm; ResNet [1,2,5,3] → 512×1×33 | ViT, mảnh 4×8 px → 128 token × 384; 12 lớp, 6 head |
+| Phần chuỗi / giải mã | 2 BiLSTM 256 | trung bình theo chiều cao → 32 cột | 2 BiLSTM 256; decoder attention (LSTMCell) 26 bước | 1 lớp decoder, 12 head, 26 vị trí truy vấn |
+| Đầu ra (bước × lớp) | 33 × 218 | 32 × 218 | 26 × 220 | tối đa 26 × 218 |
+| Giải mã | gộp lặp, bỏ blank | như CRNN | greedy, dừng ở EOS | tự hồi quy greedy + 1 vòng tinh chỉnh |
+| Tham số | 8.424.026 | 2.379.194 | 49.883.236 | 23.927.258 |
+| Phần lớn tham số ở | CNN 65,9% | các stage 89,0% | ResNet 88,7% | encoder 89,4% |
+| Tỉ lệ tham số phụ thuộc bảng ký tự | 1,33% (lớp ra) | 1,77% (lớp ra) | 0,23% (lớp ra + embedding) | 0,70% (lớp ra + embedding) |
+
+- **K** (mô hình captcha Keras, mục 2.8) khác các model trên: ảnh xám 50×200; Conv 32 → MaxPool → Conv 64 → MaxPool → 50 cột × 768 → Dense 64 → BiLSTM 128 → BiLSTM 64 → Dense 218, loss CTC; đầu ra 50 × 218; 459.674 tham số.
+- **Fine-tune (transfer learning) chỉ khởi tạo lại phần phụ thuộc bảng ký tự:** `parseq_ft` nạp 172 tensor pretrained, bỏ 3; `crnn_ft` nạp 44, bỏ 2; `trba_ft` nạp 250, bỏ 3 (DESIGN.md 16.6). Phần bị bỏ chỉ chiếm 0,23–1,77% tham số, còn lại giữ nguyên trọng số pretrained. Các lượt fine-tune tiếp từ `parseq_ft` dùng cùng bảng ký tự nên không phải bỏ tensor nào: T2, W1 và W2 đều ghi trong log "nạp 175 tensor, bỏ 0".
+- Không mô hình nào dùng beam search, từ điển hay mô hình ngôn ngữ ngoài. E1 cùng kiến trúc CRNN; C, C2a, C2b cùng kiến trúc PARSeq (đã kiểm hparams).
+
+**Lớp ra được học tới đâu** (đếm trên nhãn train và trên đầu ra của model):
+
+- **Train US** (51.230 nhãn, không nhãn nào dài hơn 25) chỉ dùng **77/217 lớp**. Chữ Việt: 19/134 lớp xuất hiện, 274 lượt, trong 252 nhãn; **115 lớp chưa từng xuất hiện**. Chữ thường: 3 lượt, so với 505.142 lượt chữ hoa.
+- **Train VN 1b** (1.000 nhãn, giữ 788 nhãn ≤ 25): 81/134 chữ Việt xuất hiện, 318 lượt; 74 lớp chỉ gặp 1–9 lượt, 53 lớp không gặp lần nào.
+- **VN 2.000, zero-shot:** 204/1.556 nhãn trong phạm vi chứa ít nhất một chữ chưa từng có trong train US (xét cả hoa lẫn thường). Cả 5 model `parseq_ft`, `trba_ft`, `crnn_ft`, `svtrctc`, `crnn_e1` đúng **0,0%** ở nhóm này. Ở 1.352 nhãn còn lại, accuracy bỏ hoa/thường: `parseq_ft` 60,7%, `trba_ft` 53,3%, E1 43,3%, `crnn_ft` 42,2%, `svtrctc` 24,3%. Trần zero-shot: 1.352/2.000 = **67,6%**, chưa tính lỗi đọc ảnh.
+- **VN 500 (test 1b):** 389 nhãn trong phạm vi, 52 nhãn chứa chữ chưa có trong train US. Sau khi thêm train VN 1b chỉ còn 3 nhãn chứa chữ chưa từng gặp, vậy mà C, C2a, C2b vẫn đúng **0,0%** trên 52 nhãn đó. 386 nhãn còn lại: C 50,8%, C2a 52,6%, C2b 53,6%.
+- **Số chữ Việt model phát ra** (đếm ký tự, không xét vị trí):
+
+  | Model | Tập | Chữ Việt trong nhãn | Model phát ra | Trúng |
+  |---|---|---:|---:|---:|
+  | `parseq_ft` | VN 2.000 | 2.998 | 11 | 2 |
+  | `trba_ft` | VN 2.000 | 2.998 | 0 | 0 |
+  | `crnn_ft` | VN 2.000 | 2.998 | 2 | 0 |
+  | `svtrctc` | VN 2.000 | 2.998 | 0 | 0 |
+  | E1 `crnn` | VN 2.000 | 2.998 | 10 | 1 |
+  | K | VN 2.000 | 2.998 | 0 | 0 |
+  | T2 | VN 2.000 | 2.998 | 88 | 9 |
+  | **W1** | VN 2.000 | 2.998 | **1.857** | **508** |
+  | C | VN 500 | 701 | 19 | 0 |
+  | C2a | VN 500 | 701 | 10 | 0 |
+  | C2b | VN 500 | 701 | 8 | 0 (1 nếu bỏ hoa/thường) |
+
+**Nhận định:**
+
+- **Đến 22/12/2026:** gần như toàn bộ lớp ra cho chữ có dấu chưa được học, nên mô hình phát chữ gốc không dấu thay thế. Điều này khớp với việc chấm bỏ dấu tăng lên 36,3% (`parseq_ft`, nhóm 267 nhãn có dấu). Thêm vài trăm nhãn thật (C, C2) chưa đủ.
+- **Cập nhật 25/12/2026:** T2 (khoảng 700 mẫu tổng hợp mỗi chữ, 2 epoch, lr đỉnh thật 3,5e-5) vẫn chưa học được lớp mới, ngay cả trên ảnh tổng hợp (held-out 0,7%). W1 (ảnh WIPO thật, 46–8.288 lượt mỗi chữ, lr đỉnh thật 1,75e-4, 3 epoch) thì học được: phát 60/65 loại chữ Việt có trong VN 2.000, đọc trúng 50 loại; nhóm 204 nhãn có chữ chưa học đi từ 0% lên 29,9%. Vậy **kích thước và cấu trúc lớp ra không chặn việc học chữ mới; nút thắt là dữ liệu và lượt train.** Giới hạn: W1 đổi cùng lúc bốn yếu tố so với T2 (mục 2.8), nên chưa biết yếu tố nào quyết định.
+- **Giới hạn 25 ký tự gắn vào kiến trúc:** PARSeq có 26 vị trí truy vấn học từ pretrained, TRBA giải mã 26 bước, CTC chỉ có 33 hoặc 32 cột; train US không có nhãn nào dài hơn 25. Nâng giới hạn (đề xuất W3) phải kèm dữ liệu nhãn dài, và đổi kích thước ảnh hoặc số vị trí truy vấn.
+- **Đầu vào 32×128 là nút thắt với chữ phụ nhỏ**, không phải cỡ thumbnail WIPO: ảnh VN (trung vị 200×142,5 px) thực ra bị thu nhỏ ít hơn ảnh US (trung vị 600×250 px). T1 (mục 2.8) đã xác nhận: thu ảnh US về cỡ WIPO không làm giảm accuracy.
 
 ### 2.2 Cách chạy huấn luyện
 

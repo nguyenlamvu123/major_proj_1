@@ -1,6 +1,6 @@
 # Báo cáo tổng kết: dữ liệu & huấn luyện (bản đọc nhanh)
 
-> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026; H3/H4/H5 14/12/2026; chú thích epoch, sửa mô tả làm sạch dữ liệu, ghi chú chạy lại notebook 16/12/2026; K/T1/T2 23/12/2026; kết quả W1 và trạng thái W2 25/12/2026.
+> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026; H3/H4/H5 14/12/2026; chú thích epoch, sửa mô tả làm sạch dữ liệu, ghi chú chạy lại notebook 16/12/2026; K/T1/T2 23/12/2026; kết quả W1, trạng thái W2 và kiến trúc chi tiết (mục 2.4) 25/12/2026.
 
 ## 1. Dữ liệu dùng để train/đánh giá
 
@@ -96,6 +96,26 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 **US theo `drawing_kind` (n=2.847):** `standard_character` 98,3% (`parseq_ft`) nhưng `design_with_words` 40,9%, `stylized_words` 67,9% → domain shift VN một phần là logo/chữ cách điệu.
 
 **C/B trên VN 500 (1b):** C best nocase 39,20% (mốc 40,80%), C last 39,00%; B/E2 25,00%. C không vượt mốc; dấu hiệu duy nhất là số pred có dấu tăng (3→18/22) nhưng nhóm có dấu vẫn yếu.
+
+### 2.4. Kiến trúc: bảng ký tự, các lớp, lớp đầu ra (kiểm 22/12/2026, bổ sung 25/12/2026)
+
+Trả lời ý "nghiên cứu về vocab, xem output layer (số chiều…)" ở buổi checkpoint 2. Chi tiết ở bản đầy đủ, cuối mục 2.1. Số lấy từ mã nguồn và checkpoint thật, không train, không chấm.
+
+- **Bảng ký tự 217 ký tự (NFC):** 10 chữ số + 52 chữ Latin + 134 chữ Việt ngoài Latin + 21 dấu câu/ký hiệu/khoảng trắng. 134 = (7 chữ riêng ă â đ ê ô ơ ư + 12 nguyên âm × 5 thanh) × 2 hoa/thường. Ở NFC mỗi tổ hợp "nguyên âm + thanh" (ví dụ "ế") là **một lớp đầu ra riêng**; thanh không phải token riêng.
+- **Lớp đầu ra:** CTC (CRNN, SVTR-CTC, K) có 218 lớp = 217 + `blank`; PARSeq dự đoán 218 lớp = 217 + `EOS`; TRBA có 220 logit (thêm BOS/PAD, không bao giờ là đích).
+
+| Model | Đầu vào → đặc trưng | Đầu ra (bước × lớp) | Tham số | Phụ thuộc bảng ký tự |
+|---|---|---|---:|---:|
+| CRNN | 32×128 → 7 conv VGG → 512×1×33 → 2 BiLSTM 256 | 33 × 218 | 8.424.026 | 1,33% |
+| SVTR-CTC | 32×128 → 2 conv + 4 khối trộn cục bộ và attention → 192×4×32 → 32 cột | 32 × 218 | 2.379.194 | 1,77% |
+| TRBA | 32×128 → TPS → ResNet → 2 BiLSTM → decoder attention 26 bước | 26 × 220 | 49.883.236 | 0,23% |
+| PARSeq | 32×128 → ViT 128 token × 384, 12 lớp → 1 lớp decoder, 26 vị trí truy vấn | tối đa 26 × 218 | 23.927.258 | 0,70% |
+| K | 50×200 xám → 2 conv → Dense 64 → 2 BiLSTM | 50 × 218 | 459.674 | — |
+
+- **Transfer learning:** fine-tune chỉ khởi tạo lại phần phụ thuộc bảng ký tự (lớp ra, và embedding với PARSeq/TRBA), tức 0,23–1,77% tham số; phần còn lại giữ trọng số pretrained.
+- **Lớp ra chưa được học khi zero-shot:** train US chỉ dùng 77/217 lớp; 115/134 lớp chữ Việt chưa từng xuất hiện. Trên VN 2.000, 204 nhãn chứa chữ chưa học và cả 5 model zero-shot đều đúng 0,0% ở nhóm này (trần zero-shot 67,6%).
+- **Kiến trúc không chặn việc học chữ mới:** W1 (ảnh WIPO thật, đủ 67 chữ) phát 60/65 loại chữ Việt có trong VN 2.000, trúng 50 loại; nhóm 204 nhãn lên 29,9%. T2 (tổng hợp, 2 epoch, lr thấp) thì chưa học được. Nút thắt là dữ liệu và lượt train, không phải số chiều lớp ra.
+- **Giới hạn 25 ký tự gắn vào kiến trúc:** PARSeq có 26 vị trí truy vấn, TRBA giải mã 26 bước, CTC chỉ 32–33 cột. Nâng giới hạn (W3, đề xuất) phải đổi số vị trí truy vấn hoặc kích thước ảnh, kèm dữ liệu nhãn dài.
 
 ## 3. Vì sao val_loss thường thấp hơn loss train?
 
