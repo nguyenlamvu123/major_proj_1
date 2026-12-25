@@ -1,0 +1,40 @@
+{
+  "n": 1000.0,
+  "accuracy": 0.118,
+  "ned": 0.183686286755265,
+  "one_minus_ned": 0.816313713244735,
+  "cer": 0.17857142857142858,
+  "char_accuracy": 0.8214285714285714,
+  "mean_label_len": 8.988,
+  "mean_pred_len": 9.049,
+  "accuracy_nocase": 0.118,
+  "one_minus_ned_nocase": 0.8163137132447352,
+  "accuracy_base": 0.887,
+  "one_minus_ned_base": 0.9833462597616858,
+  "coverage": 1.0,
+  "n_too_long": 0,
+  "n_unsupported_char": 0,
+  "in_scope": {
+    "n": 1000.0,
+    "accuracy": 0.118,
+    "ned": 0.183686286755265,
+    "one_minus_ned": 0.816313713244735,
+    "cer": 0.17857142857142858,
+    "char_accuracy": 0.8214285714285714,
+    "mean_label_len": 8.988,
+    "mean_pred_len": 9.049,
+    "accuracy_nocase": 0.118,
+    "one_minus_ned_nocase": 0.8163137132447352,
+    "accuracy_base": 0.887,
+    "one_minus_ned_base": 0.9833462597616858
+  },
+  "ckpt": "data/runs/parseq_ft_wipo/2026-12-24_17-30-19/checkpoints/epoch=2-step=3750-val_accuracy=85.4938-val_NED=94.5899.ckpt",
+  "subset": "synth_heldout",
+  "report": "data/runs/parseq_ft_wipo/2026-12-24_17-30-19/eval_best_synth_heldout.csv",
+  "model_class": "strhub.models.parseq.system.PARSeq",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}

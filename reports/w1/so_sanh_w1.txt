@@ -1,0 +1,55 @@
+== kiểm rò rỉ: serial của tập train/val W1 so với VN 2.000 (chỉ đếm)
+  train WIPO 60000 mẫu (60000 serial khác nhau): trùng VN 2.000 0
+  train US 20000 mẫu: trùng VN 2.000 0
+  val VN 500 mẫu: nằm trong VN 2.000 500, trùng VN 500 0
+== test_us (mốc parseq_ft 88,69%), đo mức quên US
+  parseq_ft  n  2847 | strict  88.69% | nocase  88.69% | bỏ dấu  88.90% | 1−NED 0.9574 | trong phạm vi 2847: nocase  88.69% | chữ Việt cần 10, phát 4, trúng 2
+  T2         n  2847 | strict  88.76% | nocase  88.76% | bỏ dấu  88.94% | 1−NED 0.9557 | trong phạm vi 2847: nocase  88.76% | chữ Việt cần 10, phát 14, trúng 5
+  W1         n  2847 | strict  89.08% | nocase  89.08% | bỏ dấu  89.43% | 1−NED 0.9597 | trong phạm vi 2847: nocase  89.08% | chữ Việt cần 10, phát 106, trúng 6
+    T2  correct        : chỉ parseq_ft đúng   18, chỉ T2 đúng   20, p = 0.871
+    W1  correct        : chỉ parseq_ft đúng   39, chỉ W1 đúng   50, p = 0.289
+== test_vn 2.000 (zero-shot với parseq_ft/T2; CÙNG NGUỒN WIPO với dữ liệu train W1)
+  parseq_ft  n  2000 | strict  27.60% | nocase  41.05% | bỏ dấu  45.80% | 1−NED 0.5336 | trong phạm vi 1556: nocase  52.76% | chữ Việt cần 2998, phát 11, trúng 2
+  T2         n  2000 | strict  27.85% | nocase  41.35% | bỏ dấu  44.95% | 1−NED 0.5338 | trong phạm vi 1556: nocase  53.15% | chữ Việt cần 2998, phát 88, trúng 9
+  W1         n  2000 | strict  31.75% | nocase  47.05% | bỏ dấu  50.10% | 1−NED 0.5659 | trong phạm vi 1556: nocase  60.41% | chữ Việt cần 2998, phát 1857, trúng 508
+    T2  correct        : chỉ parseq_ft đúng   17, chỉ T2 đúng   22, p = 0.522
+    T2  correct_nocase : chỉ parseq_ft đúng   30, chỉ T2 đúng   36, p = 0.539
+    T2  correct_base   : chỉ parseq_ft đúng   58, chỉ T2 đúng   41, p = 0.107
+    W1  correct        : chỉ parseq_ft đúng   27, chỉ W1 đúng  110, p = 4.38e-13
+    W1  correct_nocase : chỉ parseq_ft đúng   36, chỉ W1 đúng  156, p = 5.27e-19
+    W1  correct_base   : chỉ parseq_ft đúng   36, chỉ W1 đúng  122, p = 3.88e-12
+  VN 2.000 trừ 500 mẫu val VN của W1 (còn 1500):
+    parseq_ft  nocase  41.33% | strict  27.33% | bỏ dấu  46.27%
+    T2         nocase  41.80% | strict  27.53% | bỏ dấu  45.73%
+    W1         nocase  48.33% | strict  32.20% | bỏ dấu  51.47%
+    W1  correct_nocase : chỉ parseq_ft đúng   22, chỉ W1 đúng  127, p = 3.8e-19
+  theo nhóm (nocase; strict; bỏ dấu), McNemar nocase parseq_ft vs W1:
+    trong phạm vi                   1556 | parseq_ft  52.76/ 35.48/ 58.87 | T2  53.15/ 35.80/ 57.78 | W1  60.41/ 40.75/ 64.33 | nocase 36 vs 155, p = 8.57e-19 | bỏ dấu 36 vs 121, p = 6.01e-12
+    có chữ chưa có trong train US    204 | parseq_ft   0.00/  0.00/ 32.84 | T2   0.00/  0.00/ 25.49 | W1  29.90/ 20.59/ 50.49 | nocase 0 vs 61, p = 8.67e-19 | bỏ dấu 3 vs 39, p = 5.63e-09
+    còn lại trong phạm vi           1352 | parseq_ft  60.72/ 40.83/ 62.80 | T2  61.17/ 41.20/ 62.65 | W1  65.01/ 43.79/ 66.42 | nocase 36 vs 94, p = 3.73e-07 | bỏ dấu 33 vs 82, p = 5.57e-06
+    nhãn có dấu (mọi độ dài)         558 | parseq_ft   0.36/  0.18/ 17.38 | T2   1.25/  0.54/ 13.98 | W1  14.70/ 10.93/ 24.19 | nocase 1 vs 81, p = 3.43e-23 | bỏ dấu 6 vs 44, p = 3.24e-08
+    nhãn có dấu, trong phạm vi       267 | parseq_ft   0.75/  0.37/ 36.33 | T2   2.62/  1.12/ 29.21 | W1  30.71/ 22.85/ 50.56 | nocase 1 vs 81, p = 3.43e-23 | bỏ dấu 6 vs 44, p = 3.24e-08
+  parseq_ft  nhóm có dấu: chữ Việt cần 2998, phát 10, trúng 2 | loại chữ Việt (gộp hoa/thường): trong nhãn 65, phát 1, trúng ≥ 1 lần 1 | chữ Việt phát ở nhãn không có chữ Việt 1
+  T2         nhóm có dấu: chữ Việt cần 2998, phát 82, trúng 9 | loại chữ Việt (gộp hoa/thường): trong nhãn 65, phát 4, trúng ≥ 1 lần 3 | chữ Việt phát ở nhãn không có chữ Việt 6
+  W1         nhóm có dấu: chữ Việt cần 2998, phát 1499, trúng 508 | loại chữ Việt (gộp hoa/thường): trong nhãn 65, phát 60, trúng ≥ 1 lần 50 | chữ Việt phát ở nhãn không có chữ Việt 358
+== VN 500 (test 1b, tách từ VN 2.000 theo serial_number)
+  parseq_ft  n 500 | nocase  40.80% | strict  26.60% | bỏ dấu  45.40% | chữ Việt cần 701, phát 3, trúng 0
+  T2         n 500 | nocase  40.80% | strict  27.20% | bỏ dấu  44.60% | chữ Việt cần 701, phát 26, trúng 1
+  W1         n 500 | nocase  47.80% | strict  32.20% | bỏ dấu  50.40% | chữ Việt cần 701, phát 472, trúng 123
+    W1  correct_nocase : chỉ parseq_ft đúng    4, chỉ W1 đúng   39, p = 3.11e-08
+== synth_heldout 1.000 ảnh tổng hợp (W1 KHÔNG train trên ảnh tổng hợp: đây là phép thử ngoài phân phối cho W1)
+  parseq_ft  n  1000 | strict   0.40% | nocase   0.40% | bỏ dấu  76.50% | 1−NED 0.7132 | trong phạm vi 1000: nocase   0.40% | chữ Việt cần 2302, phát 179, trúng 31
+  T2         n  1000 | strict   0.70% | nocase   0.70% | bỏ dấu  46.50% | 1−NED 0.7266 | trong phạm vi 1000: nocase   0.70% | chữ Việt cần 2302, phát 1272, trúng 86
+  W1         n  1000 | strict  11.80% | nocase  11.80% | bỏ dấu  88.70% | 1−NED 0.8163 | trong phạm vi 1000: nocase  11.80% | chữ Việt cần 2302, phát 2236, trúng 826
+    T2  correct        : chỉ parseq_ft đúng    1, chỉ T2 đúng    4, p = 0.375
+    T2  correct_nocase : chỉ parseq_ft đúng    1, chỉ T2 đúng    4, p = 0.375
+    T2  correct_base   : chỉ parseq_ft đúng  353, chỉ T2 đúng   53, p = 1.71e-55
+    W1  correct        : chỉ parseq_ft đúng    2, chỉ W1 đúng  116, p = 4.23e-32
+    W1  correct_nocase : chỉ parseq_ft đúng    2, chỉ W1 đúng  116, p = 4.23e-32
+    W1  correct_base   : chỉ parseq_ft đúng   62, chỉ W1 đúng  184, p = 3.2e-15
+  kiểu lower   236 mẫu | parseq_ft strict   0.42% | T2 strict   0.00% | W1 strict   8.47%
+  kiểu title   237 mẫu | parseq_ft strict   0.42% | T2 strict   0.42% | W1 strict  13.92%
+  kiểu upper   527 mẫu | parseq_ft strict   0.38% | T2 strict   1.14% | W1 strict  12.33%
+  parseq_ft  heldout: loại chữ Việt trong nhãn 67, phát 1, trúng ≥ 1 lần 1; phát 179 chữ Việt, mọi loại phát ra đều có trong train US: True
+  T2         heldout: loại chữ Việt trong nhãn 67, phát 5, trúng ≥ 1 lần 5; phát 1272 chữ Việt, mọi loại phát ra đều có trong train US: True
+  W1         heldout: loại chữ Việt trong nhãn 67, phát 61, trúng ≥ 1 lần 58; phát 2236 chữ Việt, mọi loại phát ra đều có trong train US: False

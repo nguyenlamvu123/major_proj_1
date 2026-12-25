@@ -1,0 +1,12 @@
+== Bảng A: VN 2.000
+  parseq_ft  strict  27.60% | nocase  41.05% | dài 425: nocase 0.00% | ngoài charset 19: nocase 0.00% | HOA không dấu 874:  63.0% (551) | chữ thường 415: strict 0, nocase  64.6% | có dấu 267: strict 1 ( 0.4%), nocase  0.7%, bỏ dấu  36.3% | số pred có dấu 11
+  T2         strict  27.85% | nocase  41.35% | dài 425: nocase 0.00% | ngoài charset 19: nocase 0.00% | HOA không dấu 874:  63.4% (554) | chữ thường 415: strict 0, nocase  64.1% | có dấu 267: strict 3 ( 1.1%), nocase  2.6%, bỏ dấu  29.2% | số pred có dấu 69
+  W1         strict  31.75% | nocase  47.05% | dài 425: nocase 0.24% | ngoài charset 19: nocase 0.00% | HOA không dấu 874:  65.6% (573) | chữ thường 415: strict 0, nocase  68.7% | có dấu 267: strict 61 (22.8%), nocase 30.7%, bỏ dấu  50.6% | số pred có dấu 633
+== Bảng C: VN 500 (1b), lấy theo serial từ lượt chấm VN 2.000
+  parseq_ft  strict  26.60% | nocase  40.80% | dài 107: nocase 0.00% | ngoài charset 4: nocase 0.00% | HOA không dấu 218:  61.0% (133) | chữ thường 104: strict 0, nocase  68.3% | có dấu 67: strict 0 ( 0.0%), nocase  0.0%, bỏ dấu  34.3% | số pred có dấu 3
+  T2         strict  27.20% | nocase  40.80% | dài 107: nocase 0.00% | ngoài charset 4: nocase 0.00% | HOA không dấu 218:  62.4% (136) | chữ thường 104: strict 0, nocase  65.4% | có dấu 67: strict 0 ( 0.0%), nocase  0.0%, bỏ dấu  28.4% | số pred có dấu 21
+  W1         strict  32.20% | nocase  47.80% | dài 107: nocase 0.93% | ngoài charset 4: nocase 0.00% | HOA không dấu 218:  65.6% (143) | chữ thường 104: strict 0, nocase  72.1% | có dấu 67: strict 17 (25.4%), nocase 29.9%, bỏ dấu  46.3% | số pred có dấu 154
+== W1 so với C2a/C2b/H3 trên VN 500 (ghép theo serial, McNemar nocase)
+  C2a best  n 500 nocase 40.60% | W1 47.80% | chỉ C2a best đúng 5, chỉ W1 đúng 41, p = 4.4e-08
+  C2b best  n 500 nocase 41.40% | W1 47.80% | chỉ C2b best đúng 5, chỉ W1 đúng 37, p = 4.4e-07
+  H3 best: không ghép được theo serial (1 serial khác nhau trong file)

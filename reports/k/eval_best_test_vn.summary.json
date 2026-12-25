@@ -1,0 +1,40 @@
+{
+  "n": 2000.0,
+  "accuracy": 0.129,
+  "ned": 0.6996578158474617,
+  "one_minus_ned": 0.3003421841525383,
+  "cer": 0.8599204001505943,
+  "char_accuracy": 0.14007959984940566,
+  "mean_label_len": 18.593,
+  "mean_pred_len": 4.288,
+  "accuracy_nocase": 0.1855,
+  "one_minus_ned_nocase": 0.39489730024147773,
+  "accuracy_base": 0.198,
+  "one_minus_ned_base": 0.4040979861120445,
+  "coverage": 0.778,
+  "n_too_long": 425,
+  "n_unsupported_char": 83,
+  "in_scope": {
+    "n": 1556.0,
+    "accuracy": 0.16580976863753213,
+    "ned": 0.619292091668838,
+    "one_minus_ned": 0.38070790833116197,
+    "cer": 0.6821410123966942,
+    "char_accuracy": 0.3178589876033058,
+    "mean_label_len": 9.953727506426736,
+    "mean_pred_len": 5.1613110539845755,
+    "accuracy_nocase": 0.2384318766066838,
+    "one_minus_ned_nocase": 0.5007845017666529,
+    "accuracy_base": 0.2544987146529563,
+    "one_minus_ned_base": 0.5121061067326685
+  },
+  "ckpt": "data/runs/captcha_ctc/2026-12-22_19-27-41/checkpoints/epoch=19-step=16020-val_accuracy=77.1258-val_NED=86.8805.ckpt",
+  "subset": "test_vn",
+  "report": "data/runs/captcha_ctc/2026-12-22_19-27-41/eval_best_test_vn.csv",
+  "model_class": "trademark_ocr.captcha_ctc.CaptchaCTC",
+  "img_size": [
+    50,
+    200
+  ],
+  "max_label_length": 25
+}

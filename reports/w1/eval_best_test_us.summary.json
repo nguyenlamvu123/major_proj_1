@@ -1,0 +1,40 @@
+{
+  "n": 2847.0,
+  "accuracy": 0.890762205830699,
+  "ned": 0.040332283646121465,
+  "one_minus_ned": 0.9596677163538785,
+  "cer": 0.05565753245050479,
+  "char_accuracy": 0.9443424675494952,
+  "mean_label_len": 10.715841236389181,
+  "mean_pred_len": 10.657534246575343,
+  "accuracy_nocase": 0.890762205830699,
+  "one_minus_ned_nocase": 0.9596677163538786,
+  "accuracy_base": 0.8942746750965929,
+  "one_minus_ned_base": 0.9606024420379787,
+  "coverage": 1.0,
+  "n_too_long": 0,
+  "n_unsupported_char": 0,
+  "in_scope": {
+    "n": 2847.0,
+    "accuracy": 0.890762205830699,
+    "ned": 0.040332283646121465,
+    "one_minus_ned": 0.9596677163538785,
+    "cer": 0.05565753245050479,
+    "char_accuracy": 0.9443424675494952,
+    "mean_label_len": 10.715841236389181,
+    "mean_pred_len": 10.657534246575343,
+    "accuracy_nocase": 0.890762205830699,
+    "one_minus_ned_nocase": 0.9596677163538786,
+    "accuracy_base": 0.8942746750965929,
+    "one_minus_ned_base": 0.9606024420379787
+  },
+  "ckpt": "data/runs/parseq_ft_wipo/2026-12-24_17-30-19/checkpoints/epoch=2-step=3750-val_accuracy=85.4938-val_NED=94.5899.ckpt",
+  "subset": "test_us",
+  "report": "data/runs/parseq_ft_wipo/2026-12-24_17-30-19/eval_best_test_us.csv",
+  "model_class": "strhub.models.parseq.system.PARSeq",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}

@@ -1,6 +1,6 @@
 # Báo cáo tổng kết: dữ liệu & huấn luyện (bản đọc nhanh)
 
-> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026; H3/H4/H5 14/12/2026; chú thích epoch, sửa mô tả làm sạch dữ liệu, ghi chú chạy lại notebook 16/12/2026.
+> Bản rút gọn để người đọc nắm kết quả. Bản đầy đủ (log, chi tiết từng epoch, lệnh tái lập): `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`. Cập nhật: 04/12/2026; bổ sung C2 11/12/2026; H3/H4/H5 14/12/2026; chú thích epoch, sửa mô tả làm sạch dữ liệu, ghi chú chạy lại notebook 16/12/2026; K/T1/T2 23/12/2026; kết quả W1 và trạng thái W2 25/12/2026.
 
 ## 1. Dữ liệu dùng để train/đánh giá
 
@@ -40,6 +40,10 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 | H3 (như C2a, batch 16) | 30 epoch | 52,28% (epoch 28, val VN viết HOA) | 88,65% | 40,40% (26,60%) (n=500 in-domain) | Đổi batch không đổi kết quả |
 | H4 (thêm 2.751 logo US) | 15 epoch, có resume | 90,65% (epoch 12) | **90,17%** | chưa chấm | Tăng US rõ, nhất là nhóm logo |
 | H5 (thêm 1.864 mẫu IP Vietnam) | 30 epoch | 62,23% (epoch 11, val H5 233 mẫu) | 88,76% | chưa chấm (test riêng H5: 56,22%, n=233) | Chưa có mốc trên test riêng |
+| K (`captcha_ctc`, mô hình nhỏ kiểu Keras) | 20 epoch, CPU, train từ đầu | 77,13% (epoch 19) | 76,12% | 18,55% (12,90%) (n=2.000, zero-shot) | Baseline từ đầu thứ hai; kém trên VN |
+| T2 (`parseq_ft` + 20.000 ảnh chữ Việt tổng hợp) | 2 epoch, CPU | 89,04% (epoch 1) | 88,76% | 41,35% (27,85%) (n=2.000) | Không giúp VN |
+| **W1** (`parseq_ft` + 60.000 ảnh WIPO thật + 20.000 US) | 3 epoch, CPU, 6 giờ 57 phút | 85,49% (epoch 2, val gộp US + VN) | **89,08%** | **47,05%** (31,75%) (n=2.000); VN 500: **47,80%** (32,20%) | Tăng VN rõ; dữ liệu train cùng nguồn WIPO với test VN |
+| W2 (`parseq_ft` + cả kho WIPO, 586.284 ảnh) | 2 epoch, đang chạy | — | — | — | Dự kiến xong sáng 26/12/2026 |
 
 *Số đo:* thước đo chính từ 11/12/2026 là accuracy exact **bỏ hoa/thường** (đúng toàn bộ chuỗi sau khi đưa về chữ HOA; dấu vẫn phải đúng), vì nhãn USPTO luôn viết HOA kể cả khi ảnh có chữ thường (bản đầy đủ, mục 2.4 "Chọn thước đo chính"). Số strict trong ngoặc. Trên US hai mức trùng nhau. Test US 2.847 mẫu. Test VN 2.000 là zero-shot chưa duyệt tay; test VN 500 (1b) là in-domain.
 
@@ -58,6 +62,7 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 | **C2b best** (epoch 8) | 1.000 VN viết HOA + 788 US | **88,90%** / 93,98% | **41,40%** (27,60%) / 35,22% | 60 epoch |
 | C2b last (epoch 12) | như trên | 88,90% / 94,06% | 41,20% (27,00%) / 35,70% | |
 | H3 (epoch 28) | 1.000 VN viết HOA, batch 16 | 88,65% / 94,08% | 40,40% (26,60%) / 35,52% | `last.ckpt` trùng best |
+| **W1** (epoch 2) | 60.000 ảnh WIPO (không trùng serial với VN 2.000) + 20.000 US | **89,08%** / 94,43% | **47,80%** (32,20%) / — | Lấy 500 mẫu theo serial từ lượt chấm VN 2.000 |
 
 **Đọc số (dữ kiện):**
 - C (best) so với mốc `parseq_ft` gốc trên cùng 500 VN: bỏ hoa/thường giảm nhẹ 40,80% → 39,20% (−1,60 điểm, trong biên CI 95% khoảng ±4,3 điểm; strict 26,60% → 26,40%), char gần như ngang (34,83% vs 34,85%), US giảm 4,25 điểm.
@@ -65,8 +70,16 @@ Huấn luyện qua `third_party/parseq/train.py` (Hydra), cùng charset 217 ký 
 - C dùng val chỉ VN (394 mẫu dùng được) và chọn checkpoint theo `val_accuracy`; `val_loss` giảm nhưng `val_accuracy` gần phẳng — cần đọc thận trọng.
 - C2 (11/12/2026) chỉ khác C ở chỗ nhãn VN viết HOA (giữ dấu). US giữ nguyên: so với mốc, C2a đúng thêm 21, sai thêm 20; C2b đúng thêm 19, sai thêm 13. VN ngang mốc: C2b best đúng thêm 7, sai thêm 4 (p ≈ 0,55). Val C2b đứng ở 51–53% suốt 60 epoch; nhãn có dấu vẫn đúng 0/67 mẫu.
 - H3 (12/12/2026) là C2a với batch 16: VN 40,40%, so với C2a đúng thêm 2, sai thêm 3; US 88,65%. Batch không phải yếu tố quyết định.
+- **W1 (25/12/2026)** train tiếp `parseq_ft` trên 60.000 ảnh WIPO thật, trong đó 40.000 nhãn có dấu.
+  - So với mốc `parseq_ft` trên cùng 500 VN: đúng thêm 39, sai thêm 4 (p = 3,1e-08). So với C2b best: đúng thêm 37, sai thêm 5 (p = 4,4e-07).
+  - Nhãn có dấu đúng 17/67 mẫu (strict); trước W1, mọi cấu hình đều đúng 0/67. US không giảm.
 
-**Nhận định:** với thiết lập hiện tại, chưa thấy bằng chứng cho thấy fine-tune trên 1.000 mẫu VN cải thiện accuracy trên tập VN 500 mẫu (ở cả hai mức bỏ hoa/thường và strict); đồng thời có dấu hiệu giảm độ chính xác trên US. Chưa kết luận nguyên nhân đơn lẻ (có thể do quy mô VN, nhãn nhiễu, cách chọn checkpoint/siêu tham số). Riêng mức tụt US: C2 cho thấy nó nhiều khả năng do mâu thuẫn quy ước hoa/thường giữa nhãn VN và nhãn USPTO. Còn VN không tăng dù thêm bước (60 epoch) và trộn US; điểm nghẽn là nhãn có dấu và nhãn dài hơn 25 ký tự (cộng lại 34,8% test, chưa mẫu nào đúng).
+**Nhận định:**
+- Với thiết lập của C, C2 và H3, chưa thấy bằng chứng cho thấy fine-tune trên 1.000 mẫu VN cải thiện accuracy trên tập VN 500 mẫu, ở cả hai mức bỏ hoa/thường và strict. Đồng thời có dấu hiệu giảm độ chính xác trên US.
+- Chưa kết luận được nguyên nhân đơn lẻ; có thể do quy mô VN, nhãn nhiễu, hoặc cách chọn checkpoint và siêu tham số.
+- Riêng mức tụt US: C2 cho thấy nó nhiều khả năng do mâu thuẫn quy ước hoa/thường giữa nhãn VN và nhãn USPTO.
+- Còn VN không tăng dù thêm bước (60 epoch) và trộn US. Điểm nghẽn là nhãn có dấu và nhãn dài hơn 25 ký tự; hai nhóm này cộng lại chiếm 34,8% test và chưa mẫu nào đúng.
+- **W1 cho thấy khi có đủ dữ liệu cùng nguồn (gấp 60 lần) thì VN tăng rõ.** Caveat: dữ liệu train W1 lấy cùng nguồn WIPO với bộ test VN. Đã loại trùng serial, trùng nhãn và ảnh gần trùng (mục 6).
 
 ### 2.3. Bổ sung phân tích (hand-off 2026-12-10, số đã kiểm lại)
 
@@ -99,6 +112,10 @@ Hình lưu tại `reports/figures/e1_e2_c/` và `reports/figures/c2/` (sinh từ
 - **C (PARSeq fine-tune VN, 30 epoch):** val chỉ VN 394 mẫu; accuracy gần phẳng 36,04%→37,56%→36,55% dù val_loss giảm 4,52→3,19. Cần đọc thận trọng (loss và exact-match khác nhau; val nhỏ).
 - **C2a / C2b (PARSeq, nhãn VN viết HOA, 30 / 60 epoch):** val VN phẳng 51–53% ngay từ epoch đầu. C2b có val_loss thấp nhất ở epoch 9 trên đồ thị rồi tăng 6% tới epoch 60 trong khi loss train vẫn giảm, nên thêm epoch không giúp.
 - Tiêu đề ảnh E2 ghi "chưa xong hoặc đang train" là sai nhãn do run thiếu file đánh dấu `DONE`; log có đủ 30 epoch.
+- **K / T2 / W1 (bổ sung 25/12/2026, `reports/figures/k_t2_w1/`):**
+  - K: val bằng 0% ở 4 epoch đầu, vì model chỉ phát ký tự trống. Sau đó val tăng vọt lên 66,51% ở epoch 7 rồi lên dần 77,13%; val_loss vẫn giảm tới cuối.
+  - T2: chỉ có 2 điểm val (88,86% → 89,04%).
+  - W1: val gộp US + VN đạt 84,60% → 85,49%, val_loss đi ngang, loss train còn giảm.
 
 ## 5. Kết quả H3/H4/H5 (12/12/2026; kiểm lại 14/12/2026)
 
@@ -112,38 +129,87 @@ Tên H3/H4/H5 theo tên nhánh `exp/huong*`, không trùng số hướng trong `
   - val đạt 61,37% ngay sau epoch đầu và chỉ tăng 2 mẫu sau 30 epoch.
 - **Đồ thị:** `reports/figures/huong345/` (từng run và so sánh val loss). Tiêu đề ảnh ghi "chưa xong hoặc đang train" là sai nhãn do run thiếu file đánh dấu `DONE`; log có đủ số epoch. H4 có val_loss thấp nhất ở epoch đầu rồi tăng 7% trong khi loss train giảm, nhưng val_accuracy vẫn tăng chậm đến gần cuối và test US tăng rõ.
 
-## 6. Kết quả K / T1 / T2 (22–23/12/2026)
+## 6. Kết quả K / T1 / T2 / W1 / W2 (22–26/12/2026)
 
-Số liệu do máy craw kiểm tra (chỉ tài liệu, không chấm lại ở máy này). Thước đo chính nocase. VN 500 tách từ lượt chấm VN 2.000 theo `serial_number`.
+- Các thí nghiệm này train và chấm trên máy craw (CPU); chi tiết ở bản đầy đủ, mục 2.8.
+- Thước đo chính là nocase. VN 500 tách từ lượt chấm VN 2.000 theo `serial_number`. McNemar dùng binomial exact hai phía.
 
-- **K (captcha_ocr PyTorch, train từ đầu US, 0,46M tham số, 20 epoch CPU 3h06, OOM 2 lần → từ epoch 5 dùng `lmdb_cap2048`; val US tốt nhất 77,13% epoch 19=last):**
-  - US 76,12%; VN2000 18,55% nocase (12,90% strict); VN500 18,00% (12,80%). 1.352 mẫu VN đọc được (*): 27,4%. Loại chữ Việt phát/trúng: 0/0.
-  - McNemar vs `crnn_ft`: US p=0,042 (K hơn); VN p=5,5e-39 (K kém). K sai 1.629 mẫu VN: 444 ngoài phạm vi + 204 chữ chưa thấy + 981 mẫu đọc được nhưng vẫn sai.
-  - (*) Bỏ 444 mẫu ngoài phạm vi và 204 mẫu có chữ Việt chưa từng có trong train US.
-  - Nhận định: mô hình nhỏ đọc được chữ in HOA US nhưng tổng quát hoá VN kém nhất; kém chủ yếu ở mẫu đọc được, không chỉ do chữ Việt chưa thấy. Đổi kiến trúc không thay được dữ liệu có dấu.
+**Bảng gộp:**
 
-- **T1 (thu ảnh test US về 200×200 JPEG q75 như thumbnail WIPO; 2.839/2.847 ảnh bị thu nhỏ, trung vị 600×250→200×83 px):**
-  - `parseq_ft` 88,69%→88,76% (McNemar p=0,754); `crnn_ft` 74,89%→75,34% (p=0,066).
-  - Nhận định: cỡ ảnh/nén thumbnail WIPO không phải nguyên nhân VN thấp (model đều resize về 32×128).
+| Mô hình | Test US | VN 2.000 nocase (strict) | VN 500 nocase (strict) | 204 nhãn có chữ chưa có trong train US | Chữ Việt phát / trúng trên VN 2.000 |
+|---|---:|---:|---:|---:|---:|
+| `parseq_ft` (mốc) | 88,69% | 41,05% (27,60%) | 40,80% (26,60%) | 0% | 11 / 2 |
+| K | 76,12% | 18,55% (12,90%) | 18,00% (12,80%) | 0% | 0 / 0 |
+| T2 | 88,76% | 41,35% (27,85%) | 40,80% (27,20%) | 0% | 88 / 9 |
+| **W1** | **89,08%** | **47,05% (31,75%)** | **47,80% (32,20%)** | **29,90%** | 1.857 / 508 |
 
-- **T2 (fine-tune `parseq_ft` 2 epoch, US + 20.000 ảnh chữ Việt tổng hợp; best=last epoch 1, val 89,04%; lr đỉnh thật 3,5e-5 do strhub nhân `batch/256`; loss train còn giảm):**
-  - US 88,69%→88,76% (p=0,87); VN2000 41,05%→41,35% nocase (27,60%→27,85%, p=0,54); VN500 40,80%→40,80%.
-  - 204 mẫu chữ Việt chưa thấy: 0%→0%. 267 mẫu có dấu: nocase 0,75%→2,62% (p=0,0625) nhưng chấm bỏ dấu 36,33%→29,21% (p=0,0034). Held-out tổng hợp 0,40%→0,70%. Loại chữ Việt phát/trúng 11/2→88/9.
-  - Nhận định: 2 epoch + lr nhỏ chưa đủ học lớp có dấu mới; model bắt đầu phát dấu nhưng phần lớn sai dấu nên điểm bỏ-dấu giảm. T2 dài hơn mới là đề xuất, chưa chạy.
+Cột cuối đếm ký tự, không đếm loại chữ. Nhãn VN 2.000 có tổng 2.998 chữ Việt.
+
+**K: mô hình nhỏ kiểu ví dụ Keras `captcha_ocr`, viết lại bằng PyTorch, train từ đầu chỉ trên US.**
+- 0,46 triệu tham số; 20 epoch trên CPU trong 3 giờ 6 phút.
+  - Gặp OOM 2 lần, nên từ epoch 5 train trên `lmdb_cap2048`.
+  - Val US tốt nhất 77,13% ở epoch 19, cũng là checkpoint cuối.
+- **So với `crnn_ft`:** K hơn trên US (p = 0,042) nhưng kém xa trên VN (p = 5,5e-39).
+  - Trong 1.352 mẫu VN đọc được (bỏ 444 mẫu ngoài phạm vi và 204 mẫu có chữ chưa có trong train US), K chỉ đúng 27,4%.
+- **Nhận định:**
+  - Mức sụt từ US sang VN của K lớn nhất trong các model CTC. K sai cả những mẫu đọc được, không chỉ mẫu có chữ Việt chưa thấy.
+  - Đổi kiến trúc không thay được dữ liệu có dấu.
+
+**T1: thu ảnh test US về khung 200×200, JPEG q75, như thumbnail WIPO.**
+- 2.839/2.847 ảnh bị thu nhỏ; cỡ trung vị từ 600×250 xuống 200×83 px.
+- `parseq_ft` 88,69% → 88,76% (p = 0,754); `crnn_ft` 74,89% → 75,34% (p = 0,066).
+- **Nhận định:** cỡ ảnh và kiểu nén của thumbnail không phải nguyên nhân VN thấp, vì mọi model đều đưa ảnh về 32×128.
+
+**T2: train tiếp `parseq_ft` 2 epoch trên US và 20.000 ảnh chữ Việt tổng hợp.**
+- Best trùng checkpoint cuối (epoch 1, val 89,04%).
+- lr đỉnh thật chỉ 3,5e-5, vì strhub nhân lr với `batch/256`. Loss train vẫn đang giảm khi dừng.
+- US và VN đều ngang mốc (p = 0,87 và 0,54). Held-out tổng hợp chỉ tăng từ 0,40% lên 0,70%.
+- Trên 267 nhãn có dấu: nocase tăng từ 0,75% lên 2,62%, nhưng chấm bỏ dấu giảm từ 36,33% xuống 29,21% (p = 0,0034).
+- **Nhận định:** model bắt đầu phát dấu nhưng phần lớn sai dấu, và chưa học được lớp chữ có dấu mới.
+
+**W1: train tiếp `parseq_ft` 3 epoch trên 60.000 ảnh WIPO thật và 20.000 ảnh US (24–25/12/2026, 6 giờ 57 phút).**
+- **Dữ liệu:**
+  - 40.000 nhãn có chữ Việt và 20.000 nhãn không dấu, viết HOA. Đủ 67 chữ Việt; mỗi chữ có từ 46 đến 8.288 lượt.
+  - Đã loại khỏi dữ liệu train: 1.556 bản ghi trùng serial với VN 2.000, 5.824 bản ghi trùng nhãn, và 3 ảnh gần trùng. Kiểm lại ngày 25/12: không serial nào trùng.
+- lr đỉnh thật 1,75e-4, gấp 5 lần T2. Best là epoch 2, trùng checkpoint cuối.
+- **So với `parseq_ft`:**
+  - VN 2.000: đúng thêm 156 mẫu, sai thêm 36 (p = 5,3e-19).
+  - VN 500: đúng thêm 39, sai thêm 4 (p = 3,1e-08).
+  - US: 88,69% → 89,08% (p = 0,29), không bị quên.
+- **Các nhóm nhãn VN:**
+  - 204 nhãn có chữ chưa có trong train US: 0% → 29,9%.
+  - 1.352 nhãn còn lại: 60,72% → 65,01%.
+  - 267 nhãn có dấu trong phạm vi: 0,75% → 30,71%.
+- Held-out tổng hợp đạt 11,8%, dù W1 không train trên ảnh tổng hợp.
+- **Nhận định:**
+  - Đây là cấu hình đầu tiên làm VN tăng có ý nghĩa thống kê. Model học được các lớp chữ có dấu mới, và còn thích nghi được với kiểu ảnh VN.
+  - So với T2, W1 đổi cùng lúc dữ liệu, lr, số epoch và tỉ lệ dữ liệu mới, nên chưa biết yếu tố nào quyết định.
+  - Trần còn lại là giới hạn 25 ký tự: 425 nhãn (21,3%) dài hơn mức này.
+- **Caveat:**
+  - VN 2.000 không còn là zero-shot với W1, vì dữ liệu train lấy cùng nguồn WIPO. Chưa đo được việc train có nhãn của cùng chủ đơn hoặc cùng series với mẫu test hay không.
+  - Cả 500 mẫu val VN nằm trong VN 2.000, nhưng không thuộc VN 500. Trên 1.500 mẫu còn lại, nocase vẫn tăng từ 41,33% lên 48,33%.
+
+**W2: như W1 nhưng lấy cả kho WIPO (586.284 ảnh) cùng 51.230 ảnh US, 2 epoch.**
+- Nhánh `35-w2-wipo-full`.
+- Train từ 00:47 ngày 25/12/2026. Lần val đầu, sau 1/4 epoch, đạt 84,85%; W1 đạt 84,60% sau epoch đầu, trên cùng tập val.
+- Dự kiến xong sáng 26/12/2026. Kết quả sẽ bổ sung sau.
 
 ## 7. Việc còn mở
 
-- W1 (`wipo_lmdb.py`, `tm_parseq_ft_wipo.yaml`, nhánh `33-wipo-train`): đang train trên máy craw (dự kiến xong sáng 24/12), chưa có kết quả. Khi có kết quả phải ghi rõ: train cùng nguồn WIPO với test VN 2.000 (đã loại 1.556 trùng serial, 5.824 trùng nhãn, 3 ảnh gần trùng) nên VN 2.000 là test in-domain với W1.
-- Chấm bổ sung H3–H5 đã làm trên nhánh `25-cham-bo-sung` (`reports/cham_bo_sung/`); cần hợp nhất số liệu vào báo cáo trên nhánh chính khi chốt.
+- **W2:** chấm khi train xong (dự kiến 26/12/2026), rồi bổ sung vào mục 6 và vào bản đầy đủ, mục 2.8.
+- **Đề xuất, chưa có lệnh chạy:**
+  - W3: nâng giới hạn 25 ký tự, vì đây là trần lớn nhất còn lại, 425/2.000 nhãn VN.
+  - Tách yếu tố của W1, ví dụ chạy lại T2 với lr như W1.
+- **Chấm bổ sung H3–H5** theo `docs/hand_off_cham_bo_sung_2026-12-14.md`: ngày 25/12/2026 chưa có kết quả trên remote. Chưa có nhánh `25-cham-bo-sung`, cũng chưa có thư mục `reports/cham_bo_sung/`.
 - Quyết định có dò `lr` và có chạy lại E2 50 epoch (cùng ngân sách E1) hay không; nếu dò thì chỉ nhìn val VN, không nhìn test. Tăng epoch đã thử ở C2b, đổi batch đã thử ở H3; VN đều không tăng.
 - Duyệt tay nhãn VN (góp ý #4) và hỏi lại góp ý #7.
 - Bổ sung `charset_test.txt`/quy tắc chuẩn hoá cho dấu tiếng Việt (ý 1b.3) nếu tiếp tục nhánh VN.
-- Baseline train từ đầu: đã có E1 (`crnn`, 50 epoch) và `svtrctc` (10 epoch). Chưa có cặp cùng số epoch giữa bản train từ đầu và bản fine-tune.
+- Baseline train từ đầu: đã có E1 (`crnn`, 50 epoch), `svtrctc` (10 epoch) và K (`captcha_ctc`, 20 epoch). Chưa có cặp cùng số epoch giữa bản train từ đầu và bản fine-tune.
 
 ## 8. Tài liệu tham chiếu
 
 - Bản đầy đủ: `BAO_CAO_TONG_KET_DAT_LIEU_HUAN_LUYEN.md`
 - Handoff: `docs/hand_off_bao_cao_2026-12-04.md`, `docs/hand_off_nhanh_c_2026-12-03.md`, `docs/hand_off_phan_tich_vn_2026-12-10.md`, `docs/hand_off_cham_bo_sung_2026-12-14.md`
 - Thiết kế/acceptance: `DESIGN.md`, `ACCEPTANCE.md`, `REVIEW.md`
-- Số liệu/kết quả: `reports/parseq_ft_us.summary.json`, `reports/parseq_ft_vn500.summary.json`, `reports/nhanh_c/parseq_ft_vn_c/*`, `reports/figures/e1_e2_c/`, `reports/figures/c2/`, `reports/figures/huong345/`, `reports/huong3/`, `reports/huong4/`, `reports/huong5/`, `reports/train_sample/`
+- Số liệu/kết quả: `reports/parseq_ft_us.summary.json`, `reports/parseq_ft_vn500.summary.json`, `reports/nhanh_c/parseq_ft_vn_c/*`, `reports/figures/e1_e2_c/`, `reports/figures/c2/`, `reports/figures/huong345/`, `reports/huong3/`, `reports/huong4/`, `reports/huong5/`, `reports/train_sample/`, `reports/k/`, `reports/t2/`, `reports/w1/`, `reports/figures/k_t2_w1/`
 - Lệnh chạy: `scripts/05_train.sh`, `scripts/06_eval.sh`, `scripts/07_report.sh`, `scripts/10_train_scratch_50ep.sh`

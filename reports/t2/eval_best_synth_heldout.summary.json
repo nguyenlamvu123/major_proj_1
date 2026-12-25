@@ -1,0 +1,40 @@
+{
+  "n": 1000.0,
+  "accuracy": 0.007,
+  "ned": 0.273416402945218,
+  "one_minus_ned": 0.726583597054782,
+  "cer": 0.25867823765020026,
+  "char_accuracy": 0.7413217623497997,
+  "mean_label_len": 8.988,
+  "mean_pred_len": 9.009,
+  "accuracy_nocase": 0.007,
+  "one_minus_ned_nocase": 0.7265835970547826,
+  "accuracy_base": 0.465,
+  "one_minus_ned_base": 0.9126708795678156,
+  "coverage": 1.0,
+  "n_too_long": 0,
+  "n_unsupported_char": 0,
+  "in_scope": {
+    "n": 1000.0,
+    "accuracy": 0.007,
+    "ned": 0.273416402945218,
+    "one_minus_ned": 0.726583597054782,
+    "cer": 0.25867823765020026,
+    "char_accuracy": 0.7413217623497997,
+    "mean_label_len": 8.988,
+    "mean_pred_len": 9.009,
+    "accuracy_nocase": 0.007,
+    "one_minus_ned_nocase": 0.7265835970547826,
+    "accuracy_base": 0.465,
+    "one_minus_ned_base": 0.9126708795678156
+  },
+  "ckpt": "data/runs/parseq_ft_synth/2026-12-22_22-34-50/checkpoints/last.ckpt",
+  "subset": "synth_heldout",
+  "report": "data/runs/parseq_ft_synth/2026-12-22_22-34-50/eval_best_synth_heldout.csv",
+  "model_class": "strhub.models.parseq.system.PARSeq",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}

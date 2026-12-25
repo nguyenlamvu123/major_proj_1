@@ -1,0 +1,40 @@
+{
+  "n": 2847.0,
+  "accuracy": 0.8876009834913945,
+  "ned": 0.04429112669359789,
+  "one_minus_ned": 0.9557088733064021,
+  "cer": 0.059820374983610855,
+  "char_accuracy": 0.9401796250163892,
+  "mean_label_len": 10.715841236389181,
+  "mean_pred_len": 10.523006673691604,
+  "accuracy_nocase": 0.8876009834913945,
+  "one_minus_ned_nocase": 0.9557088733064021,
+  "accuracy_base": 0.8893572181243414,
+  "one_minus_ned_base": 0.9560592023628485,
+  "coverage": 1.0,
+  "n_too_long": 0,
+  "n_unsupported_char": 0,
+  "in_scope": {
+    "n": 2847.0,
+    "accuracy": 0.8876009834913945,
+    "ned": 0.04429112669359789,
+    "one_minus_ned": 0.9557088733064021,
+    "cer": 0.059820374983610855,
+    "char_accuracy": 0.9401796250163892,
+    "mean_label_len": 10.715841236389181,
+    "mean_pred_len": 10.523006673691604,
+    "accuracy_nocase": 0.8876009834913945,
+    "one_minus_ned_nocase": 0.9557088733064021,
+    "accuracy_base": 0.8893572181243414,
+    "one_minus_ned_base": 0.9560592023628485
+  },
+  "ckpt": "data/runs/parseq_ft_synth/2026-12-22_22-34-50/checkpoints/last.ckpt",
+  "subset": "test_us",
+  "report": "data/runs/parseq_ft_synth/2026-12-22_22-34-50/eval_best_test_us.csv",
+  "model_class": "strhub.models.parseq.system.PARSeq",
+  "img_size": [
+    32,
+    128
+  ],
+  "max_label_length": 25
+}

@@ -1,0 +1,301 @@
+{
+  "models": {
+    "captcha_ctc": {
+      "run": "captcha_ctc/2026-12-22_19-27-41",
+      "status": "DONE",
+      "segments": [
+        {
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "first_epoch": 1,
+          "last_epoch": 20,
+          "continued_from": null
+        }
+      ],
+      "epochs": [
+        {
+          "epoch": 1,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 5.8511,
+          "val_loss": 3.5043,
+          "val_accuracy": 0.0,
+          "val_NED": 0.0,
+          "swa": false
+        },
+        {
+          "epoch": 2,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 3.4403,
+          "val_loss": 3.3683,
+          "val_accuracy": 0.0,
+          "val_NED": 0.0,
+          "swa": false
+        },
+        {
+          "epoch": 3,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 3.3709,
+          "val_loss": 3.3247,
+          "val_accuracy": 0.0,
+          "val_NED": 0.0,
+          "swa": false
+        },
+        {
+          "epoch": 4,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 3.3,
+          "val_loss": 3.0743,
+          "val_accuracy": 0.0,
+          "val_NED": 3.1772,
+          "swa": false
+        },
+        {
+          "epoch": 5,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 2.8112,
+          "val_loss": 1.3497,
+          "val_accuracy": 15.9171,
+          "val_NED": 65.0388,
+          "swa": false
+        },
+        {
+          "epoch": 6,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 1.6841,
+          "val_loss": 0.7648,
+          "val_accuracy": 57.4842,
+          "val_NED": 81.1175,
+          "swa": false
+        },
+        {
+          "epoch": 7,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 1.2707,
+          "val_loss": 0.6383,
+          "val_accuracy": 66.5144,
+          "val_NED": 83.6336,
+          "swa": false
+        },
+        {
+          "epoch": 8,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 1.1079,
+          "val_loss": 0.6048,
+          "val_accuracy": 69.0443,
+          "val_NED": 84.7656,
+          "swa": false
+        },
+        {
+          "epoch": 9,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 1.0219,
+          "val_loss": 0.568,
+          "val_accuracy": 71.1525,
+          "val_NED": 85.0565,
+          "swa": false
+        },
+        {
+          "epoch": 10,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.955,
+          "val_loss": 0.5452,
+          "val_accuracy": 72.7337,
+          "val_NED": 85.4559,
+          "swa": false
+        },
+        {
+          "epoch": 11,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.918,
+          "val_loss": 0.5333,
+          "val_accuracy": 74.0689,
+          "val_NED": 85.9521,
+          "swa": false
+        },
+        {
+          "epoch": 12,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.877,
+          "val_loss": 0.5219,
+          "val_accuracy": 74.8067,
+          "val_NED": 86.0583,
+          "swa": false
+        },
+        {
+          "epoch": 13,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.8592,
+          "val_loss": 0.5157,
+          "val_accuracy": 75.2635,
+          "val_NED": 86.4815,
+          "swa": false
+        },
+        {
+          "epoch": 14,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.8361,
+          "val_loss": 0.5065,
+          "val_accuracy": 75.8257,
+          "val_NED": 86.334,
+          "swa": false
+        },
+        {
+          "epoch": 15,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.8219,
+          "val_loss": 0.5048,
+          "val_accuracy": 76.1771,
+          "val_NED": 86.4331,
+          "swa": false
+        },
+        {
+          "epoch": 16,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.8045,
+          "val_loss": 0.5008,
+          "val_accuracy": 76.4582,
+          "val_NED": 86.5291,
+          "swa": false
+        },
+        {
+          "epoch": 17,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.8001,
+          "val_loss": 0.4986,
+          "val_accuracy": 76.4582,
+          "val_NED": 86.7928,
+          "swa": false
+        },
+        {
+          "epoch": 18,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.7924,
+          "val_loss": 0.4928,
+          "val_accuracy": 76.7041,
+          "val_NED": 86.7844,
+          "swa": false
+        },
+        {
+          "epoch": 19,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.7866,
+          "val_loss": 0.4874,
+          "val_accuracy": 77.0907,
+          "val_NED": 86.9053,
+          "swa": false
+        },
+        {
+          "epoch": 20,
+          "run": "captcha_ctc/2026-12-22_19-27-41",
+          "train_loss": 0.778,
+          "val_loss": 0.4855,
+          "val_accuracy": 77.1258,
+          "val_NED": 86.8805,
+          "swa": false
+        }
+      ],
+      "best": {
+        "epoch": 20,
+        "val_accuracy": 77.1258
+      },
+      "overfit": {
+        "verdict": "chua_thay",
+        "best_val_loss_epoch": 20,
+        "text": "chưa thấy overfit: val_loss vẫn giảm tới epoch 20 (0,4855); model còn học thêm được"
+      },
+      "figure": "train_curves_captcha_ctc.png"
+    },
+    "parseq_ft_synth": {
+      "run": "parseq_ft_synth/2026-12-22_22-34-50",
+      "status": "DONE",
+      "segments": [
+        {
+          "run": "parseq_ft_synth/2026-12-22_22-34-50",
+          "first_epoch": 1,
+          "last_epoch": 2,
+          "continued_from": null
+        }
+      ],
+      "epochs": [
+        {
+          "epoch": 1,
+          "run": "parseq_ft_synth/2026-12-22_22-34-50",
+          "train_loss": 0.6921,
+          "val_loss": 0.5229,
+          "val_accuracy": 88.8616,
+          "val_NED": 96.172,
+          "swa": false
+        },
+        {
+          "epoch": 2,
+          "run": "parseq_ft_synth/2026-12-22_22-34-50",
+          "train_loss": 0.5601,
+          "val_loss": 0.5131,
+          "val_accuracy": 89.0372,
+          "val_NED": 96.1654,
+          "swa": false
+        }
+      ],
+      "best": {
+        "epoch": 2,
+        "val_accuracy": 89.0372
+      },
+      "overfit": {
+        "verdict": "chua_du",
+        "text": "mới có 2 epoch có val_loss — chưa đủ để kết luận"
+      },
+      "figure": "train_curves_parseq_ft_synth.png"
+    },
+    "parseq_ft_wipo": {
+      "run": "parseq_ft_wipo/2026-12-24_17-30-19",
+      "status": "DONE",
+      "segments": [
+        {
+          "run": "parseq_ft_wipo/2026-12-24_17-30-19",
+          "first_epoch": 1,
+          "last_epoch": 3,
+          "continued_from": null
+        }
+      ],
+      "epochs": [
+        {
+          "epoch": 1,
+          "run": "parseq_ft_wipo/2026-12-24_17-30-19",
+          "train_loss": 1.1813,
+          "val_loss": 0.6872,
+          "val_accuracy": 84.5988,
+          "val_NED": 94.1375,
+          "swa": false
+        },
+        {
+          "epoch": 2,
+          "run": "parseq_ft_wipo/2026-12-24_17-30-19",
+          "train_loss": 0.9011,
+          "val_loss": 0.6953,
+          "val_accuracy": 85.3395,
+          "val_NED": 94.5845,
+          "swa": false
+        },
+        {
+          "epoch": 3,
+          "run": "parseq_ft_wipo/2026-12-24_17-30-19",
+          "train_loss": 0.8251,
+          "val_loss": 0.6898,
+          "val_accuracy": 85.4938,
+          "val_NED": 94.5899,
+          "swa": false
+        }
+      ],
+      "best": {
+        "epoch": 3,
+        "val_accuracy": 85.4938
+      },
+      "overfit": {
+        "verdict": "di_ngang",
+        "best_val_loss_epoch": 1,
+        "text": "val_loss thấp nhất ở epoch 1 (0,6872), 2 epoch sau đó đi ngang (epoch cuối 0,6898, +0%) — gần bão hoà, chưa rõ overfit"
+      },
+      "figure": "train_curves_parseq_ft_wipo.png"
+    }
+  },
+  "skipped": {}
+}
